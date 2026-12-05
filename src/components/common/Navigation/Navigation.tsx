@@ -9,11 +9,14 @@ import { useLenis } from "@/components/common/SmoothScroll/SmoothScroll";
 import { NAV_LINKS } from "@/config/navigation";
 import { SOCIAL_LINKS } from "@/config/social";
 
-const HOME_SECTION_LABELS: Record<string, string> = {
+const HOME_SECTION_LABELS: Record<string, string | null> = {
+  intro: null,
   photography: "Photography",
+  work: "Experience",
+  "about-preview": "About",
 };
 
-const HIDDEN_ROUTES = new Set(["/pantai-timor", "/terengganu"]);
+const HIDDEN_ROUTES = new Set(["/pantai-timor", "/terengganu", "/manaslu", "/angkor"]);
 
 const INLINE_NAV_LINKS = NAV_LINKS.filter((item) => item.href !== "/");
 
@@ -65,6 +68,9 @@ export default function Navigation() {
         const pastCover = window.scrollY >= threshold;
         setOverHeroCover(!pastCover);
         setScrolledPastHero(pastCover);
+        if (isHome && !pastCover) {
+          setHomeSectionLabel(null);
+        }
       } else {
         setOverHeroCover(false);
         setScrolledPastHero(window.scrollY > 24);
@@ -108,8 +114,8 @@ export default function Navigation() {
         if (el) spyObserver?.observe(el);
       });
 
-      const practiceEl = document.getElementById("practice");
-      if (practiceEl) spyObserver.observe(practiceEl);
+      const coverEl = document.querySelector<HTMLElement>("[data-nav-cover]");
+      if (coverEl) spyObserver.observe(coverEl);
     }
 
     return () => {

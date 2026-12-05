@@ -1,0 +1,1658 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// Dual-polarity exhibition palette (Hyogen #000 opening -> Kertas #fff/#faf8f5 gallery)
+$dark-bg: #000000;
+$dark-ink: #ffffff;
+$dark-ink-2: rgba(255, 255, 255, 0.74);
+$dark-ink-3: rgba(255, 255, 255, 0.5);
+$dark-rule: rgba(255, 255, 255, 0.2);
+
+$light-bg: #ffffff;
+$light-paper: var(--kertas, #faf8f5);
+$light-surface: var(--kertas-dim, #eeece7);
+$light-ink: var(--dakwat, #1d1a16);
+$light-ink-2: var(--dakwat-mid, #45423d);
+$light-ink-3: var(--dakwat-soft, #6b6760);
+$light-rule: rgba(29, 26, 22, 0.14);
+$light-rule-soft: rgba(29, 26, 22, 0.08);
+
+$hyogen-ease: cubic-bezier(0.2, 1, 0.2, 1);
+$gutter: clamp(18px, 3.4vw, 40px);
+
+@mixin md-up {
+  @media (min-width: $breakpoint-mobile) {
+    @content;
+  }
+}
+
+:global(html.manaslu-scroll) {
+  position: relative;
+}
+
+.page {
+  --manaslu-focus: #{$dark-ink};
+  min-height: 100svh;
+  background-color: $dark-bg;
+  color: $light-ink;
+  position: relative;
+  transition: background-color 0.55s $hyogen-ease;
+
+  &[data-polarity='light'] {
+    --manaslu-focus: #{$light-ink};
+    background-color: $light-bg;
+  }
+
+  :where(a, button, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--manaslu-focus);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: $light-ink;
+    color: $light-bg;
+  }
+}
+
+/* ==========================================================================
+   HYOGEN SHARED MICRO-TRANSITIONS (ROLL TEXT · DIAGONAL ARROW · CURSOR)
+   ========================================================================== */
+
+.rollClip {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  height: 1.25em;
+  line-height: 1.25em;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.rollText,
+.rollClone {
+  display: block;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.65s $hyogen-ease;
+}
+
+.rollTrigger:hover:not(:disabled) .rollText,
+.rollTrigger:hover:not(:disabled) .rollClone,
+.rollTrigger:focus-visible:not(:disabled) .rollText,
+.rollTrigger:focus-visible:not(:disabled) .rollClone {
+  transform: translate3d(0, -100%, 0);
+}
+
+.diagArrow {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  overflow: hidden;
+  color: $light-ink-2;
+}
+
+.diagArrowPrimary,
+.diagArrowClone {
+  position: absolute;
+  inset: 1px;
+  transition: transform 0.65s $hyogen-ease;
+}
+
+.diagArrowPrimary {
+  transform: translate3d(0, 0, 0);
+}
+
+.diagArrowClone {
+  transform: translate3d(-115%, 115%, 0);
+}
+
+.customCursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  width: 66px;
+  height: 66px;
+  margin-left: -33px;
+  margin-top: -33px;
+  border-radius: 50%;
+  background: $light-ink;
+  color: $light-bg;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  will-change: transform;
+
+  @media (hover: hover) and (pointer: fine) {
+    display: flex;
+  }
+}
+
+.customCursorLabel {
+  font-family: var(--font-kertas-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+/* ==========================================================================
+   DUAL-POLARITY TOP BAR
+   ========================================================================== */
+
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  padding-top: env(safe-area-inset-top, 0px);
+  pointer-events: none;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 0.55s $hyogen-ease,
+    border-color 0.55s $hyogen-ease,
+    color 0.55s $hyogen-ease;
+}
+
+.navbarDark {
+  color: $dark-ink;
+  background-color: transparent;
+}
+
+.navbarLight {
+  color: $light-ink;
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom-color: $light-rule;
+
+  :where(a, button):focus-visible {
+    outline-color: $light-ink;
+  }
+}
+
+.navbarInner {
+  height: 48px;
+  padding-inline: $gutter;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+
+  @include md-up {
+    height: 56px;
+  }
+}
+
+.navLeft {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  pointer-events: auto;
+}
+
+.navCenter {
+  text-align: center;
+}
+
+.navRight {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: auto;
+}
+
+.navAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding-inline: 4px;
+  margin-inline: -4px;
+  font-family: var(--font-kertas-sans);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: currentColor;
+  touch-action: manipulation;
+  transition: opacity 0.3s $hyogen-ease;
+
+  &:hover .navBackIcon {
+    transform: translateX(-3px);
+  }
+}
+
+.navBackIcon {
+  transition: transform 0.5s $hyogen-ease;
+}
+
+.navBackLabel {
+  @include mobile {
+    display: none;
+  }
+}
+
+.navTitle {
+  font-family: var(--font-kertas-serif);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: currentColor;
+  opacity: 0;
+  transition: opacity 0.45s $hyogen-ease;
+
+  &.navTitleVisible {
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   HORIZONTAL RAIL SHELL
+   ========================================================================== */
+
+.bookSection {
+  position: relative;
+  z-index: 15;
+  width: 100%;
+}
+
+.bookSectionNative {
+  height: 100svh;
+}
+
+.bookViewportShell {
+  --nav-h: 48px;
+  --folio-h: calc(48px + env(safe-area-inset-bottom, 0px));
+  --rail-h: calc(100svh - var(--folio-h));
+  --day-panel-w: clamp(300px, 25vw, 376px);
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  overflow: clip;
+  background-color: $light-bg;
+
+  @include md-up {
+    --nav-h: 56px;
+    --folio-h: calc(46px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.bookScroller {
+  position: relative;
+  height: 100%;
+  width: 100%;
+}
+
+.bookScrollerSticky {
+  overflow: clip;
+}
+
+.bookScrollerNative {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.railTrack {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  width: max-content;
+  height: 100%;
+  background-color: $light-bg;
+  will-change: transform;
+}
+
+.dayGroup {
+  display: contents;
+}
+
+.railPanel {
+  position: relative;
+  flex: 0 0 auto;
+  height: var(--rail-h);
+  margin: 0;
+  overflow: clip;
+  scroll-snap-align: start;
+  background-color: $light-bg;
+}
+
+/* ==========================================================================
+   HYOGEN ASYMMETRIC PURE BLACK COVER
+   ========================================================================== */
+
+.railHeroPanel {
+  width: var(--vp-w, 100vw);
+  height: 100svh;
+  background-color: $dark-bg;
+  color: $dark-ink;
+
+  :where(a, button):focus-visible {
+    outline-color: $dark-ink;
+  }
+}
+
+.heroGrid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding-top: calc(56px + env(safe-area-inset-top, 0px));
+
+  @include md-up {
+    grid-template-columns: minmax(300px, 37%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    padding-top: 0;
+  }
+}
+
+.heroLeftCol {
+  order: 2;
+  padding: 20px $gutter calc(24px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+
+  @include md-up {
+    order: 1;
+    padding: calc(82px + env(safe-area-inset-top, 0px)) clamp(24px, 3vw, 48px)
+      clamp(36px, 5vh, 56px) $gutter;
+    gap: 32px;
+  }
+}
+
+.heroTopMeta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-kertas-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: $dark-ink-3;
+
+  @include md-up {
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+
+.heroSeriesIndex {
+  color: $dark-ink-2;
+}
+
+.heroTitleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  @include md-up {
+    gap: 20px;
+  }
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: var(--font-kertas-serif);
+  font-size: clamp(3.15rem, 11vw, 6.25rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  color: $dark-ink;
+
+  @include md-up {
+    font-size: clamp(3.6rem, 6.4vw, 6.5rem);
+  }
+}
+
+.heroRuleRow {
+  padding-top: 14px;
+  border-top: 1px solid $dark-rule;
+}
+
+.heroSubtitle {
+  margin: 0;
+  font-family: var(--font-kertas-sans);
+  font-size: clamp(0.8125rem, 0.8rem + 0.16vw, 0.9375rem);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  color: $dark-ink-2;
+}
+
+.heroRightCol {
+  order: 1;
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  padding: 0 $gutter 0 $gutter;
+
+  @include md-up {
+    order: 2;
+    padding: calc(74px + env(safe-area-inset-top, 0px)) 0
+      clamp(36px, 5vh, 56px) 0;
+  }
+}
+
+.heroImageFrame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  background: #0d0d0d;
+}
+
+.heroImage {
+  object-fit: cover;
+  object-position: center 46%;
+
+  @include mobile {
+    object-position: 62% 45%;
+  }
+}
+
+// Hyogen 1px circular SVG stroke-draw trigger button overlapping bottom-right of hero image
+.heroCircleBtn {
+  position: absolute;
+  right: calc(#{$gutter} + 14px);
+  bottom: 14px;
+  z-index: 6;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: $dark-ink;
+  background: rgba(0, 0, 0, 0.44);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  touch-action: manipulation;
+  transition: transform 0.55s $hyogen-ease, background-color 0.4s $hyogen-ease;
+
+  @include md-up {
+    right: clamp(24px, 3vw, 44px);
+    bottom: clamp(52px, 7vh, 76px);
+    width: 70px;
+    height: 70px;
+  }
+
+  &:hover {
+    transform: scale(1.06);
+    background: rgba(0, 0, 0, 0.72);
+
+    .heroCircleArrow {
+      transform: translateX(4px);
+    }
+
+    .heroCircleStroke {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+.heroCircleSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.heroCircleStroke {
+  stroke-dasharray: 214;
+  stroke-dashoffset: 214;
+  transition: stroke-dashoffset 0.85s $hyogen-ease;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: hyogenCircleDraw 1.2s $hyogen-ease 0.35s forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    stroke-dashoffset: 0;
+  }
+}
+
+.heroCircleArrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.55s $hyogen-ease;
+}
+
+@keyframes hyogenCircleDraw {
+  from {
+    stroke-dashoffset: 214;
+  }
+  to {
+    stroke-dashoffset: 48;
+  }
+}
+
+/* ==========================================================================
+   PROLOGUE: ROUTE & ELEVATION (LIGHT EXHIBITION PAPER)
+   ========================================================================== */
+
+.railProloguePanel {
+  width: 100vw;
+  background-color: $light-paper;
+  color: $light-ink;
+  border-right: 1px solid $light-rule;
+
+  @include md-up {
+    width: clamp(420px, 38vw, 560px);
+  }
+}
+
+.prologueInner {
+  height: 100%;
+  padding: calc(68px + env(safe-area-inset-top, 0px)) clamp(20px, 2.8vw, 38px)
+    clamp(18px, 2.5vh, 28px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  overflow-y: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.prologueTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid $light-rule;
+  font-family: var(--font-kertas-sans);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: $light-ink-3;
+}
+
+.prologueFolio {
+  color: $light-ink-2;
+}
+
+.prologueRegion {
+  text-align: right;
+}
+
+.prologueTitleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.prologueHeading {
+  margin: 0;
+  font-family: var(--font-kertas-serif);
+  font-size: clamp(1.55rem, 2.4vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: $light-ink;
+}
+
+.prologueLead {
+  margin: 0;
+  font-family: var(--font-kertas-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: $light-ink-2;
+  max-width: 44ch;
+}
+
+.prologueChartWrap {
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.profileSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dayLedgerList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid $light-rule;
+}
+
+.dayLedgerBtn {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 0;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto 14px;
+  align-items: baseline;
+  gap: 10px;
+  text-align: left;
+  border-bottom: 1px solid $light-rule-soft;
+  color: $light-ink-2;
+  transition: color 0.3s $hyogen-ease;
+  touch-action: manipulation;
+
+  @include mobile {
+    min-height: 44px;
+  }
+
+  &:hover,
+  &.dayLedgerBtnActive {
+    color: $light-ink;
+
+    .dayLedgerCode,
+    .dayLedgerElev {
+      color: $light-ink;
+    }
+
+    .dayLedgerArrow {
+      opacity: 1;
+      transform: translate3d(2px, -2px, 0);
+    }
+  }
+}
+
+.dayLedgerCode {
+  font-family: var(--font-kertas-sans);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: $light-ink-3;
+}
+
+.dayLedgerRoute {
+  font-family: var(--font-kertas-sans);
+  font-size: 0.875rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dayLedgerElev {
+  font-family: var(--font-kertas-sans);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: $light-ink-3;
+  white-space: nowrap;
+}
+
+.dayLedgerArrow {
+  font-size: 0.75rem;
+  color: $light-ink;
+  opacity: 0.28;
+  transition:
+    opacity 0.35s $hyogen-ease,
+    transform 0.45s $hyogen-ease;
+}
+
+/* ==========================================================================
+   STICKY DAY NOTES (DESKTOP: LEFT EDGE · MOBILE: BOTTOM EDGE)
+   ========================================================================== */
+
+.mobileDrawerScrim {
+  position: absolute;
+  inset: 0 0 var(--folio-h) 0;
+  z-index: 21;
+  border: 0;
+  padding: 0;
+  background: rgba(11, 10, 9, 0.28);
+  cursor: default;
+
+  @include md-up {
+    display: none;
+  }
+}
+
+.stickyDayPanel {
+  position: absolute;
+  left: 0;
+  z-index: 22;
+  background-color: $light-paper;
+  color: $light-ink;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 0.42s $hyogen-ease,
+    opacity 0.32s $hyogen-ease,
+    visibility 0s linear 0.42s;
+
+  // Mobile (< 768px): closed by default, slides up as overlay above folio bar on tap
+  right: 0;
+  bottom: var(--folio-h);
+  max-height: min(56svh, 390px);
+  border-top: 1px solid $light-rule;
+  transform: translateY(100%);
+
+  @include md-up {
+    // Desktop (>= 768px): pinned flush to left edge, crisp 1px architectural divider
+    top: 0;
+    right: auto;
+    bottom: var(--folio-h);
+    width: var(--day-panel-w);
+    max-height: none;
+    border-top: none;
+    border-right: 1px solid $light-rule;
+    transform: translateX(-100%);
+  }
+
+  &.stickyDayPanelVisible {
+    @include md-up {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(0);
+      transition:
+        transform 0.55s $hyogen-ease,
+        opacity 0.45s $hyogen-ease,
+        visibility 0s linear 0s;
+    }
+
+    &.stickyDayPanelMobileOpen {
+      @include mobile {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0);
+        box-shadow: 0 -10px 28px rgba(11, 10, 9, 0.14);
+        transition:
+          transform 0.42s $hyogen-ease,
+          opacity 0.28s $hyogen-ease,
+          visibility 0s linear 0s;
+      }
+    }
+  }
+}
+
+.stickyDayScroll {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.stickyDayContent {
+  padding: 12px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  @include md-up {
+    min-height: 100%;
+    padding: calc(78px + env(safe-area-inset-top, 0px)) clamp(26px, 2.6vw, 36px)
+      32px;
+    justify-content: space-between;
+    gap: 32px;
+  }
+}
+
+.dayHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  @include md-up {
+    gap: 12px;
+  }
+}
+
+.dayTopRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dayIndexPair {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.dayIndexNum {
+  font-family: var(--font-kertas-serif);
+  font-size: 1.35rem;
+  font-weight: 400;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: $light-ink;
+
+  @include md-up {
+    font-size: clamp(2.5rem, 3.2vw, 3.1rem);
+    letter-spacing: -0.03em;
+  }
+}
+
+.dayTotalCount {
+  font-family: var(--font-kertas-sans);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: $light-ink-3;
+
+  @include md-up {
+    font-size: 0.84rem;
+  }
+}
+
+.dayTopRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dayDate {
+  font-family: var(--font-kertas-sans);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  color: $light-ink-2;
+
+  @include md-up {
+    font-size: 0.875rem;
+  }
+}
+
+.mobileCollapseBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 2px 4px;
+  font-family: var(--font-kertas-sans);
+  font-size: 0.75rem;
+  color: $light-ink-2;
+  touch-action: manipulation;
+
+  &:hover {
+    color: $light-ink;
+  }
+
+  @include md-up {
+    display: none;
+  }
+}
+
+.dayTitle {
+  margin: 0;
+  font-family: var(--font-kertas-serif);
+  font-size: clamp(1.22rem, 4.4vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: $light-ink;
+
+  @include md-up {
+    margin-top: 4px;
+    font-size: clamp(1.65rem, 2.15vw, 2.05rem);
+    line-height: 1.14;
+  }
+}
+
+.dayElevBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  @include md-up {
+    margin-top: 8px;
+    padding: 14px 0;
+    border-top: 1px solid $light-rule;
+    border-bottom: 1px solid $light-rule;
+    gap: 6px;
+  }
+}
+
+.dayElevEyebrow {
+  display: none;
+
+  @include md-up {
+    display: block;
+    font-family: var(--font-kertas-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: $light-ink-3;
+  }
+}
+
+.dayElevLine {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-family: var(--font-kertas-sans);
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+  color: $light-ink;
+
+  @include md-up {
+    font-size: 0.9375rem;
+  }
+}
+
+.dayElevRange {
+  font-weight: 500;
+  color: $light-ink;
+}
+
+.dayElevDelta {
+  font-size: 0.78rem;
+  color: $light-ink-3;
+
+  @include md-up {
+    font-size: 0.84rem;
+  }
+}
+
+.dayFieldList {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid $light-rule;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+
+  @include md-up {
+    padding-top: 0;
+    border-top: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+.dayFieldItem {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  @include md-up {
+    gap: 6px;
+    padding: 15px 0;
+    border-top: 1px solid $light-rule-soft;
+
+    &:last-child {
+      padding-bottom: 0;
+    }
+  }
+}
+
+.dayFieldLabel {
+  font-family: var(--font-kertas-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: $light-ink-3;
+}
+
+.dayFieldValue {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.48;
+  color: #2f2c27;
+  text-wrap: pretty;
+
+  @include md-up {
+    font-size: 0.9375rem;
+    line-height: 1.62;
+  }
+}
+
+.dayFieldValueStrong {
+  color: $light-ink;
+  font-weight: 450;
+}
+
+.mobileDrawerDays {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-top: 8px;
+  border-top: 1px solid $light-rule-soft;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @include md-up {
+    display: none;
+  }
+}
+
+.mobileDrawerDayBtn {
+  flex: 1 0 auto;
+  min-width: 34px;
+  min-height: 40px;
+  padding: 0 4px;
+  font-family: var(--font-kertas-sans);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: rgba(29, 26, 22, 0.45);
+  touch-action: manipulation;
+  transition: color 0.2s $hyogen-ease;
+
+  &:hover {
+    color: $light-ink;
+  }
+}
+
+.mobileDrawerDayBtnActive {
+  color: $light-ink;
+  font-weight: 600;
+}
+
+// Quiet vertical day separator column inside the light gallery
+.dayDivider {
+  flex: 0 0 auto;
+  width: 18px;
+  height: var(--rail-h);
+  background-color: $light-paper;
+  border-right: 1px solid $light-rule;
+}
+
+/* ==========================================================================
+   HYOGEN MATTED HORIZONTAL PLATE COLUMNS (1PX DIVIDERS · ZERO PARALLAX)
+   ========================================================================== */
+
+.railPlatePanel {
+  --plate-max-w: calc(var(--vp-w, 100vw) - var(--day-panel-w) - 84px);
+  --plate-frame-h: min(
+    calc(var(--rail-h) - 124px),
+    calc(var(--plate-max-w) / var(--plate-ratio))
+  );
+  width: 100vw;
+  background-color: $light-bg;
+  border-right: 1px solid $light-rule;
+  padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 6px) 0 8px;
+
+  @include md-up {
+    width: auto;
+    min-width: 380px;
+    padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 14px)
+      clamp(16px, 1.8vw, 24px) 14px;
+  }
+}
+
+.plateBtn {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  @include md-up {
+    width: auto;
+    gap: 10px;
+  }
+
+  &:focus-visible {
+    outline-offset: 4px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    .plateImg {
+      transform: scale(1.022);
+    }
+
+    .diagArrowPrimary {
+      transform: translate3d(115%, -115%, 0);
+    }
+
+    .diagArrowClone {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+}
+
+.plateFrameStage {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.plateMedia {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  background: transparent;
+
+  @include md-up {
+    height: var(--plate-frame-h);
+    width: calc(var(--plate-frame-h) * var(--plate-ratio));
+    background: $light-surface;
+  }
+}
+
+.plateImg {
+  object-fit: contain;
+  object-position: center;
+  transition: transform 0.85s $hyogen-ease;
+
+  @include md-up {
+    object-fit: cover;
+  }
+}
+
+.plateFoot {
+  flex-shrink: 0;
+  width: 100%;
+  padding: 6px 16px 2px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+
+  .diagArrow {
+    @include mobile {
+      display: none;
+    }
+  }
+
+  @include md-up {
+    padding: 10px 0 0;
+    border-top: 1px solid $light-rule-soft;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.plateMeta {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plateLocation {
+  font-family: var(--font-kertas-sans);
+  font-size: 0.78rem;
+  font-weight: 450;
+  color: $light-ink-2;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  @include md-up {
+    flex-shrink: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: $light-ink;
+  }
+}
+
+.plateSep {
+  font-size: 0.75rem;
+  color: $light-ink-3;
+  flex-shrink: 0;
+
+  @include mobile {
+    display: none;
+  }
+}
+
+.plateSub {
+  font-family: var(--font-kertas-sans);
+  font-size: 0.75rem;
+  color: $light-ink-3;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  @include mobile {
+    display: none;
+  }
+}
+
+/* ── STACKED DIPTYCH COLUMN ── */
+
+.railStackPanel {
+  width: 100vw;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  background-color: $light-bg;
+  border-right: 1px solid $light-rule;
+  padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 6px) 0 8px;
+  gap: 10px;
+
+  @include md-up {
+    width: clamp(460px, 38vw, 600px);
+    padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 14px)
+      clamp(16px, 1.8vw, 24px) 14px;
+    gap: 12px;
+  }
+}
+
+.railStackItem {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+
+  &:last-child {
+    padding-top: 10px;
+    border-top: 1px solid $light-rule-soft;
+  }
+}
+
+.stackPlateBtn {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:focus-visible {
+    outline-offset: 4px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    .plateImg {
+      transform: scale(1.022);
+    }
+
+    .diagArrowPrimary {
+      transform: translate3d(115%, -115%, 0);
+    }
+
+    .diagArrowClone {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+}
+
+.stackMedia {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: clip;
+  background: $light-surface;
+}
+
+.stackFoot {
+  flex-shrink: 0;
+  padding-inline: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+
+  .diagArrow {
+    @include mobile {
+      display: none;
+    }
+  }
+
+  @include md-up {
+    padding-inline: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.stackLocation {
+  font-family: var(--font-kertas-sans);
+  font-size: 0.8125rem;
+  color: $light-ink-2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   COLOPHON (LIGHT PAPER)
+   ========================================================================== */
+
+.railColophonPanel {
+  width: 86vw;
+  background-color: $light-paper;
+  color: $light-ink;
+  padding: calc(74px + env(safe-area-inset-top, 0px)) clamp(22px, 3vw, 40px)
+    28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+
+  @include md-up {
+    width: clamp(300px, 27vw, 380px);
+  }
+}
+
+.colophonTop {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.colophonEyebrow {
+  font-family: var(--font-kertas-sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $light-ink-3;
+}
+
+.colophonTitle {
+  margin: 0;
+  font-family: var(--font-kertas-serif);
+  font-size: clamp(1.85rem, 2.8vw, 2.45rem);
+  font-weight: 700;
+  line-height: 1.04;
+  color: $light-ink;
+}
+
+.colophonSpec {
+  margin: 0;
+  font-family: var(--font-kertas-sans);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: $light-ink-2;
+  font-variant-numeric: tabular-nums;
+}
+
+.colophonLinks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding-top: 16px;
+  border-top: 1px solid $light-rule;
+}
+
+.colophonLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  font-family: var(--font-kertas-sans);
+  font-size: 0.875rem;
+  color: $light-ink;
+  touch-action: manipulation;
+
+  &:hover,
+  &:focus-visible {
+    .diagArrowPrimary {
+      transform: translate3d(115%, -115%, 0);
+    }
+
+    .diagArrowClone {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+}
+
+/* ==========================================================================
+   BOTTOM RUNNING FOLIO BAR (LIGHT GALLERY MONOCHROME)
+   ========================================================================== */
+
+.folioBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+  min-height: var(--folio-h);
+  padding: 0 $gutter env(safe-area-inset-bottom, 0px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background-color: $light-bg;
+  color: $light-ink;
+  border-top: 1px solid $light-rule;
+  opacity: 0;
+  transform: translateY(100%);
+  pointer-events: none;
+  transition:
+    opacity 0.5s $hyogen-ease,
+    transform 0.55s $hyogen-ease;
+
+  &.folioBarVisible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+}
+
+.folioProgressTrack {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  pointer-events: none;
+}
+
+.folioProgressFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: $light-ink;
+  transform-origin: left center;
+}
+
+.folioMobileTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 0;
+  text-align: left;
+  color: $light-ink;
+  touch-action: manipulation;
+
+  @include md-up {
+    display: none;
+  }
+}
+
+.folioMobileSpacer {
+  flex: 1 1 auto;
+
+  @include md-up {
+    display: none;
+  }
+}
+
+.folioMobileIndex {
+  font-family: var(--font-kertas-serif);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: $light-ink;
+  flex-shrink: 0;
+}
+
+.folioMobileTitle {
+  font-family: var(--font-kertas-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: $light-ink;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.folioMobileChevron {
+  flex-shrink: 0;
+  color: $light-ink-3;
+  transition: transform 0.3s $hyogen-ease, color 0.25s $hyogen-ease;
+}
+
+.folioMobileChevronOpen {
+  transform: rotate(180deg);
+  color: $light-ink;
+}
+
+.folioDays {
+  display: none;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @include md-up {
+    display: flex;
+  }
+}
+
+.folioDayBtn {
+  min-height: 44px;
+  padding: 0 6px;
+  font-family: var(--font-kertas-sans);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: rgba(29, 26, 22, 0.42);
+  white-space: nowrap;
+  transition: color 0.3s $hyogen-ease;
+  touch-action: manipulation;
+
+  @include md-up {
+    padding: 0 2px;
+  }
+
+  &:hover {
+    color: $light-ink;
+  }
+}
+
+.folioDayBtnActive {
+  color: $light-ink;
+  font-weight: 500;
+}
+
+.folioControls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+
+  @include md-up {
+    gap: 6px;
+  }
+}
+
+.folioStepBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 44px;
+  font-size: 0.875rem;
+  color: $light-ink-2;
+  transition: color 0.25s $hyogen-ease;
+  touch-action: manipulation;
+
+  @include md-up {
+    min-width: 36px;
+  }
+
+  &:hover:not(:disabled) {
+    color: $light-ink;
+  }
+
+  &:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+}
+
+.folioCount {
+  font-family: var(--font-kertas-sans);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: $light-ink-2;
+  min-width: 3.3rem;
+  text-align: center;
+
+  @include md-up {
+    font-size: 0.75rem;
+    min-width: 4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plateImg,
+  .rollText,
+  .rollClone,
+  .diagArrowPrimary,
+  .diagArrowClone,
+  .heroCircleBtn,
+  .heroCircleArrow,
+  .heroCircleStroke,
+  .folioMobileChevron,
+  .stickyDayPanel {
+    transition: none;
+    animation: none;
+  }
+
+  .plateBtn:hover .plateImg,
+  .stackPlateBtn:hover .plateImg,
+  .rollTrigger:hover .rollText,
+  .rollTrigger:hover .rollClone {
+    transform: none;
+  }
+}

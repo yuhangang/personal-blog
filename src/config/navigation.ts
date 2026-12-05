@@ -17,6 +17,8 @@ export const FOOTER_EXPLORE_LINKS: readonly NavLinkItem[] = [
   { label: "About", href: "/about" },
   { label: "Resume", href: "/resume" },
   { label: "Gallery", href: "/gallery" },
+  { label: "Angkor", href: "/angkor" },
+  { label: "Manaslu", href: "/manaslu" },
   { label: "Pantai Timor", href: "/pantai-timor" },
 ] as const;
 

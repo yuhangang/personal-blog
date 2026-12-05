@@ -1,0 +1,178 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/mixins' as *;
+
+.section {
+  scroll-margin-top: 0;
+  padding: clamp(5rem, 8.5vw, 7.25rem) clamp(20px, 5vw, 40px)
+    clamp(4rem, 7vw, 6.25rem);
+  border-block-end: 1px solid rgba(248, 246, 242, 0.1);
+}
+
+.inner {
+  width: 100%;
+  max-width: var(--footer-width);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  gap: clamp(2.5rem, 5vw, 5.5rem);
+  align-items: start;
+
+  @include tablet {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2.5rem, 6vw, 3.5rem);
+  }
+}
+
+.leadCol {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-inline-size: 0;
+}
+
+.kicker {
+  margin: 0;
+  font-family: var(--font-kertas-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(248, 246, 242, 0.56);
+}
+
+.heading {
+  @include kertas-heading;
+  margin: 0;
+  font-size: clamp(2.125rem, 1.45rem + 2.2vw, 3.375rem);
+  line-height: 1.07;
+  letter-spacing: -0.02em;
+  color: #f8f6f2;
+  max-width: 18ch;
+}
+
+.proseGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.prose {
+  @include kertas-body;
+  margin: 0;
+  color: rgba(248, 246, 242, 0.78);
+  max-width: 56ch;
+}
+
+.inlineLink {
+  color: #f8f6f2;
+  text-decoration: underline;
+  text-decoration-color: rgba(248, 246, 242, 0.36);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition:
+    color var(--dur-fast) var(--ease-settle),
+    text-decoration-color var(--dur-fast) var(--ease-settle);
+
+  &:hover {
+    color: #ffffff;
+    text-decoration-color: #ffffff;
+  }
+}
+
+.metaLedger {
+  margin: 8px 0 0;
+  padding: 0;
+  border-block-start: 1px solid rgba(248, 246, 242, 0.14);
+}
+
+.metaRow {
+  display: grid;
+  grid-template-columns: minmax(92px, 120px) minmax(0, 1fr);
+  gap: 8px 18px;
+  align-items: baseline;
+  padding-block: 12px;
+  border-block-end: 1px solid rgba(248, 246, 242, 0.1);
+
+  @include small-mobile {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+
+.metaTerm {
+  font-family: var(--font-kertas-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(248, 246, 242, 0.5);
+}
+
+.metaValue {
+  margin: 0;
+  font-family: var(--font-kertas-sans);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: rgba(248, 246, 242, 0.9);
+}
+
+.metaLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #f8f6f2;
+  text-decoration: underline;
+  text-decoration-color: rgba(248, 246, 242, 0.32);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--dur-fast) var(--ease-settle);
+
+  &:hover {
+    text-decoration-color: #ffffff;
+  }
+}
+
+.shortcutsCol {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-inline-size: 0;
+  padding-block-start: 2px;
+
+  @include tablet {
+    padding-block-start: 0;
+  }
+}
+
+.shortcutsHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-block-end: 10px;
+  border-block-end: 1px solid rgba(248, 246, 242, 0.14);
+}
+
+.shortcutsKicker {
+  margin: 0;
+  font-family: var(--font-kertas-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(248, 246, 242, 0.56);
+}
+
+.shortcutsNote {
+  margin: 0;
+  font-family: var(--font-kertas-sans);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: rgba(248, 246, 242, 0.68);
+  text-wrap: pretty;
+}
+
+.shortcutsList {
+  margin-block-start: -4px;
+}

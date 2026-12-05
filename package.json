@@ -6,7 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "harness:invariants": "node scripts/harness/check-invariants.mjs",
+    "harness:fast": "node scripts/harness/run-checks.mjs --mode fast",
+    "harness:check": "node scripts/harness/run-checks.mjs --mode full",
+    "harness:verify": "node scripts/harness/verify-browser.mjs"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

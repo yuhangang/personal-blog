@@ -129,7 +129,7 @@
     // video gets the same crop so the cut to it doesn't jump.
     .image,
     .video {
-        object-position: center 72%;
+        object-position: var(--media-position, center 72%);
     }
 }
 

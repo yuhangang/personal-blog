@@ -9,7 +9,6 @@ import {
 } from "framer-motion";
 import { Inter } from "next/font/google";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { STORY_PLATES } from "./story";
 
 import { Navbar } from "./components/Navbar";
 import { AnimatedTitle } from "./components/AnimatedTitle";
@@ -31,6 +30,7 @@ export default function PantaiTimorRedesign() {
 
   const spacerRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLDivElement>(null);
+  const scrollToPlateRef = useRef<((plateIndex: number) => void) | null>(null);
   const didMeasureInitialHeroAnchorRef = useRef(false);
   const [anchors, setAnchors] = useState({
     start: { top: 0, left: 0 },
@@ -93,25 +93,9 @@ export default function PantaiTimorRedesign() {
     };
   }, []);
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (activeImageIndex === null) return;
-      if (e.key === "Escape") {
-        setIsGridView(false);
-        setActiveImageIndex(null);
-      }
-      // On the contact sheet, arrows belong to the page of thumbnails.
-      if (isGridView) return;
-      if (e.key === "ArrowLeft")
-        setActiveImageIndex((prev) => (prev !== null && prev > 0 ? prev - 1 : prev));
-      if (e.key === "ArrowRight")
-        setActiveImageIndex((prev) =>
-          prev !== null && prev < STORY_PLATES.length - 1 ? prev + 1 : prev
-        );
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeImageIndex, isGridView]);
+  const handleSyncPlateOnClose = useCallback((finalIndex: number) => {
+    scrollToPlateRef.current?.(finalIndex);
+  }, []);
 
   useEffect(() => {
     document.body.style.backgroundColor = "#10110F";
@@ -215,6 +199,7 @@ export default function PantaiTimorRedesign() {
           heroProgressMV={heroProgressMV}
           spacerRef={spacerRef}
           onVideoReady={handleVideoReady}
+          scrollToPlateRef={scrollToPlateRef}
         />
 
         <Lightbox
@@ -222,6 +207,7 @@ export default function PantaiTimorRedesign() {
           setActiveImageIndex={setActiveImageIndex}
           isGridView={isGridView}
           setIsGridView={setIsGridView}
+          onSyncPlateOnClose={handleSyncPlateOnClose}
         />
       </main>
 

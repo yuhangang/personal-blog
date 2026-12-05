@@ -14,7 +14,8 @@ When making UI changes:
 ## Repo Shape
 
 - `src/app/` contains App Router entrypoints and route wrappers
-- `src/components/` contains shared (`Navigation`, `Footer`, `KertasActionList`, `PageCover`, `CinematicCover`) and route-level React components
+- `src/components/` contains shared (`Navigation`, `Footer`, `KertasActionList`, `PageCover`, `CinematicCover`, `PhotoViewer`) and route-level React components
+- `PhotoViewer` (`src/components/common/PhotoViewer/`) is the shared full-screen native `<dialog>` archival photo viewer and grouped Contact Sheet backing `/angkor`, `/manaslu`, and `/pantai-timor` via thin route adapters (`--pv-*` theme tokens). It handles top-layer `@starting-style` / `allow-discrete` transitions (with a `data-closing` / `getAnimations()` fallback for Safari & Firefox), aspect-locked (`cqw`/`cqh`) print framing with cached-thumb underlays, `next/image` `getImageProps` adjacent preloading, overlapping cross-dissolves on desktop, a native continuous horizontal scroll-snap track (`PhotoViewerMobileTrack`, `scroll-snap-type: x mandatory; scroll-snap-stop: normal`, real-time `scrollsnapchanging` / rAF progress sync, pull-to-dismiss, pinch/double-tap focal zoom) on mobile/touch, Quiet HUD toggle (`H` / mobile tap), full keyboard shortcuts, and rail sync on close
 - `CinematicCover` is the looping-video cover of `/gallery` (`variant="cover"`; an unused `variant="section"` reveals mid-page on scroll and takes an optional `action` link), fed by `src/config/galleryReel.ts`; `align="center"`, `headlineSize="display"` and `headlineColor` (a token such as `var(--retro-yellow)`) set the title. The cover opens half open — solid black bars over the top and bottom quarters slide off on load (transform-only keyframes, so the slide stays on the compositor; none under reduced motion). Wide frames crop sky, not road (bottom-aligned); portrait phones stack the text on a black band above a 3:4 frame. The reel lives in `public/videos/` (muted, `preload="none"`, AV1 then HEVC `<source>`s with `codecs` strings, 1440p landscape + 1080×1440 3:4 crop) with a matching first-frame poster in `public/images/`
 - `src/data/experience.ts` is the shared source of truth for career history, skills, and selected projects across `/`, `/about`, and `/resume`
 - `src/styles/_kertas.scss` defines the **Kertas & Dakwat** warm paper (`#faf8f5`, `#ffffff`, `#eeece7`) and bistre ink (`#1d1a16`, `#45423d`, `#6b6760`) design tokens, a `--retro-yellow` (`#f5c242`) accent for type over dark footage, frosted pill mixins, and `840px` editorial spine helpers
@@ -39,7 +40,7 @@ When making UI changes:
 - Preserve the centered `--column: 840px` editorial spine (`68ch` prose measure) across `/`, `/about`, and `/resume`; use the `container` mixin or `--footer-width: 1120px` for wide navigation/footer framing.
 - Treat mobile as a first-class layout, not a later shrink pass. Check spacing, `44px` tap targets, sticky behavior, and safe-area handling on narrow screens.
 - Use `100svh`/`100dvh`/safe-area-aware patterns where the surrounding shell already relies on them.
-- Preserve the Kertas & Dakwat light editorial system on `/` and `/about`, while maintaining the dark cinematic/photobook systems on `/gallery` (`data-theme="dark"` triggering dark chrome in `Navigation` and `Footer`) and `/pantai-timor` (bespoke route shell).
+- Preserve the dark editorial/photographic system on `/`, `/about`, and `/gallery` (`data-theme="dark"` triggering dark chrome in `Navigation` and `Footer`, with `/` composing `PageCover` over `HomeIntro`, `HomePhotography`, `HomeWork`, and `HomeAboutPreview`), the Kertas & Dakwat warm paper folio on `/resume`, and bespoke photobook shells on `/angkor`, `/manaslu`, and `/pantai-timor`.
 
 ## Route-Specific Guidance
 
@@ -74,13 +75,14 @@ Before shipping a styling change, check:
 
 ## Validation
 
-Use the smallest command set that proves the change:
+Use the repo harness (`scripts/harness/`) to verify changes with tight, deterministic loops:
 
-- `pnpm build` for app-level safety
-- `pnpm exec eslint <target-files>` for targeted linting on touched files
-- browser verification for route-specific interaction, animation, overflow, sticky, and overlay work
+- `pnpm harness:fast` — tight loop during edits (`tsc --noEmit`, ESLint on modified files, and repo invariants: media assets, story indices, route links, Kertas tokens, focus rings, and `AGENTS.md` path pointers)
+- `pnpm harness:verify --changed` — headless Chromium audit (desktop `1440×900` + mobile `390×844`) checking console/network errors, `0px` horizontal overflow, visible images, `44px` tap targets, Navigation & `PhotoViewer` flows, and saving screenshots to `.harness/artifacts/latest/` (supports `--routes /...`, `--url http://localhost:3200`, `--dev`, `--reduced-motion`)
+- `pnpm harness:check` — full ship gate (`typecheck`, targeted `eslint`, invariants, and `pnpm build`; pass `-- --lint-all` for a repo-wide lint audit)
+- Route-local guides and skills: `src/app/gallery/AGENTS.md`, `src/app/pantai-timor/AGENTS.md`, `.agents/skills/verify-site/SKILL.md`, and `.agents/skills/photobook-route/SKILL.md`
 
-Do not treat a successful build as proof for visual or interaction fixes. For route-specific bugs, confirm the live rendered behavior.
+Do not treat a successful build as proof for visual or interaction fixes. For route-specific UI, overflow, sticky, or overlay work, run `pnpm harness:verify` and inspect the captured screenshots.
 
 ## Documentation Maintenance
 

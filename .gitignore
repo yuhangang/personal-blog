@@ -8,6 +8,7 @@
 
 # testing
 /coverage
+/.harness/
 
 # next.js
 /.next/

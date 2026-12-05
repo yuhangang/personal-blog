@@ -389,17 +389,64 @@
   margin-inline: auto;
   margin-top: auto;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .coverCredit {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap);
   font-family: var(--font-kertas-mono);
   font-size: clamp(0.75rem, 0.7rem + 0.12vw, 0.875rem);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: rgba(248, 246, 242, 0.84);
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
-  padding-bottom: 10px;
+}
+
+.scrollCue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: var(--tap);
+  padding-inline: 2px;
+  font-family: var(--font-kertas-mono);
+  font-size: clamp(0.75rem, 0.7rem + 0.12vw, 0.875rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(248, 246, 242, 0.88);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    color var(--dur-fast) var(--ease-settle),
+    opacity var(--dur-fast) var(--ease-settle);
+
+  svg {
+    transition: transform var(--dur-fast) var(--ease-settle);
+  }
+
+  &:hover {
+    color: #ffffff;
+
+    svg {
+      transform: translateY(3px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid #f8f6f2;
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover svg {
+      transform: none;
+    }
+  }
 }
 
 @keyframes coverDimScroll {

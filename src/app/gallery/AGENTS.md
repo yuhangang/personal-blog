@@ -25,7 +25,7 @@ When editing this subproject:
 
 ## Current Structure
 
-`src/app/gallery/page.tsx` opens on the shared `CinematicCover` touge reel (`variant="cover"`, `data-theme="dark"`), titled "Gallery" (bold Caudex, display size) centred in `--retro-yellow` (`align="center"`, `headlineSize="display"`, `headlineColor`) over the subtitle "Photographs and films from the road." It opens half open, then black bars slide off top and bottom. It is full-bleed on desktop; on portrait phones the title sits on a black band above a 3:4 video frame. Below it, `#collections-index` ("Selected *Series.*") lists `GALLERY_PROJECTS` as `CollectionCard variant="band"` cards — currently Pantai Timor, linking to `/pantai-timor`. New sections go below the cover. The previous atlas layout described next is kept, unrouted, in `src/app/gallery/_page.tsx`.
+`src/app/gallery/page.tsx` opens on the shared `CinematicCover` touge reel (`variant="cover"`, `data-theme="dark"`), titled "Gallery" (bold Caudex, display size) centred in `--retro-yellow` (`align="center"`, `headlineSize="display"`, `headlineColor`) over the subtitle "Photographs and films from the road." It opens half open, then black bars slide off top and bottom. It is full-bleed on desktop; on portrait phones the title sits on a black band above a 3:4 video frame. Below it, `#collections-index` ("Selected *Series.*") lists `GALLERY_PROJECTS` as `CollectionCard variant="band"` cards — currently Angkor (`/angkor`), Manaslu (`/manaslu`), and Pantai Timor (`/pantai-timor`). New sections go below the cover. The previous atlas layout described next is kept, unrouted, in `src/app/gallery/_page.tsx`.
 
 - `src/app/gallery/_page.tsx` (previous layout) owns the route shell, rendering `GalleryHero` (opening typographic header and locations strip under `#editorial-lead`), the bounded `#map-atlas` bordered rounded-rect map section containing `EarthGalleryMap`, and the `#collections-index` wide series showcase (`GALLERY_PROJECTS`)
 - `src/app/gallery/gallery.module.scss` owns route-level section framing and spacing: the collections header and band stack sit in the `--footer-width` (`1120px`) frame with the `clamp(20px, 5vw, 40px)` gutter so they line up with `Navigation` and `Footer`; the old layout's `.mapFrame` keeps `1200px`
@@ -61,7 +61,7 @@ When editing this subproject:
 ## Content and Config Changes
 
 - Keep `src/config/gallery.ts` as the source of truth for gallery items, deriving geo-tagged frame data from `COASTAL_LOCATIONS` and `CAROUSEL_IMAGES` without duplicating URLs.
-- Keep `GALLERY_PROJECTS` schema consistent (`title`, `category`, `description`, `image`, optional `video`, optional `videoPillarbox` (share of the video's width that is baked-in black bars per side), `href`, `cta`, `location`, `year`).
+- Keep `GALLERY_PROJECTS` schema consistent (`title`, `category`, `description`, `image`, optional `imagePosition` (CSS `object-position` override for the band crop, defaulting to `center 72%`), optional `video`, optional `videoPillarbox` (share of the video's width that is baked-in black bars per side), `href`, `cta`, `location`, `year`).
 
 ## Validation
 

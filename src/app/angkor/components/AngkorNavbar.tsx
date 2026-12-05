@@ -1,0 +1,60 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import type { AngkorSurface } from "../story";
+import styles from "../angkor.module.scss";
+
+interface AngkorNavbarProps {
+  pastCover: boolean;
+  surface: AngkorSurface;
+  activeChapterRoman: string;
+}
+
+export function AngkorNavbar({
+  pastCover,
+  surface,
+  activeChapterRoman,
+}: AngkorNavbarProps) {
+  const toneClass = !pastCover
+    ? styles.navbarCover
+    : surface === "dark"
+      ? styles.navbarDark
+      : styles.navbarLight;
+
+  return (
+    <header className={`${styles.navbar} ${toneClass}`}>
+      <div className={styles.navbarInner}>
+        <div className={styles.navLeft}>
+          <Link
+            href="/gallery"
+            className={styles.navAction}
+            aria-label="Back to Gallery"
+          >
+            <ArrowLeft
+              size={14}
+              strokeWidth={1.6}
+              className={styles.navBackIcon}
+              aria-hidden="true"
+            />
+            <span className={styles.navBackLabel}>Gallery</span>
+          </Link>
+        </div>
+
+        <div className={styles.navCenter}>
+          <span
+            aria-hidden="true"
+            className={`${styles.navTitle} ${pastCover ? styles.navTitleVisible : ""}`}
+          >
+            Angkor
+            <span className={styles.navChapterBadge}>
+              · {activeChapterRoman}
+            </span>
+          </span>
+        </div>
+
+        <div className={styles.navRight} aria-hidden="true" />
+      </div>
+    </header>
+  );
+}

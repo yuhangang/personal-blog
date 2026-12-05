@@ -41,6 +41,7 @@ interface EditorialBookProps {
   heroProgressMV: MotionValue<number>;
   spacerRef: RefObject<HTMLDivElement | null>;
   onVideoReady: () => void;
+  scrollToPlateRef?: RefObject<((plateIndex: number) => void) | null>;
 }
 
 type RailKey =
@@ -485,6 +486,7 @@ export const EditorialBook = ({
   heroProgressMV,
   spacerRef,
   onVideoReady,
+  scrollToPlateRef,
 }: EditorialBookProps) => {
   const { lenis } = useLenis();
   const reduceMotion = useReducedMotion();
@@ -769,6 +771,19 @@ export const EditorialBook = ({
     },
     [activePlateNumber, scrollToPanel]
   );
+
+  useEffect(() => {
+    if (!scrollToPlateRef) return;
+    scrollToPlateRef.current = (plateIndex: number) => {
+      const key = PLATE_KEYS[plateIndex];
+      if (key) {
+        scrollToPanel(key, true);
+      }
+    };
+    return () => {
+      scrollToPlateRef.current = null;
+    };
+  }, [scrollToPanel, scrollToPlateRef]);
 
   // Map horizontal trackpad swipes onto vertical scroll when pinned on desktop
   useEffect(() => {

@@ -1,0 +1,11 @@
+{
+  "harness-context": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ../scripts/harness/agent-hook.mjs --agent antigravity --event session-start",
+        "timeout": 10
+      }
+    ]
+  }
+}

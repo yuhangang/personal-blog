@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import PageCover from "@/components/common/PageCover/PageCover";
+import HomeAboutPreview from "@/components/home/HomeAboutPreview/HomeAboutPreview";
+import HomeIntro from "@/components/home/HomeIntro/HomeIntro";
+import HomePhotography from "@/components/home/HomePhotography/HomePhotography";
+import HomeWork from "@/components/home/HomeWork/HomeWork";
 import styles from "./home.module.scss";
 
 export const metadata: Metadata = {
@@ -18,6 +22,8 @@ export default function Home() {
         ariaLabel="Home cover"
         focal="penang"
         immersive
+        scrollTargetId="intro"
+        scrollLabel="Explore"
         headline={
           <>
             Explore, <em>Evolve</em>
@@ -25,6 +31,13 @@ export default function Home() {
         }
         subtitle="Building software in Kuala Lumpur, and taking photos along the way."
       />
+
+      <div className={styles.sheet}>
+        <HomeIntro />
+        <HomePhotography />
+        <HomeWork />
+        <HomeAboutPreview />
+      </div>
     </main>
   );
 }

@@ -11,6 +11,8 @@ export default function Template({ children }: { children: React.ReactNode }) {
   const disableRouteTransition =
     pathname === "/terengganu" ||
     pathname === "/pantai-timor" ||
+    pathname === "/manaslu" ||
+    pathname === "/angkor" ||
     Boolean(prefersReducedMotion);
 
   if (disableRouteTransition) {

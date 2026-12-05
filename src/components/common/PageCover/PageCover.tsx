@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import Image from "next/image";
+import { ArrowDown } from "lucide-react";
+import { useLenis } from "@/components/common/SmoothScroll/SmoothScroll";
 import styles from "./PageCover.module.scss";
 
 interface PageCoverProps {
@@ -16,6 +18,8 @@ interface PageCoverProps {
   immersive?: boolean;
   headerAlign?: "center" | "top-left";
   stickyHeader?: boolean;
+  scrollTargetId?: string;
+  scrollLabel?: string;
 }
 
 export default function PageCover({
@@ -30,8 +34,11 @@ export default function PageCover({
   immersive = false,
   headerAlign = "center",
   stickyHeader = false,
+  scrollTargetId,
+  scrollLabel = "Explore",
 }: PageCoverProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const { lenis } = useLenis();
   const isSticky = stickyParallax || immersive;
   const sectionClassName = [
     styles.coverSection,
@@ -94,6 +101,27 @@ export default function PageCover({
     };
   }, [isSticky, stickyHeader]);
 
+  const handleScrollCue = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!scrollTargetId) return;
+    const target = document.getElementById(scrollTargetId);
+    if (!target) return;
+
+    event.preventDefault();
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    const targetTop = target.getBoundingClientRect().top + window.scrollY;
+
+    if (lenis && !prefersReducedMotion) {
+      lenis.scrollTo(targetTop);
+    } else {
+      window.scrollTo({
+        top: targetTop,
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+      });
+    }
+  };
+
   return (
     <section
       ref={sectionRef}
@@ -126,6 +154,16 @@ export default function PageCover({
           )}
           <div className={styles.coverBottomRow}>
             <span className={styles.coverCredit}>{credit}</span>
+            {scrollTargetId && (
+              <a
+                href={`#${scrollTargetId}`}
+                className={styles.scrollCue}
+                onClick={handleScrollCue}
+              >
+                <span>{scrollLabel}</span>
+                <ArrowDown size={14} strokeWidth={1.6} aria-hidden="true" />
+              </a>
+            )}
           </div>
         </div>
       </div>

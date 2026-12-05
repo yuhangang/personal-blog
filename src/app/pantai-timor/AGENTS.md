@@ -52,11 +52,10 @@ When editing this subproject:
 
 ## Photo Viewer Rules
 
-- `components/Lightbox.tsx` is a plain single-frame viewer: a solid `#0c0d0b` ground (no blur, glow or vignette), a top bar with "n / 12" and the plate's place name on the left and text buttons "Index" and "Close" on the right, the photo at `object-fit: contain`, and "← Previous" / "Next →" text buttons below. Photos cross-fade; nothing slides or scales.
-- Clicking the left 40% of the photo steps back and the rest steps forward (the cursor shows which); read the side from the click position, not from pointer-move state. Touch screens page by swiping, and a tap does not also step.
-- "Index" swaps the photo for `components/ContactSheet.tsx`: every plate once, in story order, grouped under plain chapter names, each frame at its own ratio on a shared row height (two 3:2 frames per row on phones). The current plate is marked with a rule under it; picking one returns to the photo. It replaced the old draggable infinite grid.
-- The page's keyboard handler pages with the arrow keys only in photo mode; Escape closes the viewer from either mode.
-- The viewer is a modal `role="dialog"`: while open it sets `inert` on every other `<body>` child, focuses Close, and returns focus to the opener on close. Keep that focus effect declared after the scroll-lock effect so the page is restored before focus returns.
+- `components/Lightbox.tsx` wraps the shared native `<dialog>` `PhotoViewer` (`src/components/common/PhotoViewer/`) with Pantai Timor's coastal darkroom theme: a solid `#0c0d0b` ground (no blur, glow or vignette), top bar with `n / 13` and place name on the left and plain text buttons `Index` and `Close` on the right, the aspect-locked photo with cached-thumb underlay + overlapping cross-fade (`transitionStyle="crossfade"`, nothing slides or scales on plate switches), and `← Previous` / `Next →` text buttons below.
+- Desktop clicking the left 42% of the stage steps back and the rest steps forward (with honest boundary cursor discipline); touch screens page via live horizontal swipe, pull down to dismiss, pinch/double-tap to zoom, and single-tap to toggle quiet HUD without stepping.
+- `Index` swaps the photo for the shared grouped Contact Sheet styled on `#0c0d0b` with Cormorant chapter headings, auto-scrolling to the active plate, each frame at its exact `--plate-ratio`, with a plain underline rule marking the current plate; picking one returns to the photo.
+- Native `<dialog>` owns top-layer focus containment, `Escape` / back-gesture dismissal, and pure-CSS scroll containment (`overscroll-behavior: contain` without mutating `body`); `PhotoViewer` owns `ArrowLeft`/`ArrowRight`/`Home`/`End`/`I`/`H`/`Z` shortcuts and syncs `EditorialBook` on close when the reader paged to a different plate.
 - `src/components/pantai-timor/PantaiLightbox.tsx` belongs to the unrouted modular counterpart; the live route doesn't use it.
 - Browser proof is required for overlay, swipe and scroll-lock changes.
 

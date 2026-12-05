@@ -10,6 +10,8 @@ export interface GalleryProject {
   category: string;
   description: string;
   image: string;
+  /** Optional CSS object-position for the `/gallery` band crop (defaults to `center 72%`). */
+  imagePosition?: string;
   video?: string;
   /**
    * Black bars baked into each side of `video`, as a share of its width
@@ -23,6 +25,31 @@ export interface GalleryProject {
 }
 
 export const GALLERY_PROJECTS: GalleryProject[] = [
+  {
+    id: "angkor",
+    title: "Angkor",
+    category: "Photography",
+    description:
+      "Dawn reflections, sandstone corridors, and monsoon water across Angkor Wat and Angkor Thom.",
+    image: "https://cdn.yuhangang.com/angkor/DSC05770-2.webp",
+    imagePosition: "center 46%",
+    href: "/angkor",
+    cta: "Open Gallery",
+    location: "Siem Reap, Cambodia",
+    year: "2025",
+  },
+  {
+    id: "manaslu",
+    title: "Manaslu",
+    category: "Photography",
+    description: "Ten days on foot around Manaslu, Nepal.",
+    image: "https://cdn.yuhangang.com/manaslu/DSC04800.webp",
+    imagePosition: "center 46%",
+    href: "/manaslu",
+    cta: "Open Gallery",
+    location: "Gorkha, Nepal",
+    year: "2024",
+  },
   {
     id: "pantai-timor",
     title: "Pantai Timor",

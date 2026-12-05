@@ -13,6 +13,7 @@ interface CollectionCardProps {
     category: string;
     description: string;
     image: string;
+    imagePosition?: string;
     video?: string;
     videoPillarbox?: number;
     href: string;
@@ -29,6 +30,7 @@ export default function CollectionCard({
     category,
     description,
     image,
+    imagePosition,
     video,
     videoPillarbox,
     href,
@@ -42,6 +44,9 @@ export default function CollectionCard({
     const [isHovered, setIsHovered] = useState(false);
     const videoRef = useRef<HTMLVideoElement>(null);
     const prefersReducedMotion = useReducedMotion();
+    const mediaStyle = imagePosition
+        ? ({ '--media-position': imagePosition } as CSSProperties)
+        : undefined;
     // Lets the stylesheet crop black side bars baked into the video file.
     const videoStyle = videoPillarbox
         ? ({ '--video-pillarbox': videoPillarbox } as CSSProperties)
@@ -84,7 +89,11 @@ export default function CollectionCard({
                 >
                     <article className={styles.bandCard}>
                         <div className={styles.bandFrame}>
-                            <div className={styles.bandMedia} aria-hidden="true">
+                            <div
+                                className={styles.bandMedia}
+                                style={mediaStyle}
+                                aria-hidden="true"
+                            >
                                 <Image
                                     src={image}
                                     alt=""

@@ -10,6 +10,8 @@ import { SOCIAL_LINKS } from "@/config/social";
 const HIDDEN_ROUTES = new Set([
   "/terengganu",
   "/pantai-timor",
+  "/manaslu",
+  "/angkor",
 ]);
 
 export default function Footer() {
