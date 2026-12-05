@@ -12,8 +12,6 @@ import { SOCIAL_LINKS } from "@/config/social";
 const HOME_SECTION_LABELS: Record<string, string | null> = {
   intro: null,
   photography: "Photography",
-  work: "Experience",
-  "about-preview": "About",
 };
 
 const HIDDEN_ROUTES = new Set(["/pantai-timor", "/terengganu", "/manaslu", "/angkor"]);

@@ -82,6 +82,10 @@
   @media (min-width: $breakpoint-tablet) {
     @include sticky-cover-motion;
   }
+
+  &.coverSectionCompact {
+    @include sticky-cover-motion;
+  }
 }
 
 .coverSectionImmersive {
@@ -109,32 +113,109 @@
   @include sticky-cover-motion;
 }
 
-.coverHeaderAlignTopLeft {
-  @media (min-width: $breakpoint-tablet) {
-    .scrimRadial {
-      background: radial-gradient(
-        ellipse 62% 48% at 22% 20%,
-        rgba(14, 15, 16, 0.42) 0%,
-        rgba(14, 15, 16, 0.14) 58%,
-        rgba(14, 15, 16, 0) 100%
-      );
+.coverSectionCompact {
+  --cover-dim-max: 0.64;
+  --cover-height: calc(100vw * 9 / 21);
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 21 / 9;
+
+  .coverFrame {
+    position: absolute;
+    inset: 0;
+  }
+
+  .scrimBottom {
+    display: none;
+  }
+
+  .focalPenang {
+    object-position: center 58%;
+  }
+
+  .coverOverlay {
+    padding: calc(clamp(76px, 9svh, 108px) + env(safe-area-inset-top))
+      clamp(20px, 5vw, 40px) clamp(14px, 2.2svh, 24px);
+    justify-content: space-between;
+  }
+
+  .coverHeader {
+    flex: 1;
+    justify-content: center;
+    padding-bottom: 16px;
+  }
+
+  .coverHeadline {
+    font-size: clamp(2rem, 1.35rem + 2.6vw, 4rem);
+  }
+
+  .coverBottomRow {
+    margin-top: auto;
+  }
+
+  .coverCredit {
+    min-block-size: auto;
+  }
+
+  @include mobile {
+    --cover-height: clamp(270px, 38svh, 340px);
+    height: var(--cover-height);
+    min-height: 270px;
+    aspect-ratio: auto;
+
+    .focalPenang {
+      object-position: 60% 62%;
     }
 
     .coverOverlay {
-      padding-top: calc(clamp(92px, 11svh, 132px) + env(safe-area-inset-top));
+      position: relative;
+      inset: auto;
+      padding-top: calc(68px + env(safe-area-inset-top));
+      padding-bottom: 14px;
     }
 
     .coverHeader {
-      width: 100%;
-      max-width: var(--footer-width);
-      margin-inline: auto;
-      align-items: flex-start;
+      flex: 1;
+      justify-content: flex-start;
+      padding-top: 18px;
+      padding-bottom: 0;
     }
+  }
+}
 
-    .coverHeadline,
-    .coverSubtitle {
-      text-align: left;
+.coverHeaderAlignTopLeft {
+  .scrimRadial {
+    background: radial-gradient(
+      ellipse 62% 48% at 22% 20%,
+      rgba(14, 15, 16, 0.42) 0%,
+      rgba(14, 15, 16, 0.14) 58%,
+      rgba(14, 15, 16, 0) 100%
+    );
+  }
+
+  .coverOverlay {
+    padding-top: calc(clamp(92px, 11svh, 132px) + env(safe-area-inset-top));
+
+    @include mobile {
+      padding-top: calc(78px + env(safe-area-inset-top));
     }
+  }
+
+  .coverHeader {
+    width: 100%;
+    max-width: var(--footer-width);
+    margin-inline: auto;
+    align-items: flex-start;
+
+    @include mobile {
+      flex: 0;
+      justify-content: flex-start;
+    }
+  }
+
+  .coverHeadline,
+  .coverSubtitle {
+    text-align: left;
   }
 }
 
@@ -347,9 +428,9 @@
 }
 
 .coverHeadline {
-  font-family: var(--font-kertas-serif);
+  font-family: var(--font-kertas-sans);
   font-size: clamp(2.125rem, 1.35rem + 3.2vw, 5rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.04;
   letter-spacing: -0.025em;
   color: #ffffff;
@@ -440,6 +521,10 @@
     outline: 2px solid #f8f6f2;
     outline-offset: 4px;
     border-radius: 4px;
+  }
+
+  @include mobile {
+    display: none;
   }
 
   @media (prefers-reduced-motion: reduce) {

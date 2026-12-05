@@ -213,6 +213,8 @@
 
 .bandTitle {
     @include kertas-heading;
+    font-family: var(--font-kertas-serif);
+    font-weight: 700;
     margin: 0;
     font-size: clamp(2.125rem, 1.35rem + 2.6vw, 3.5rem);
     line-height: 1.02;

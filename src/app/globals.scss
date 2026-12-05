@@ -147,8 +147,8 @@ dialog::backdrop {
    =================================== */
 
 :where(h1, h2, h3, h4, h5, h6) {
-  font-family: var(--font-kertas-serif);
-  font-weight: 700;
+  font-family: var(--font-kertas-sans);
+  font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.02em;
 }

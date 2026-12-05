@@ -7,9 +7,7 @@ import { ArrowRight } from "lucide-react";
 import styles from "./HomePhotography.module.scss";
 
 export interface HomeEssayPlateProps {
-  index: number;
   title: string;
-  description: string;
   image: string;
   imagePosition?: string;
   video?: string;
@@ -17,14 +15,11 @@ export interface HomeEssayPlateProps {
   href: string;
   location: string;
   year: string;
-  meta: string;
   featured?: boolean;
 }
 
 export default function HomeEssayPlate({
-  index,
   title,
-  description,
   image,
   imagePosition,
   video,
@@ -32,13 +27,11 @@ export default function HomeEssayPlate({
   href,
   location,
   year,
-  meta,
   featured = false,
 }: HomeEssayPlateProps) {
   const [isHovered, setIsHovered] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const seriesCode = String(index + 1).padStart(2, "0");
   const mediaStyle = imagePosition
     ? ({ "--media-position": imagePosition } as CSSProperties)
     : undefined;
@@ -63,7 +56,7 @@ export default function HomeEssayPlate({
   return (
     <Link
       href={href}
-      className={`${styles.plateLink} ${featured ? styles.plateFeatured : styles.plateSecondary}`}
+      className={styles.plateLink}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
@@ -96,31 +89,23 @@ export default function HomeEssayPlate({
                 preload="none"
               />
             )}
-            <div className={styles.plateScrim} />
           </div>
-          <p className={styles.plateCredit}>
-            {location} · {year}
-          </p>
         </div>
 
-        <div
-          className={`${styles.plateCaption} ${featured ? styles.captionWide : styles.captionCompact}`}
-        >
-          <div className={styles.captionHeading}>
-            <p className={styles.plateKicker}>
-              <span className={styles.plateIndex}>{seriesCode}</span>
-              <span>{meta}</span>
+        <div className={styles.plateCaption}>
+          <div className={styles.captionTitleGroup}>
+            <h3
+              className={`${styles.plateTitle} ${featured ? styles.plateTitleFeatured : ""}`}
+            >
+              {title}
+            </h3>
+            <p className={styles.plateMeta}>
+              {location} · {year}
             </p>
-            <h3 className={styles.plateTitle}>{title}</h3>
           </div>
-
-          <div className={styles.captionBody}>
-            <p className={styles.plateDescription}>{description}</p>
-            <span className={styles.plateCta}>
-              <span>Open essay</span>
-              <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
-            </span>
-          </div>
+          <span className={styles.plateArrow} aria-hidden="true">
+            <ArrowRight size={16} strokeWidth={1.6} />
+          </span>
         </div>
       </article>
     </Link>

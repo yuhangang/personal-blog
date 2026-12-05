@@ -16,8 +16,10 @@ interface PageCoverProps {
   focal?: "penang" | "manaslu";
   stickyParallax?: boolean;
   immersive?: boolean;
+  compact?: boolean;
   headerAlign?: "center" | "top-left";
   stickyHeader?: boolean;
+  radialScrim?: boolean;
   scrollTargetId?: string;
   scrollLabel?: string;
 }
@@ -32,8 +34,10 @@ export default function PageCover({
   focal = "penang",
   stickyParallax = false,
   immersive = false,
+  compact = false,
   headerAlign = "center",
   stickyHeader = false,
+  radialScrim = false,
   scrollTargetId,
   scrollLabel = "Explore",
 }: PageCoverProps) {
@@ -44,6 +48,7 @@ export default function PageCover({
     styles.coverSection,
     stickyParallax ? styles.coverSectionSticky : "",
     immersive ? styles.coverSectionImmersive : "",
+    compact ? styles.coverSectionCompact : "",
     headerAlign === "top-left" ? styles.coverHeaderAlignTopLeft : "",
     stickyHeader ? styles.coverStickyHeader : "",
   ]
@@ -142,7 +147,9 @@ export default function PageCover({
           />
         </div>
         <div className={styles.scrimTop} aria-hidden="true" />
-        {hasHeader && <div className={styles.scrimRadial} aria-hidden="true" />}
+        {(hasHeader || radialScrim) && (
+          <div className={styles.scrimRadial} aria-hidden="true" />
+        )}
         <div className={styles.scrimBottom} aria-hidden="true" />
         {isSticky && <div className={styles.coverDim} aria-hidden="true" />}
         <div className={styles.coverOverlay}>

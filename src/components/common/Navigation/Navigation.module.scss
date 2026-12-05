@@ -176,11 +176,11 @@
   display: inline-flex;
   align-items: center;
   min-block-size: var(--tap);
-  font-family: var(--font-kertas-serif);
+  font-family: var(--font-kertas-sans);
   font-size: clamp(1.0625rem, 0.98rem + 0.14vw, 1.25rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   white-space: nowrap;
   transition:
     color 0.34s var(--ease-settle),
@@ -560,11 +560,11 @@
   display: inline-flex;
   align-items: center;
   min-block-size: 48px;
-  font-family: var(--font-kertas-serif);
+  font-family: var(--font-kertas-sans);
   font-size: 1.75rem;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.2;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   color: var(--dakwat-2);
   transition: color var(--dur-fast) var(--ease-settle);
 

@@ -1,0 +1,116 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/mixins' as *;
+
+.stage {
+  --stage-cover-height: calc(100vw * 9 / 21);
+  --stage-intro-height: clamp(540px, 68svh, 680px);
+  --headline-start-y: calc(var(--stage-cover-height) * 0.52);
+  --headline-end-y: calc(clamp(104px, 13svh, 138px) + env(safe-area-inset-top));
+  --headline-scale-delta: 0.24;
+  --headline-progress: 0;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+
+  @include mobile {
+    --stage-cover-height: clamp(270px, 38svh, 340px);
+    --stage-intro-height: clamp(520px, 68svh, 620px);
+    --headline-start-y: calc(116px + env(safe-area-inset-top));
+    --headline-end-y: calc(90px + env(safe-area-inset-top));
+    --headline-scale-delta: 0.14;
+  }
+}
+
+.introSheet {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  background: #000000;
+  border-block-start: 1px solid rgba(248, 246, 242, 0.1);
+}
+
+.headlineLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.headlineSticky {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: var(--stage-intro-height);
+  pointer-events: none;
+}
+
+.headline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding-inline: clamp(20px, 5vw, 40px);
+  font-family: var(--font-kertas-sans);
+  font-size: clamp(2rem, 1.35rem + 2.6vw, 4rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 2px 24px rgba(10, 12, 14, 0.56);
+  transform-origin: center center;
+  transform: translate3d(
+      0,
+      calc(
+        var(--headline-start-y) + var(--headline-progress) *
+          (var(--headline-end-y) - var(--headline-start-y))
+      ),
+      0
+    )
+    translateY(-50%)
+    scale(calc(1 - var(--headline-progress) * var(--headline-scale-delta)));
+  will-change: transform;
+
+  em {
+    font-style: italic;
+    font-weight: 400;
+  }
+}
+
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .headline {
+      transform: none;
+      animation: exploreHeadlineParallax linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px var(--stage-cover-height);
+    }
+  }
+}
+
+@keyframes exploreHeadlineParallax {
+  from {
+    transform: translate3d(0, var(--headline-start-y), 0)
+      translateY(-50%) scale(1);
+  }
+  to {
+    transform: translate3d(0, var(--headline-end-y), 0)
+      translateY(-50%) scale(calc(1 - var(--headline-scale-delta)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .headlineSticky {
+    position: relative;
+    top: auto;
+    height: var(--stage-cover-height);
+  }
+
+  .headline {
+    animation: none;
+    transform: translate3d(0, var(--headline-start-y), 0) translateY(-50%);
+    will-change: auto;
+  }
+}

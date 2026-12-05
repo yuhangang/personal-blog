@@ -55,6 +55,7 @@ const caudex = Caudex({
 const jost = Jost({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
   variable: "--font-jost",
   display: "swap",
 });
