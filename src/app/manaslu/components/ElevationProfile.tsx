@@ -1,6 +1,7 @@
 "use client";
 
-import type { ManasluDay, ManasluDayId } from "../story";
+import { motion, useTransform, type MotionValue } from "framer-motion";
+import { MANASLU_COPY, type ManasluDay, type ManasluDayId } from "../story";
 import styles from "../manaslu.module.scss";
 
 interface ElevationProfileProps {
@@ -8,6 +9,9 @@ interface ElevationProfileProps {
   activeDayId: ManasluDayId | null;
   onSelectDay: (dayId: ManasluDayId) => void;
   onFocusPrologue?: () => void;
+  scrollYProgress: MotionValue<number>;
+  visibilityRange: [number, number];
+  parallaxEnabled: boolean;
 }
 
 const VIEW_W = 580;
@@ -30,9 +34,31 @@ export function ElevationProfile({
   activeDayId,
   onSelectDay,
   onFocusPrologue,
+  scrollYProgress,
+  visibilityRange = [0, 0.2],
+  parallaxEnabled = false,
 }: ElevationProfileProps) {
   const plotW = VIEW_W - PAD_L - PAD_R;
   const stepX = days.length > 1 ? plotW / (days.length - 1) : plotW;
+
+  const [rangeStart, rangeEnd] = visibilityRange;
+  const safeEnd = rangeEnd > rangeStart + 0.001 ? rangeEnd : rangeStart + 0.01;
+
+  const headingX = useTransform(
+    scrollYProgress,
+    [rangeStart, safeEnd],
+    [24, -20],
+  );
+  const chartX = useTransform(
+    scrollYProgress,
+    [rangeStart, safeEnd],
+    [14, -14],
+  );
+  const ledgerX = useTransform(
+    scrollYProgress,
+    [rangeStart, safeEnd],
+    [32, -10],
+  );
 
   const points = days.map((day, i) => {
     const x = PAD_L + i * stepX;
@@ -52,25 +78,32 @@ export function ElevationProfile({
   return (
     <div className={styles.prologueInner}>
       <div className={styles.prologueTop}>
-        <span className={styles.prologueFolio}>01 — 10 · Oct 2024</span>
-        <span className={styles.prologueRegion}>Gorkha &amp; Manang, Nepal</span>
+        <span className={styles.prologueFolio}>{MANASLU_COPY.prologue.folio}</span>
+        <span className={styles.prologueRegion}>
+          {MANASLU_COPY.prologue.region}
+        </span>
       </div>
 
-      <div className={styles.prologueTitleBlock}>
-        <h2 className={styles.prologueHeading}>Route &amp; Elevation</h2>
-        <p className={styles.prologueLead}>
-          Ten days along the Budhi Gandaki, detouring to Pungyen Gompa before
-          crossing Larkya La at 5,106 m.
-        </p>
-      </div>
+      <motion.div
+        className={styles.prologueTitleBlock}
+        style={parallaxEnabled ? { x: headingX } : undefined}
+      >
+        <h2 className={styles.prologueHeading}>
+          {MANASLU_COPY.prologue.heading}
+        </h2>
+        <p className={styles.prologueLead}>{MANASLU_COPY.prologue.lead}</p>
+      </motion.div>
 
       {/* Crisp architectural contour line on warm paper */}
-      <div className={styles.prologueChartWrap}>
+      <motion.div
+        className={styles.prologueChartWrap}
+        style={parallaxEnabled ? { x: chartX } : undefined}
+      >
         <svg
           viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
           className={styles.profileSvg}
           role="img"
-          aria-label="Ten-day elevation contour of the Manaslu Circuit rising from 930 meters to 5,106 meters at Larkya La and descending to 1,860 meters at Dharapani"
+          aria-label={MANASLU_COPY.prologue.chartAriaLabel}
         >
           <line
             x1={PAD_L}
@@ -143,9 +176,12 @@ export function ElevationProfile({
             );
           })}
         </svg>
-      </div>
+      </motion.div>
 
-      <ol className={styles.dayLedgerList}>
+      <motion.ol
+        className={styles.dayLedgerList}
+        style={parallaxEnabled ? { x: ledgerX } : undefined}
+      >
         {days.map((day) => {
           const isActive = day.id === activeDayId;
           return (
@@ -170,7 +206,7 @@ export function ElevationProfile({
             </li>
           );
         })}
-      </ol>
+      </motion.ol>
     </div>
   );
 }

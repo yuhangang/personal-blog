@@ -7,6 +7,7 @@ import {
   type ViewerPlate,
 } from "@/components/common/PhotoViewer";
 import {
+  MANASLU_COPY,
   MANASLU_DAYS,
   MANASLU_PLATES,
   formatPlateExif,
@@ -91,7 +92,7 @@ export function ManasluLightbox({
       onChangeIndex={onChangeIndex}
       onToggleSheet={onToggleSheet}
       onClose={onClose}
-      sheetSummary={`${MANASLU_PLATES.length} photographs · 10 days`}
+      sheetSummary={`${MANASLU_PLATES.length} ${MANASLU_COPY.ui.lightbox.sheetSummarySuffix}`}
       actionButtonClassName={styles.rollTrigger}
       renderActionLabel={(text) => <RollLabel text={text} />}
       themeVars={MANASLU_THEME_VARS}

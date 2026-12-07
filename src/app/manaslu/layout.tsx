@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import { MANASLU_COPY } from "./story";
 
 export const metadata: Metadata = {
-  title: "Manaslu | Yu Hang Ang",
-  description:
-    "Ten days on foot around the Manaslu Circuit in Nepal, from the Budhi Gandaki gorge to Larkya La.",
+  title: MANASLU_COPY.metadata.title,
+  description: MANASLU_COPY.metadata.description,
 };
 
 export default function ManasluLayout({

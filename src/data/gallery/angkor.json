@@ -1,0 +1,497 @@
+{
+  "metadata": {
+    "title": "Angkor | Yu Hang Ang",
+    "description": "Two days of photographs in Siem Reap, Cambodia — Angkor Wat, Angkor Thom, and Jayatataka Baray."
+  },
+  "navbar": {
+    "backLabel": "Gallery",
+    "backAriaLabel": "Back to Gallery",
+    "title": "Angkor"
+  },
+  "cover": {
+    "ariaLabel": "Angkor cover",
+    "kicker": "Siem Reap, Cambodia · 8–9 May 2025",
+    "title": "Angkor",
+    "subtitlePrefix": "Angkor Wat & Angkor Thom",
+    "platesUnit": "photos",
+    "enterAriaLabel": "Enter Angkor gallery"
+  },
+  "prologue": {
+    "ariaLabel": "Map and chapters",
+    "folio": "I — VII · 8–9 May 2025",
+    "region": "Siem Reap, Cambodia",
+    "heading": "Two Days at Angkor",
+    "lead": "Early starts at Angkor Wat, midday heat around Bayon and the terraces in Angkor Thom, a quiet stop at Jayatataka Baray, and back to the eastern gate before dusk.",
+    "sitePlan": {
+      "svgTitle": "Map of Angkor Wat, Angkor Thom, and Jayatataka Baray",
+      "svgDesc": "Simple north-up map showing Angkor Wat at the bottom, Angkor Thom and Bayon in the middle, the Royal Terrace to the northeast, and Jayatataka Baray at top right.",
+      "compassNorth": "N",
+      "angkorThomLabel": "ANGKOR THOM · 3×3 KM",
+      "angkorWatLabel": "ANGKOR WAT"
+    }
+  },
+  "ui": {
+    "bookAriaLabel": "Angkor photobook",
+    "cursorLabel": "View",
+    "chapterTotal": "/ VII",
+    "closeLabel": "Close",
+    "closeNotesAriaLabel": "Close chapter notes",
+    "jumpToChapterAriaLabel": "Jump to chapter",
+    "folioNavAriaLabel": "Angkor chapters",
+    "previousPlateAriaLabel": "Previous photo",
+    "nextPlateAriaLabel": "Next photo",
+    "fieldLabels": {
+      "sanctuary": "Site",
+      "architecture": "Area",
+      "notes": "Notes"
+    },
+    "lightbox": {
+      "sheetSummarySuffix": "photos · Angkor Wat & Angkor Thom",
+      "plateSingular": "photo",
+      "platePlural": "photos"
+    }
+  },
+  "colophon": {
+    "eyebrow": "Notes",
+    "title": "Angkor",
+    "specLines": [
+      "Angkor Wat, Angkor Thom & Jayatataka Baray",
+      "Siem Reap, Cambodia · 8–9 May 2025"
+    ],
+    "cameraSpecPrefix": "Sony α7R III, 24–105mm f/4",
+    "platesUnit": "photos",
+    "navAriaLabel": "Other galleries",
+    "backToGalleryLabel": "Back to gallery",
+    "backToCoverLabel": "Back to cover",
+    "relatedLinks": [
+      {
+        "label": "Manaslu",
+        "href": "/manaslu"
+      },
+      {
+        "label": "Pantai Timor",
+        "href": "/pantai-timor"
+      }
+    ]
+  },
+  "chapters": {
+    "first-light": {
+      "sanctuary": "Angkor Wat",
+      "partLabel": "Angkor Wat",
+      "title": "Sunrise",
+      "subtitle": "By the reflection pond before seven",
+      "timeWindow": "06:14 — 07:11",
+      "dateSpan": "8–9 May",
+      "architecture": "West causeway, northern pond & outer grounds",
+      "summary": "Two early mornings by the pond. Still water before the crowd fills the bank, then the grounds waking up outside.",
+      "siteNodeShortName": "Reflection Pond"
+    },
+    "galleries": {
+      "sanctuary": "Angkor Wat",
+      "partLabel": "Angkor Wat",
+      "title": "Galleries",
+      "subtitle": "Colonnades, carvings & cloister",
+      "timeWindow": "07:22 — 08:06",
+      "dateSpan": "8 May",
+      "architecture": "Outer colonnade, East Gallery & Preah Poan",
+      "summary": "Low sun cutting across the stone corridors before it gets too hot, passing the Churning of the Ocean of Milk along the east wall.",
+      "siteNodeShortName": "East Gallery",
+      "segmentNotes": {
+        "2": "East Gallery, South Wing — Churning of the Ocean of Milk, 07:42."
+      }
+    },
+    "upper-sanctuary": {
+      "sanctuary": "Angkor Wat",
+      "partLabel": "Angkor Wat",
+      "title": "The Bakan",
+      "subtitle": "Upper level & outer wall",
+      "timeWindow": "08:18 — 09:26",
+      "dateSpan": "8 May",
+      "architecture": "Central towers, upper galleries & outer wall",
+      "summary": "Up on the top tier looking out over the roofs and sugar palms. Quieter in the shaded corridors than down below.",
+      "siteNodeShortName": "Bakan"
+    },
+    "bayon": {
+      "sanctuary": "Angkor Thom",
+      "partLabel": "Angkor Thom",
+      "title": "South Gate & Bayon",
+      "subtitle": "Across the moat to Bayon",
+      "timeWindow": "10:48 — 12:24 · 08:34",
+      "dateSpan": "8–9 May",
+      "architecture": "South Gate causeway & Bayon",
+      "summary": "Over the moat at Tonle Om and into Bayon. Tight stone passages, carved faces everywhere, and monks walking through the shade.",
+      "siteNodeShortName": "Bayon"
+    },
+    "royal-square": {
+      "sanctuary": "Angkor Thom",
+      "partLabel": "Angkor Thom",
+      "title": "Terraces & East Gate",
+      "subtitle": "Royal Square & forest gate",
+      "timeWindow": "13:34 — 14:42 · 09:02",
+      "dateSpan": "8–9 May",
+      "architecture": "Laterite walls, Terrace of the Elephants & East Gate",
+      "summary": "Midday walk past the broken laterite walls and across the open lawn by the Terrace of the Elephants, out to the quiet east gate.",
+      "siteNodeShortName": "Royal Terrace"
+    },
+    "baray": {
+      "sanctuary": "Angkor Thom",
+      "partLabel": "Angkor Thom",
+      "title": "Jayatataka Baray",
+      "subtitle": "Reservoir & lotus ponds",
+      "timeWindow": "10:37 — 10:45",
+      "dateSpan": "9 May",
+      "architecture": "Northeast reservoir",
+      "summary": "A quick break from stone temples out by the reservoir — lotuses, dead trees standing in shallow water, and a wooden boat crossing.",
+      "siteNodeShortName": "Jayatataka Baray"
+    },
+    "threshold": {
+      "sanctuary": "Angkor Wat",
+      "partLabel": "Angkor Wat",
+      "title": "Eastern Gate",
+      "subtitle": "Late afternoon at the back entrance",
+      "timeWindow": "17:42",
+      "dateSpan": "9 May",
+      "architecture": "Rear eastern gate",
+      "summary": "Back at Angkor Wat through the quieter east entrance, looking straight down the path as the last light hits the towers.",
+      "siteNodeShortName": "Eastern Gate"
+    }
+  },
+  "plates": {
+    "DSC05770-2": {
+      "sanctuary": "Angkor Wat",
+      "dateLabel": "08 May",
+      "timeLabel": "06:14",
+      "location": "Northern Reflection Pond",
+      "caption": "Towers at sunrise",
+      "alt": "Silhouette of Angkor Wat towers and palms reflected in the pond at sunrise"
+    },
+    "DSC06592": {
+      "sanctuary": "Angkor Wat",
+      "dateLabel": "09 May",
+      "timeLabel": "06:28",
+      "location": "Northern Reflection Pond",
+      "caption": "Still water, second morning",
+      "alt": "Reflection of Angkor Wat and sugar palms in calm pond water under pink morning clouds"
+    },
+    "DSC06583": {
+      "sanctuary": "Angkor Wat",
+      "dateLabel": "09 May",
+      "timeLabel": "06:25",
+      "location": "Western Enclosure",
+      "caption": "Morning haze behind the palms",
+      "alt": "Angkor Wat towers in morning mist behind two sugar palms"
+    },
+    "DSC06600": {
+      "sanctuary": "Angkor Wat",
+      "dateLabel": "09 May",
+      "timeLabel": "06:31",
+      "location": "Western Approach",
+      "caption": "Between two palm trunks",
+      "alt": "Angkor Wat towers framed between two sugar palm trunks in early light"
+    },
+    "DSC05952": {
+      "sanctuary": "Angkor Wat",
+      "dateLabel": "08 May",
+      "timeLabel": "06:57",
+      "location": "Reflection Pond",
+      "caption": "The sunrise crowd",
+      "alt": "Visitors lined along the reflection pond photographing Angkor Wat after sunrise"
+    },
+    "DSC06608": {
+      "sanctuary": "Angkor Wat",
+      "dateLabel": "09 May",
+      "timeLabel": "07:11",
+      "location": "Outer Grounds",
+      "caption": "Morning outside the walls",
+      "alt": "Woman shaking out a cloth near parked scooters and chairs with Angkor Wat in the distance"
+    },
+    "DSC06002": {
+      "sanctuary": "Angkor Wat",
+      "dateLabel": "08 May",
+      "timeLabel": "07:22",
+      "location": "Outer Colonnade",
+      "caption": "Morning light down the hall",
+      "alt": "Long stone colonnade with angled morning sunlight across the floor"
+    },
+    "DSC06018": {
+      "sanctuary": "Angkor Wat",
+      "dateLabel": "08 May",
+      "timeLabel": "07:27",
+      "location": "Outer Enclosure",
+      "caption": "Doorway out to the trees",
+      "alt": "Dark stone doorway looking out onto green trees and a dirt path"
+    },
+    "DSC06059": {
+      "sanctuary": "Angkor Wat",
+      "dateLabel": "08 May",
+      "timeLabel": "07:42",
+      "location": "East Gallery, South Wing",
+      "caption": "Vishnu at the center",
+      "alt": "Carved bas-relief of four-armed Vishnu in the Churning of the Ocean of Milk"
+    },
+    "DSC06060": {
+      "sanctuary": "Angkor Wat",
+      "dateLabel": "08 May",
+      "timeLabel": "07:43",
+      "location": "East Gallery, South Wing",
+      "caption": "Devas pulling Vasuki",
+      "alt": "Angled view along the sandstone relief of Devas pulling the serpent Vasuki"
+    },
+    "DSC06061": {
+      "sanctuary": "Angkor Wat",
+      "dateLabel": "08 May",
+      "timeLabel": "07:43",
+      "location": "East Gallery, South Wing",
+      "caption": "Apsaras above the frieze",
+      "alt": "Close-up of carved Devas and apsaras along the sandstone wall"
+    },
+    "DSC06065": {
+      "sanctuary": "Angkor Wat",
+      "dateLabel": "08 May",
+      "timeLabel": "07:46",
+      "location": "Inner Gallery",
+      "caption": "Carved ceiling",
+      "alt": "Looking up at a carved lotus ceiling with one missing tile"
+    },
+    "DSC06074": {
+      "sanctuary": "Angkor Wat",
+      "dateLabel": "08 May",
+      "timeLabel": "07:53",
+      "location": "Preah Poan",
+      "caption": "Carved pillar",
+      "alt": "Weathered stone pillar covered in small carved seated figures"
+    },
+    "DSC06075": {
+      "sanctuary": "Angkor Wat",
+      "dateLabel": "08 May",
+      "timeLabel": "07:55",
+      "location": "Cruciform Cloister",
+      "caption": "Sun over the sunken pools",
+      "alt": "Morning light across the pillars and sunken stone basins of the Cruciform Cloister"
+    },
+    "DSC06089": {
+      "sanctuary": "Angkor Wat",
+      "dateLabel": "08 May",
+      "timeLabel": "08:06",
+      "location": "Inner Courtyard",
+      "caption": "Side light on the stone base",
+      "alt": "Morning sunlight hitting carved stone moldings above green courtyard grass"
+    },
+    "DSC06102": {
+      "sanctuary": "Angkor Wat",
+      "dateLabel": "08 May",
+      "timeLabel": "08:18",
+      "location": "Bakan Terrace",
+      "caption": "Central towers in haze",
+      "alt": "Central sandstone towers of Angkor Wat rising into morning haze"
+    },
+    "DSC06107": {
+      "sanctuary": "Angkor Wat",
+      "dateLabel": "08 May",
+      "timeLabel": "08:23",
+      "location": "Upper Gallery",
+      "caption": "Buddha in the corridor",
+      "alt": "Stone Buddha seated inside a dim upper stone gallery lit from the side"
+    },
+    "DSC06138": {
+      "sanctuary": "Angkor Wat",
+      "dateLabel": "08 May",
+      "timeLabel": "08:51",
+      "location": "Bakan",
+      "caption": "Looking west over the palms",
+      "alt": "View from the upper sanctuary looking west over temple roofs, palms, and the outer gate"
+    },
+    "DSC06147": {
+      "sanctuary": "Angkor Wat",
+      "dateLabel": "08 May",
+      "timeLabel": "08:55",
+      "location": "Upper Sanctuary",
+      "caption": "Carved roof and treetops",
+      "alt": "Looking down at a carved stone pediment and roof with trees behind"
+    },
+    "DSC06187": {
+      "sanctuary": "Angkor Wat",
+      "dateLabel": "08 May",
+      "timeLabel": "09:26",
+      "location": "Outer Wall",
+      "caption": "Macaques on the ledge",
+      "alt": "Macaques sitting along the outer stone colonnade with pigeons on the grass below"
+    },
+    "DSC06222": {
+      "sanctuary": "Angkor Thom",
+      "dateLabel": "08 May",
+      "timeLabel": "10:48",
+      "location": "South Gate",
+      "caption": "Gate and moat",
+      "alt": "South Gate of Angkor Thom reflected in the moat with a small wooden boat passing"
+    },
+    "DSC06247": {
+      "sanctuary": "Angkor Thom",
+      "dateLabel": "08 May",
+      "timeLabel": "10:53",
+      "location": "South Gate Causeway",
+      "caption": "Stone statue by the water",
+      "alt": "Close-up of a weathered stone guardian statue along the South Gate bridge"
+    },
+    "DSC06267": {
+      "sanctuary": "Angkor Thom",
+      "dateLabel": "08 May",
+      "timeLabel": "11:06",
+      "location": "Southern Moat",
+      "caption": "Moat water under trees",
+      "alt": "Green water of the Angkor Thom moat framed by overhanging trees"
+    },
+    "DSC06270": {
+      "sanctuary": "Angkor Thom",
+      "dateLabel": "08 May",
+      "timeLabel": "11:09",
+      "location": "South Gate",
+      "caption": "Cyclists coming through",
+      "alt": "Two cyclists riding through the South Gate past a parked scooter"
+    },
+    "DSC06276": {
+      "sanctuary": "Angkor Thom",
+      "dateLabel": "08 May",
+      "timeLabel": "11:20",
+      "location": "Bayon",
+      "caption": "From under the trees",
+      "alt": "Large tree trunk framing the stone towers of Bayon Temple across the lawn"
+    },
+    "DSC06311": {
+      "sanctuary": "Angkor Thom",
+      "dateLabel": "08 May",
+      "timeLabel": "11:34",
+      "location": "Bayon Gallery",
+      "caption": "Carved pillars at midday",
+      "alt": "Square sandstone pillars carved with dancers catching midday light inside Bayon"
+    },
+    "DSC06330": {
+      "sanctuary": "Angkor Thom",
+      "dateLabel": "08 May",
+      "timeLabel": "11:44",
+      "location": "Bayon",
+      "caption": "Narrow passage",
+      "alt": "Tall stone walls flanking a narrow passage and steep steps inside Bayon"
+    },
+    "DSC06343": {
+      "sanctuary": "Angkor Thom",
+      "dateLabel": "08 May",
+      "timeLabel": "11:52",
+      "location": "Bayon Colonnade",
+      "caption": "Monks in the shade",
+      "alt": "Monks in orange robes walking through a shaded stone colonnade at Bayon"
+    },
+    "DSC06336": {
+      "sanctuary": "Angkor Thom",
+      "dateLabel": "08 May",
+      "timeLabel": "11:48",
+      "location": "Bayon Upper Shrine",
+      "caption": "Buddha below the stone face",
+      "alt": "Seated stone Buddha in a doorway below a carved stone face at Bayon"
+    },
+    "DSC06694": {
+      "sanctuary": "Angkor Thom",
+      "dateLabel": "09 May",
+      "timeLabel": "08:44",
+      "location": "Bayon",
+      "caption": "Morning light on the shrine",
+      "alt": "Morning light on a weathered stone Buddha seated inside Bayon"
+    },
+    "DSC06363": {
+      "sanctuary": "Angkor Thom",
+      "dateLabel": "08 May",
+      "timeLabel": "12:01",
+      "location": "Bayon Outer Wall",
+      "caption": "Bas-relief wall",
+      "alt": "Detail of carved figures and scenes on Bayon's outer stone wall"
+    },
+    "DSC06674": {
+      "sanctuary": "Angkor Thom",
+      "dateLabel": "09 May",
+      "timeLabel": "08:34",
+      "location": "Bayon",
+      "caption": "Carving beside a doorway",
+      "alt": "Mossy stone figure carved beside an open doorway at Bayon"
+    },
+    "DSC06384": {
+      "sanctuary": "Angkor Thom",
+      "dateLabel": "08 May",
+      "timeLabel": "12:24",
+      "location": "Bayon Road",
+      "caption": "Bike passing the temple",
+      "alt": "Motion-blurred motorbike passing in front of Bayon while a woman stands under a tree"
+    },
+    "DSC06439": {
+      "sanctuary": "Angkor Thom",
+      "dateLabel": "08 May",
+      "timeLabel": "13:34",
+      "location": "Royal Enclosure",
+      "caption": "Fallen laterite wall",
+      "alt": "Broken red laterite wall with fallen blocks on green grass in front of forest"
+    },
+    "DSC06466": {
+      "sanctuary": "Angkor Thom",
+      "dateLabel": "08 May",
+      "timeLabel": "14:17",
+      "location": "Terrace of the Elephants",
+      "caption": "Lions facing the lawn",
+      "alt": "Stone lions along the edge of the terrace facing the open lawn of Angkor Thom"
+    },
+    "DSC06696": {
+      "sanctuary": "Angkor Thom",
+      "dateLabel": "09 May",
+      "timeLabel": "09:02",
+      "location": "Terrace of the Elephants",
+      "caption": "Morning procession",
+      "alt": "Line of people in white and a monk walking past the carved elephants along the terrace"
+    },
+    "DSC06475": {
+      "sanctuary": "Angkor Thom",
+      "dateLabel": "08 May",
+      "timeLabel": "14:42",
+      "location": "East Gate",
+      "caption": "Quiet gate into the forest",
+      "alt": "Mossy stone gate with carved faces opening onto a dirt track through the trees"
+    },
+    "DSC06800": {
+      "sanctuary": "Angkor Thom",
+      "dateLabel": "09 May",
+      "timeLabel": "10:37",
+      "location": "Jayatataka Baray",
+      "caption": "Lotuses across the water",
+      "alt": "Pink lotuses and pads across the reservoir with dead trees standing in the water"
+    },
+    "DSC06804": {
+      "sanctuary": "Angkor Thom",
+      "dateLabel": "09 May",
+      "timeLabel": "10:37",
+      "location": "Jayatataka Baray",
+      "caption": "Flooded trees",
+      "alt": "Pink lotuses in front of bare tree trunks standing in calm shallow water"
+    },
+    "DSC06808": {
+      "sanctuary": "Angkor Thom",
+      "dateLabel": "09 May",
+      "timeLabel": "10:38",
+      "location": "Jayatataka Baray",
+      "caption": "Open reservoir",
+      "alt": "Wide blue water of the baray with lily pads and a single dead tree on the far side"
+    },
+    "DSC06817": {
+      "sanctuary": "Angkor Thom",
+      "dateLabel": "09 May",
+      "timeLabel": "10:45",
+      "location": "Jayatataka Baray",
+      "caption": "Boat crossing",
+      "alt": "Small wooden boat poled across bright water framed by tree branches"
+    },
+    "DSC07146": {
+      "sanctuary": "Angkor Wat",
+      "dateLabel": "09 May",
+      "timeLabel": "17:42",
+      "location": "Eastern Gate",
+      "caption": "Looking back at dusk",
+      "alt": "View through a dark stone doorway down the tree-lined path toward Angkor Wat in late sun"
+    }
+  }
+}

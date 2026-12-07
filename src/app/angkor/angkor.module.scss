@@ -1197,7 +1197,9 @@ $gutter: clamp(18px, 3.4vw, 40px);
 .plateImg {
   object-fit: contain;
   object-position: center;
-  transition: transform 0.85s $ease;
+  transition:
+    transform 0.85s $ease,
+    opacity 0.42s $ease;
 
   @include md-up {
     object-fit: cover;

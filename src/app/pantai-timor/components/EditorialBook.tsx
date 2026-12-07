@@ -21,6 +21,12 @@ import {
   type RefObject,
 } from "react";
 import { useLenis } from "@/components/common/SmoothScroll/SmoothScroll";
+import { RevealImage } from "@/components/common/RevealImage/RevealImage";
+import {
+  useRailImagePreload,
+  warmImage,
+  type RailPreloadItem,
+} from "@/lib/imagePreload";
 import { ptTrack } from "@/utils/ga-events";
 import { PANTAI_TIMOR_COPY } from "../config";
 import { STORY_CHAPTERS, STORY_PLATES, type StoryChapterId, type StoryPlate } from "../story";
@@ -310,7 +316,6 @@ interface RailPlateProps {
   scrollYProgress: MotionValue<number>;
   parallaxEnabled: boolean;
   sizes: string;
-  priority?: boolean;
   onOpen: (index: number) => void;
   onFocusPanel: (key: RailKey) => void;
 }
@@ -324,7 +329,6 @@ const RailPlate = ({
   scrollYProgress,
   parallaxEnabled,
   sizes,
-  priority = false,
   onOpen,
   onFocusPanel,
 }: RailPlateProps) => {
@@ -342,18 +346,21 @@ const RailPlate = ({
         aria-haspopup="dialog"
         className={styles["book-plate-btn"]}
         onClick={() => onOpen(plate.index)}
-        onFocus={() => onFocusPanel(panelKey)}
+        onPointerEnter={() => warmImage(plate.src, "100vw", { priority: "low" })}
+        onFocus={() => {
+          warmImage(plate.src, "100vw", { priority: "low" });
+          onFocusPanel(panelKey);
+        }}
       >
         <span className={styles["book-plate-media"]}>
           <motion.span
             className={styles["book-parallax-inner"]}
             style={parallaxEnabled ? { x, scale: 1.035 } : undefined}
           >
-            <Image
+            <RevealImage
               src={plate.src}
               alt={plate.alt}
               fill
-              priority={priority}
               sizes={sizes}
               className={styles["book-plate-img"]}
             />
@@ -427,7 +434,7 @@ const ChapterDivider = ({
               className={styles["book-parallax-inner"]}
               style={parallaxEnabled ? { x: insetX, scale: 1.045 } : undefined}
             >
-              <Image
+              <RevealImage
                 src={insetSrc}
                 alt={insetAlt ?? title}
                 fill
@@ -501,6 +508,46 @@ export const EditorialBook = ({
   const [activeChapter, setActiveChapter] = useState<StoryChapterId | "prologue">("prologue");
   const [activePlateNumber, setActivePlateNumber] = useState(1);
   const [pastCover, setPastCover] = useState(false);
+
+  const railPreloadItems = useMemo<RailPreloadItem[]>(
+    () =>
+      STORY_PLATES.map((plate, i) => ({
+        src: plate.src,
+        sizes:
+          i === 5
+            ? "(min-width: 768px) 75vh, 100vw"
+            : i === 12
+              ? "(min-width: 768px) 165vh, 100vw"
+              : "(min-width: 768px) 140vh, 100vw",
+      })),
+    []
+  );
+
+  // Warm upcoming plates along the horizontal rail so brisk scrolling never hits blank frames
+  useRailImagePreload(railPreloadItems, activePlateNumber - 1, {
+    ahead: 4,
+    behind: 1,
+    enabled: !isLightboxOpen,
+  });
+
+  // Warm the opening Almanac & Bachok dwell frames on idle right after cover mount
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const warmOpening = () => {
+      warmImage(`${CDN}DSC07670_1.jpg`, "100vw", { priority: "low" });
+      warmImage(`${CDN}DSC00590.JPG`, "(min-width: 768px) 70vh, 150vh", {
+        priority: "low",
+      });
+      warmImage(`${CDN}DSC00590.JPG`, "100vw", { priority: "low" });
+      warmImage(`${CDN}DSC00465.JPG`, "100vw", { priority: "low" });
+    };
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(warmOpening, { timeout: 300 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = globalThis.setTimeout(warmOpening, 120);
+    return () => globalThis.clearTimeout(timer);
+  }, []);
 
   // Fallback readiness in case cover video takes too long or is already cached
   useEffect(() => {
@@ -833,7 +880,7 @@ export const EditorialBook = ({
     <section
       ref={sectionRef}
       id="editorial-book"
-      aria-label="Pantai Timor horizontal gallery"
+      aria-label={PANTAI_TIMOR_COPY.book.ariaLabel}
       className={`${styles["book-section"]} ${
         isDesktopHorizontal ? styles["book-section-desktop"] : styles["book-section-native"]
       }`}
@@ -858,7 +905,7 @@ export const EditorialBook = ({
             <section
               id="cover"
               data-rail-panel="cover"
-              aria-label="Pantai Timor cover"
+              aria-label={PANTAI_TIMOR_COPY.book.coverAriaLabel}
               className={`${styles["rail-panel"]} ${styles["rail-hero-panel"]}`}
             >
               <div
@@ -932,7 +979,7 @@ export const EditorialBook = ({
             <section
               id="almanac"
               data-rail-panel="almanac"
-              aria-label="Coastal Almanac prologue"
+              aria-label={PANTAI_TIMOR_COPY.book.almanacAriaLabel}
               className={`${styles["rail-panel"]} ${styles["rail-almanac-panel"]}`}
             >
               <div className={styles["rail-almanac-bg"]}>
@@ -958,9 +1005,9 @@ export const EditorialBook = ({
                   >
                     <Image
                       src={`${CDN}DSC07763_1.jpg`}
-                      alt="Fishing Boat"
+                      alt={PANTAI_TIMOR_COPY.editorialPanels.almanacBoatAlt}
                       fill
-                      priority
+                      loading="eager"
                       className={styles["almanac-image"]}
                       sizes="(min-width: 768px) 70vh, 150vh"
                     />
@@ -973,7 +1020,7 @@ export const EditorialBook = ({
                     >
                       <Image
                         src={`${CDN}DSC00590.JPG`}
-                        alt="Coastal Horizon"
+                        alt={PANTAI_TIMOR_COPY.editorialPanels.almanacHorizonAlt}
                         fill
                         className={styles["almanac-image"]}
                         sizes="(min-width: 768px) 70vh, 150vh"
@@ -990,17 +1037,21 @@ export const EditorialBook = ({
             <section
               id="prologue"
               data-rail-panel="prologue"
-              aria-label="Contents"
+              aria-label={PANTAI_TIMOR_COPY.prologue.ariaLabel}
               className={`${styles["rail-panel"]} ${styles["rail-toc-panel"]}`}
             >
               <div className={styles["book-page-top"]}>
-                <span className={styles["book-folio-num"]}>01</span>
-                <span className={styles["book-running-place"]}>East Coast, Malaysia</span>
+                <span className={styles["book-folio-num"]}>
+                  {PANTAI_TIMOR_COPY.prologue.folioNum}
+                </span>
+                <span className={styles["book-running-place"]}>
+                  {PANTAI_TIMOR_COPY.prologue.runningPlace}
+                </span>
               </div>
 
               <div className={styles["book-toc-block"]}>
                 <h2 className={`${cormorant.className} ${styles["book-toc-heading"]}`}>
-                  North to South
+                  {PANTAI_TIMOR_COPY.prologue.heading}
                 </h2>
                 <ol className={styles["book-toc-list"]}>
                   {STORY_CHAPTERS.map((chapter) => (
@@ -1008,6 +1059,10 @@ export const EditorialBook = ({
                       <button
                         type="button"
                         className={styles["book-toc-btn"]}
+                        onPointerEnter={() => {
+                          const first = chapter.rows[0]?.[0];
+                          if (first) warmImage(first.src, "(min-width: 768px) 140vh, 100vw", { priority: "low" });
+                        }}
                         onClick={() => scrollToPanel(chapter.id)}
                         onFocus={() => scrollToPanel("prologue")}
                       >
@@ -1018,7 +1073,7 @@ export const EditorialBook = ({
                         <span className={styles["book-toc-meta"]}>
                           {chapter.kmFromPrevious === null
                             ? chapter.region
-                            : `${chapter.kmFromPrevious} km`}
+                            : `${chapter.kmFromPrevious} ${PANTAI_TIMOR_COPY.book.distanceUnit}`}
                         </span>
                       </button>
                     </li>
@@ -1027,7 +1082,8 @@ export const EditorialBook = ({
               </div>
 
               <p className={styles["book-page-footnote"]}>
-                Scroll or swipe across · {STORY_PLATES.length} plates
+                {PANTAI_TIMOR_COPY.prologue.footnotePrefix} · {STORY_PLATES.length}{" "}
+                {PANTAI_TIMOR_COPY.prologue.platesUnit}
               </p>
             </section>
 
@@ -1035,7 +1091,7 @@ export const EditorialBook = ({
             <section
               id="bachok"
               data-rail-panel="bachok"
-              aria-label="Chapter I: Bachok"
+              aria-label={PANTAI_TIMOR_COPY.chapters.bachok.ariaLabel}
               className={`${styles["rail-panel"]} ${styles["rail-pz-panel"]}`}
             >
               <div className={styles["book-pz-stage"]}>
@@ -1048,11 +1104,10 @@ export const EditorialBook = ({
                       : { opacity: 1 }
                   }
                 >
-                  <Image
+                  <RevealImage
                     src={`${CDN}DSC00590.JPG`}
-                    alt="Horizon at Pantai Irama, Bachok"
+                    alt={PANTAI_TIMOR_COPY.editorialPanels.bachokHorizonAlt}
                     fill
-                    priority
                     sizes="100vw"
                     className={styles["book-plate-img"]}
                   />
@@ -1064,9 +1119,9 @@ export const EditorialBook = ({
                     className={`${styles["book-pz-layer"]} ${styles["book-pz-fg"]}`}
                     style={{ opacity: pzFgOpacity, scale: pzFgScale }}
                   >
-                    <Image
+                    <RevealImage
                       src={`${CDN}DSC00465.JPG`}
-                      alt="Arrival along the shore of Bachok"
+                      alt={PANTAI_TIMOR_COPY.editorialPanels.bachokArrivalAlt}
                       fill
                       sizes="100vw"
                       className={styles["book-plate-img"]}
@@ -1148,9 +1203,9 @@ export const EditorialBook = ({
                     className={styles["book-parallax-inner"]}
                     style={isDesktopHorizontal ? { x: villageTopX, scale: 1.08 } : undefined}
                   >
-                    <Image
+                    <RevealImage
                       src={`${CDN}DSC00645.JPG`}
-                      alt="Village life in Bachok"
+                      alt={PANTAI_TIMOR_COPY.editorialPanels.villageTopAlt}
                       fill
                       sizes="(min-width: 768px) 75vh, 100vw"
                       className={styles["book-plate-img"]}
@@ -1159,7 +1214,7 @@ export const EditorialBook = ({
                   <span className={styles["book-plate-scrim"]} aria-hidden="true" />
                 </div>
                 <figcaption className={styles["book-caption"]}>
-                  <span>Pantai Irama, Bachok</span>
+                  <span>{PANTAI_TIMOR_COPY.editorialPanels.villageTopCaption}</span>
                 </figcaption>
               </figure>
 
@@ -1169,9 +1224,9 @@ export const EditorialBook = ({
                     className={styles["book-parallax-inner"]}
                     style={isDesktopHorizontal ? { x: villageBottomX, scale: 1.08 } : undefined}
                   >
-                    <Image
+                    <RevealImage
                       src={`${CDN}DSC00788.JPG`}
-                      alt="Coastal timber house in Bachok"
+                      alt={PANTAI_TIMOR_COPY.editorialPanels.villageBottomAlt}
                       fill
                       sizes="(min-width: 768px) 75vh, 100vw"
                       className={styles["book-plate-img"]}
@@ -1200,9 +1255,9 @@ export const EditorialBook = ({
                       : undefined
                   }
                 >
-                  <Image
+                  <RevealImage
                     src={`${CDN}DSC00679.JPG`}
-                    alt="Dashboard reflection leaving Bachok"
+                    alt={PANTAI_TIMOR_COPY.editorialPanels.memoryAlt}
                     fill
                     sizes="(min-width: 768px) 140vh, 100vw"
                     className={styles["book-plate-img"]}
@@ -1211,7 +1266,7 @@ export const EditorialBook = ({
                 <span className={styles["book-plate-scrim"]} aria-hidden="true" />
               </div>
               <figcaption className={styles["book-caption"]}>
-                <span>Pantai Melawi, Bachok</span>
+                <span>{PANTAI_TIMOR_COPY.editorialPanels.memoryCaption}</span>
               </figcaption>
             </figure>
 
@@ -1221,10 +1276,10 @@ export const EditorialBook = ({
               panelKey="besut-setiu"
               numeral={chapters.besut.numeral}
               title={chapters.besut.title}
-              note={`${chapters.besut.region}, ${chapters.besut.kmFromPrevious} km south`}
+              note={`${chapters.besut.region}, ${chapters.besut.kmFromPrevious} ${PANTAI_TIMOR_COPY.book.distanceSouthSuffix}`}
               insetSrc={`${CDN}DSC01061.jpg`}
-              insetAlt="Motorbike passing coconut palms along the coastal road in Setiu"
-              insetCaption="Pantai Penarik, Setiu"
+              insetAlt={PANTAI_TIMOR_COPY.editorialPanels.besutInsetAlt}
+              insetCaption={PANTAI_TIMOR_COPY.editorialPanels.besutInsetCaption}
               timeline={timeline}
               fallbackRange={[0.68, 0.75]}
               scrollYProgress={scrollYProgress}
@@ -1241,9 +1296,9 @@ export const EditorialBook = ({
                   className={styles["book-parallax-inner"]}
                   style={isDesktopHorizontal ? { x: roadX, scale: roadScale } : undefined}
                 >
-                  <Image
+                  <RevealImage
                     src={`${CDN}DSC01024.jpg`}
-                    alt="Yellow car along the sandy coastal track through headless palms at Pantai Penarik"
+                    alt={PANTAI_TIMOR_COPY.editorialPanels.besutRoadAlt}
                     fill
                     sizes="(min-width: 768px) 140vh, 100vw"
                     className={styles["book-plate-img"]}
@@ -1252,7 +1307,7 @@ export const EditorialBook = ({
                 <span className={styles["book-plate-scrim"]} aria-hidden="true" />
               </div>
               <figcaption className={styles["book-caption"]}>
-                <span>Pantai Penarik, Setiu</span>
+                <span>{PANTAI_TIMOR_COPY.editorialPanels.besutRoadCaption}</span>
               </figcaption>
             </figure>
 
@@ -1285,10 +1340,10 @@ export const EditorialBook = ({
               panelKey="kuala-terengganu"
               numeral={chapters.kt.numeral}
               title={chapters.kt.title}
-              note={`${chapters.kt.region}, ${chapters.kt.kmFromPrevious} km south`}
+              note={`${chapters.kt.region}, ${chapters.kt.kmFromPrevious} ${PANTAI_TIMOR_COPY.book.distanceSouthSuffix}`}
               insetSrc={`${CDN}DSC01218.jpg`}
-              insetAlt="White mosque reflected in still water at Kuala Terengganu"
-              insetCaption="Kuala Terengganu"
+              insetAlt={PANTAI_TIMOR_COPY.editorialPanels.ktInsetAlt}
+              insetCaption={PANTAI_TIMOR_COPY.editorialPanels.ktInsetCaption}
               timeline={timeline}
               fallbackRange={[0.78, 0.85]}
               scrollYProgress={scrollYProgress}
@@ -1346,7 +1401,7 @@ export const EditorialBook = ({
               panelKey="dungun"
               numeral={chapters.dungun.numeral}
               title={chapters.dungun.title}
-              note={`${chapters.dungun.region}, ${chapters.dungun.kmFromPrevious} km south`}
+              note={`${chapters.dungun.region}, ${chapters.dungun.kmFromPrevious} ${PANTAI_TIMOR_COPY.book.distanceSouthSuffix}`}
               timeline={timeline}
               fallbackRange={[0.9, 0.96]}
               scrollYProgress={scrollYProgress}
@@ -1391,12 +1446,16 @@ export const EditorialBook = ({
             <nav
               id="epilogue"
               data-rail-panel="epilogue"
-              aria-label="End of Pantai Timor"
+              aria-label={PANTAI_TIMOR_COPY.epilogue.ariaLabel}
               className={`${styles["rail-panel"]} ${styles["rail-epilogue-panel"]}`}
             >
               <div className={styles["book-page-top"]}>
-                <span className={styles["book-folio-num"]}>Fin</span>
-                <span className={styles["book-running-place"]}>Kuala Dungun</span>
+                <span className={styles["book-folio-num"]}>
+                  {PANTAI_TIMOR_COPY.epilogue.folioNum}
+                </span>
+                <span className={styles["book-running-place"]}>
+                  {PANTAI_TIMOR_COPY.epilogue.runningPlace}
+                </span>
               </div>
 
               <div className={styles["rail-epilogue-links"]}>
@@ -1406,7 +1465,7 @@ export const EditorialBook = ({
                   onClick={() => ptTrack.navClick("gallery")}
                   onFocus={() => scrollToPanel("epilogue")}
                 >
-                  ← Back to gallery
+                  {PANTAI_TIMOR_COPY.epilogue.backToGalleryLabel}
                 </Link>
                 <button
                   type="button"
@@ -1414,7 +1473,7 @@ export const EditorialBook = ({
                   onClick={backToCover}
                   onFocus={() => scrollToPanel("epilogue")}
                 >
-                  Back to cover ↑
+                  {PANTAI_TIMOR_COPY.epilogue.backToCoverLabel}
                 </button>
               </div>
             </nav>
@@ -1424,7 +1483,7 @@ export const EditorialBook = ({
         {/* ── 1960s Running Folio Bar (fades in once you leave the Cover) ──── */}
         <motion.footer
           className={styles["book-folio-bar"]}
-          aria-label="Gallery navigation"
+          aria-label={PANTAI_TIMOR_COPY.book.folioNavAriaLabel}
           style={
             isDesktopHorizontal
               ? { opacity: folioOpacity, y: folioY, pointerEvents: pastCover ? "auto" : "none" }
@@ -1434,6 +1493,10 @@ export const EditorialBook = ({
           <div className={styles["book-folio-chapters"]}>
             {STORY_CHAPTERS.map((chapter) => {
               const isActive = activeChapter === chapter.id;
+              const warmChapterLead = () => {
+                const first = chapter.rows[0]?.[0];
+                if (first) warmImage(first.src, "(min-width: 768px) 140vh, 100vw", { priority: "low" });
+              };
               return (
                 <button
                   key={chapter.id}
@@ -1442,6 +1505,8 @@ export const EditorialBook = ({
                     isActive ? styles["book-folio-tab-active"] : ""
                   }`}
                   aria-current={isActive ? "location" : undefined}
+                  onPointerEnter={warmChapterLead}
+                  onFocus={warmChapterLead}
                   onClick={() => scrollToPanel(chapter.id)}
                 >
                   <span className={cormorant.className}>{chapter.numeral}</span>
@@ -1456,7 +1521,7 @@ export const EditorialBook = ({
               <button
                 type="button"
                 className={styles["book-folio-step"]}
-                aria-label="Previous plate"
+                aria-label={PANTAI_TIMOR_COPY.book.previousPlateAriaLabel}
                 disabled={activePlateNumber <= 1}
                 onClick={() => stepRail(-1)}
               >
@@ -1468,7 +1533,7 @@ export const EditorialBook = ({
               <button
                 type="button"
                 className={styles["book-folio-step"]}
-                aria-label="Next plate"
+                aria-label={PANTAI_TIMOR_COPY.book.nextPlateAriaLabel}
                 disabled={activePlateNumber >= STORY_PLATES.length}
                 onClick={() => stepRail(1)}
               >

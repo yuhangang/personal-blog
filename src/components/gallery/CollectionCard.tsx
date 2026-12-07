@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useState, useRef, type CSSProperties } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
+import { RevealImage } from '@/components/common/RevealImage/RevealImage';
 import styles from './CollectionCard.module.scss';
 import FilmNoiseOverlay from '@/components/create/ServiceIntro/FilmNoiseOverlay';
 
@@ -94,7 +94,7 @@ export default function CollectionCard({
                                 style={mediaStyle}
                                 aria-hidden="true"
                             >
-                                <Image
+                                <RevealImage
                                     src={image}
                                     alt=""
                                     fill
@@ -163,7 +163,7 @@ export default function CollectionCard({
                 onMouseLeave={handleMouseLeave}
             >
                 <div className={styles.imageContainer}>
-                    <Image
+                    <RevealImage
                         src={image}
                         alt={title}
                         fill

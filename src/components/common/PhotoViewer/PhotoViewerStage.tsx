@@ -10,6 +10,7 @@ import {
 } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
+import { isImageDecoded } from "@/lib/imagePreload";
 import type { ViewerPlate } from "./types";
 import styles from "./PhotoViewer.module.scss";
 
@@ -109,7 +110,8 @@ export function PhotoViewerStage({
   const lastTapRef = useRef<{ time: number; x: number; y: number } | null>(null);
   const singleTapTimerRef = useRef<number | null>(null);
 
-  const isCurrentLoaded = loadedIds.has(plate.id);
+  const isCurrentLoaded =
+    loadedIds.has(plate.id) || isImageDecoded(plate.src, "100vw");
   const pan =
     zoom > 1.01 && panState.plateId === plate.id
       ? { x: panState.x, y: panState.y }
@@ -659,7 +661,7 @@ export function PhotoViewerStage({
                 aria-hidden="true"
                 fill
                 loading="eager"
-                sizes="100vw"
+                sizes="(min-width: 768px) 260px, 46vw"
                 className={styles.thumbImage}
                 draggable={false}
               />

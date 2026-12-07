@@ -8,7 +8,9 @@ import {
   useScroll,
   useSpring,
   useTransform,
+  type MotionValue,
 } from "framer-motion";
+import { Noto_Serif_Devanagari } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -17,11 +19,19 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
 } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useLenis } from "@/components/common/SmoothScroll/SmoothScroll";
+import { RevealImage } from "@/components/common/RevealImage/RevealImage";
 import {
+  useRailImagePreload,
+  warmImage,
+  type RailPreloadItem,
+} from "@/lib/imagePreload";
+import {
+  MANASLU_COPY,
   MANASLU_COVER_PLATE,
   MANASLU_DAYS,
   MANASLU_PLATES,
@@ -56,8 +66,61 @@ const DEFAULT_METRICS: RailMetrics = {
   panels: {},
 };
 
+const notoSerifDevanagari = Noto_Serif_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["400", "500", "600"],
+  variable: "--font-devanagari",
+  display: "swap",
+});
+
 const HYOGEN_EASE: [number, number, number, number] = [0.2, 1, 0.2, 1];
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const emptySubscribe = () => () => {};
+function useHasMounted() {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+}
+
+function panelVisibilityRange(
+  metrics: RailMetrics,
+  key: string,
+  fallback: [number, number] = [0, 1],
+): [number, number] {
+  const panel = metrics.panels[key];
+  if (!panel || metrics.maxTranslate <= 1) return fallback;
+  const start = (panel.left - metrics.viewportWidth) / metrics.maxTranslate;
+  const end =
+    (panel.left + panel.width - metrics.dayPanelWidth) / metrics.maxTranslate;
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start + 0.001) {
+    return fallback;
+  }
+  return [start, end];
+}
+
+function panelStickyExitRange(
+  metrics: RailMetrics,
+  key: string,
+): [number, number] {
+  const panel = metrics.panels[key];
+  if (!panel || metrics.maxTranslate <= 1 || metrics.dayPanelWidth <= 0) {
+    return [1, 1.01];
+  }
+  const fadeStart =
+    (panel.left - metrics.dayPanelWidth + 12) / metrics.maxTranslate;
+  const fadeEnd =
+    (panel.left - metrics.dayPanelWidth + 68) / metrics.maxTranslate;
+  if (
+    !Number.isFinite(fadeStart) ||
+    !Number.isFinite(fadeEnd) ||
+    fadeEnd <= fadeStart + 0.0005
+  ) {
+    return [1, 1.01];
+  }
+  return [fadeStart, fadeEnd];
+}
 
 const PLATE_PANEL_KEYS: string[] = MANASLU_DAYS.flatMap((day) =>
   day.segments.flatMap((seg) =>
@@ -68,6 +131,35 @@ const PLATE_PANEL_KEYS: string[] = MANASLU_DAYS.flatMap((day) =>
 const DAY_FIRST_PANEL: Record<ManasluDayId, string> = Object.fromEntries(
   MANASLU_DAYS.map((day) => [day.id, day.segments[0]?.id ?? day.id]),
 ) as Record<ManasluDayId, string>;
+
+const MANASLU_SEGMENT_SIZES: Record<RailSegment["kind"], string> = {
+  plate: "(min-width: 768px) 78vw, 100vw",
+  stack: "(min-width: 768px) 44vw, 100vw",
+};
+
+const MANASLU_RAIL_PRELOAD_ITEMS: RailPreloadItem[] = MANASLU_DAYS.flatMap(
+  (day) =>
+    day.segments.flatMap((seg) =>
+      seg.plates.map((plate) => ({
+        src: plate.src,
+        sizes: MANASLU_SEGMENT_SIZES[seg.kind],
+      })),
+    ),
+);
+
+function warmManasluDay(dayId: ManasluDayId) {
+  const day = MANASLU_DAYS.find((d) => d.id === dayId);
+  if (!day) return;
+  let warmed = 0;
+  for (const seg of day.segments) {
+    const sizes = MANASLU_SEGMENT_SIZES[seg.kind];
+    for (const plate of seg.plates) {
+      warmImage(plate.src, sizes, { priority: "low" });
+      warmed++;
+      if (warmed >= 2) return;
+    }
+  }
+}
 
 function RollLabel({ text }: { text: string }) {
   return (
@@ -122,10 +214,11 @@ function ManasluCursor({
   const mouseY = useMotionValue(-100);
   const springX = useSpring(mouseX, { stiffness: 460, damping: 42, mass: 0.45 });
   const springY = useSpring(mouseY, { stiffness: 460, damping: 42, mass: 0.45 });
+  const mounted = useHasMounted();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!mounted || !enabled) return;
     if (
       typeof window === "undefined" ||
       !window.matchMedia("(hover: hover) and (pointer: fine)").matches
@@ -156,9 +249,9 @@ function ManasluCursor({
       window.removeEventListener("mousemove", onMove);
       document.removeEventListener("mouseleave", onLeave);
     };
-  }, [enabled, mouseX, mouseY]);
+  }, [mounted, enabled, mouseX, mouseY]);
 
-  if (!enabled) return null;
+  if (!mounted || !enabled) return null;
 
   return (
     <motion.div
@@ -174,7 +267,9 @@ function ManasluCursor({
       }}
       transition={{ duration: 0.24, ease: HYOGEN_EASE }}
     >
-      <span className={styles.customCursorLabel}>View</span>
+      <span className={styles.customCursorLabel}>
+        {MANASLU_COPY.ui.cursorLabel}
+      </span>
     </motion.div>
   );
 }
@@ -226,7 +321,9 @@ function StickyDayPanel({
                   <span className={styles.dayIndexNum}>
                     {String(day.dayNumber).padStart(2, "0")}
                   </span>
-                  <span className={styles.dayTotalCount}>/ 10</span>
+                  <span className={styles.dayTotalCount}>
+                    {MANASLU_COPY.ui.dayTotal}
+                  </span>
                 </div>
 
                 <div className={styles.dayTopRight}>
@@ -235,9 +332,9 @@ function StickyDayPanel({
                     type="button"
                     className={styles.mobileCollapseBtn}
                     onClick={onCloseMobile}
-                    aria-label="Close day notes"
+                    aria-label={MANASLU_COPY.ui.closeNotesAriaLabel}
                   >
-                    <span>Close</span>
+                    <span>{MANASLU_COPY.ui.closeLabel}</span>
                     <ChevronDown
                       size={13}
                       strokeWidth={1.6}
@@ -250,7 +347,9 @@ function StickyDayPanel({
               <h2 className={styles.dayTitle}>{formattedTitle}</h2>
 
               <div className={styles.dayElevBlock}>
-                <span className={styles.dayElevEyebrow}>Elevation</span>
+                <span className={styles.dayElevEyebrow}>
+                  {MANASLU_COPY.ui.fieldLabels.elevation}
+                </span>
                 <p className={styles.dayElevLine}>
                   <span className={styles.dayElevRange}>
                     {day.elevationLabel}
@@ -262,37 +361,24 @@ function StickyDayPanel({
               </div>
             </header>
 
-            <dl className={styles.dayFieldList}>
+            <div className={styles.dayFieldList}>
               <div className={styles.dayFieldItem}>
-                <dt className={styles.dayFieldLabel}>Via</dt>
-                <dd
+                <span className={styles.dayFieldLabel}>
+                  {MANASLU_COPY.ui.fieldLabels.via}
+                </span>
+                <p
                   className={`${styles.dayFieldValue} ${styles.dayFieldValueStrong}`}
                 >
                   {day.via}
-                </dd>
+                </p>
               </div>
-              <div className={styles.dayFieldItem}>
-                <dt className={styles.dayFieldLabel}>Climate Zone</dt>
-                <dd
-                  className={`${styles.dayFieldValue} ${styles.dayFieldValueStrong}`}
-                >
-                  {day.climateZone}
-                </dd>
-              </div>
-              <div className={styles.dayFieldItem}>
-                <dt className={styles.dayFieldLabel}>Terrain</dt>
-                <dd className={styles.dayFieldValue}>{day.landscape}</dd>
-              </div>
-              <div className={styles.dayFieldItem}>
-                <dt className={styles.dayFieldLabel}>Human</dt>
-                <dd className={styles.dayFieldValue}>{day.human}</dd>
-              </div>
-            </dl>
+              <p className={styles.dayNote}>{day.note}</p>
+            </div>
 
             <div
               className={styles.mobileDrawerDays}
               role="group"
-              aria-label="Jump to day"
+              aria-label={MANASLU_COPY.ui.jumpToDayAriaLabel}
             >
               {days.map((item) => {
                 const isActive = item.id === day.id;
@@ -319,17 +405,56 @@ function StickyDayPanel({
   );
 }
 
+function DayDivider({
+  day,
+  metrics,
+  scrollYProgress,
+  parallaxEnabled,
+}: {
+  day: ManasluDay;
+  metrics: RailMetrics;
+  scrollYProgress: MotionValue<number>;
+  parallaxEnabled: boolean;
+}) {
+  const firstKey = day.segments[0]?.id ?? day.id;
+  const [start, end] = panelVisibilityRange(metrics, firstKey);
+  const labelY = useTransform(scrollYProgress, [start, end], [-26, 26]);
+
+  return (
+    <div className={styles.dayDivider} aria-hidden="true">
+      <motion.span
+        className={styles.dayDividerLabel}
+        style={parallaxEnabled ? { y: labelY } : undefined}
+      >
+        {day.shortCode}
+      </motion.span>
+    </div>
+  );
+}
+
 function RailPlatePanel({
   panelKey,
   plate,
+  metrics,
+  scrollYProgress,
+  parallaxEnabled,
   onOpen,
   onFocusPanel,
 }: {
   panelKey: string;
   plate: ManasluPlate;
+  metrics: RailMetrics;
+  scrollYProgress: MotionValue<number>;
+  parallaxEnabled: boolean;
   onOpen: (index: number) => void;
   onFocusPanel: (key: string) => void;
 }) {
+  const [start, end] = panelVisibilityRange(metrics, panelKey);
+  const [exitStart, exitEnd] = panelStickyExitRange(metrics, panelKey);
+  const imgX = useTransform(scrollYProgress, [start, end], ["-4.5%", "4.5%"]);
+  const footX = useTransform(scrollYProgress, [start, end], [16, -12]);
+  const footOpacity = useTransform(scrollYProgress, [exitStart, exitEnd], [1, 0]);
+
   return (
     <figure
       data-rail-panel={panelKey}
@@ -343,22 +468,36 @@ function RailPlatePanel({
         aria-label={`Open plate ${plate.frameCode}: ${plate.location}`}
         className={styles.plateBtn}
         onClick={() => onOpen(plate.index)}
-        onFocus={() => onFocusPanel(panelKey)}
+        onPointerEnter={() => warmImage(plate.src, "100vw", { priority: "low" })}
+        onFocus={() => {
+          warmImage(plate.src, "100vw", { priority: "low" });
+          onFocusPanel(panelKey);
+        }}
       >
         <span className={styles.plateFrameStage}>
           <span className={styles.plateMedia}>
-            <Image
-              src={plate.src}
-              alt={plate.alt}
-              fill
-              loading="lazy"
-              sizes="(min-width: 768px) 78vw, 100vw"
-              className={styles.plateImg}
-            />
+            <motion.span
+              className={styles.plateParallaxInner}
+              style={parallaxEnabled ? { x: imgX, scale: 1.1 } : undefined}
+            >
+              <RevealImage
+                src={plate.src}
+                alt={plate.alt}
+                fill
+                loading="lazy"
+                sizes={MANASLU_SEGMENT_SIZES.plate}
+                className={styles.plateImg}
+              />
+            </motion.span>
           </span>
         </span>
 
-        <span className={styles.plateFoot}>
+        <motion.span
+          className={styles.plateFoot}
+          style={
+            parallaxEnabled ? { x: footX, opacity: footOpacity } : undefined
+          }
+        >
           <span className={styles.plateMeta}>
             <span className={styles.plateLocation}>{plate.location}</span>
             <span className={styles.plateSep} aria-hidden="true">
@@ -367,7 +506,7 @@ function RailPlatePanel({
             <span className={styles.plateSub}>{plate.caption}</span>
           </span>
           <DiagonalArrow />
-        </span>
+        </motion.span>
       </button>
     </figure>
   );
@@ -375,22 +514,43 @@ function RailPlatePanel({
 
 function StackedDiptychPanel({
   segment,
+  metrics,
+  scrollYProgress,
+  parallaxEnabled,
   onOpen,
   onFocusPanel,
 }: {
   segment: RailSegment;
+  metrics: RailMetrics;
+  scrollYProgress: MotionValue<number>;
+  parallaxEnabled: boolean;
   onOpen: (index: number) => void;
   onFocusPanel: (key: string) => void;
 }) {
   const [topPlate, bottomPlate] = segment.plates;
+  const [start, end] = panelVisibilityRange(metrics, segment.id);
+  const [exitStart, exitEnd] = panelStickyExitRange(metrics, segment.id);
+  const topImgX = useTransform(scrollYProgress, [start, end], ["-5%", "5%"]);
+  const bottomImgX = useTransform(
+    scrollYProgress,
+    [start, end],
+    ["4.2%", "-4.2%"],
+  );
+  const footOpacity = useTransform(scrollYProgress, [exitStart, exitEnd], [1, 0]);
+
   if (!topPlate || !bottomPlate) return null;
+
+  const stackItems = [
+    { plate: topPlate, x: topImgX, scale: 1.11 },
+    { plate: bottomPlate, x: bottomImgX, scale: 1.1 },
+  ];
 
   return (
     <div
       data-rail-panel={segment.id}
       className={`${styles.railPanel} ${styles.railStackPanel}`}
     >
-      {[topPlate, bottomPlate].map((plate) => (
+      {stackItems.map(({ plate, x, scale }) => (
         <figure key={plate.id} className={styles.railStackItem}>
           <button
             type="button"
@@ -399,22 +559,36 @@ function StackedDiptychPanel({
             aria-label={`Open plate ${plate.frameCode}: ${plate.location}`}
             className={styles.stackPlateBtn}
             onClick={() => onOpen(plate.index)}
-            onFocus={() => onFocusPanel(segment.id)}
+            onPointerEnter={() =>
+              warmImage(plate.src, "100vw", { priority: "low" })
+            }
+            onFocus={() => {
+              warmImage(plate.src, "100vw", { priority: "low" });
+              onFocusPanel(segment.id);
+            }}
           >
             <span className={styles.stackMedia}>
-              <Image
-                src={plate.src}
-                alt={plate.alt}
-                fill
-                loading="lazy"
-                sizes="(min-width: 768px) 44vw, 100vw"
-                className={styles.plateImg}
-              />
+              <motion.span
+                className={styles.plateParallaxInner}
+                style={parallaxEnabled ? { x, scale } : undefined}
+              >
+                <RevealImage
+                  src={plate.src}
+                  alt={plate.alt}
+                  fill
+                  loading="lazy"
+                  sizes={MANASLU_SEGMENT_SIZES.stack}
+                  className={styles.plateImg}
+                />
+              </motion.span>
             </span>
-            <span className={styles.stackFoot}>
+            <motion.span
+              className={styles.stackFoot}
+              style={parallaxEnabled ? { opacity: footOpacity } : undefined}
+            >
               <span className={styles.stackLocation}>{plate.location}</span>
               <DiagonalArrow />
-            </span>
+            </motion.span>
           </button>
         </figure>
       ))}
@@ -424,7 +598,9 @@ function StackedDiptychPanel({
 
 export function ManasluBook() {
   const { lenis } = useLenis();
-  const reduceMotion = Boolean(useReducedMotion());
+  const prefersReducedMotion = Boolean(useReducedMotion());
+  const hasMounted = useHasMounted();
+  const reduceMotion = hasMounted && prefersReducedMotion;
   const sectionRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -444,6 +620,13 @@ export function ManasluBook() {
     null,
   );
   const [isSheetMode, setIsSheetMode] = useState(false);
+
+  // Warm upcoming plates along the horizontal rail so brisk scrolling never hits blank frames
+  useRailImagePreload(MANASLU_RAIL_PRELOAD_ITEMS, activePlateNum - 1, {
+    ahead: 4,
+    behind: 1,
+    enabled: activeLightboxIndex === null,
+  });
 
   const showMobileDrawer = inDays && mobileNotesOpen;
 
@@ -528,13 +711,50 @@ export function ManasluBook() {
     offset: ["start start", "end end"],
   });
 
-  // Strictly linear 1:1 horizontal translation — zero parallax scroll.
+  // Horizontal rail translation paired with layered inner-frame & typographic parallax.
   const trackX = useTransform(
     scrollYProgress,
     [0, 1],
     [0, -metrics.maxTranslate],
   );
   const progressScaleX = useTransform(scrollYProgress, [0, 1], [0.02, 1]);
+
+  const coverEnd = Math.max(
+    0.01,
+    (metrics.panels["cover"]?.width ?? metrics.viewportWidth) /
+      Math.max(1, metrics.maxTranslate),
+  );
+  const heroImgX = useTransform(scrollYProgress, [0, coverEnd], ["0%", "10%"]);
+  const heroImgScale = useTransform(
+    scrollYProgress,
+    [0, coverEnd],
+    [1.08, 1.0],
+  );
+  const heroMetaX = useTransform(scrollYProgress, [0, coverEnd], [0, -28]);
+  const heroTitleX = useTransform(scrollYProgress, [0, coverEnd], [0, -64]);
+  const heroRuleX = useTransform(scrollYProgress, [0, coverEnd], [0, -20]);
+  const heroBtnX = useTransform(scrollYProgress, [0, coverEnd], [0, 36]);
+
+  const prologueRange = panelVisibilityRange(metrics, "prologue", [0, 0.16]);
+
+  const colophonPanel = metrics.panels["colophon"];
+  const colophonStart = colophonPanel
+    ? clamp01(
+        (colophonPanel.left - metrics.viewportWidth) /
+          Math.max(1, metrics.maxTranslate),
+      )
+    : 0.9;
+  const colophonEnd = Math.max(colophonStart + 0.01, 1);
+  const colophonTopX = useTransform(
+    scrollYProgress,
+    [colophonStart, colophonEnd],
+    [36, 0],
+  );
+  const colophonLinksX = useTransform(
+    scrollYProgress,
+    [colophonStart, colophonEnd],
+    [56, 0],
+  );
 
   const updateActiveFromX = useCallback(
     (scrollX: number) => {
@@ -768,7 +988,7 @@ export function ManasluBook() {
 
   return (
     <main
-      className={styles.page}
+      className={`${styles.page} ${notoSerifDevanagari.variable}`}
       data-polarity={pastCover ? "light" : "dark"}
     >
       <ManasluCursor enabled={!reduceMotion && activeLightboxIndex === null} />
@@ -778,7 +998,7 @@ export function ManasluBook() {
       <section
         ref={sectionRef}
         id="manaslu-book"
-        aria-label="Manaslu horizontal photobook"
+        aria-label={MANASLU_COPY.ui.bookAriaLabel}
         className={`${styles.bookSection} ${
           isDesktopHorizontal
             ? styles.bookSectionDesktop
@@ -794,7 +1014,7 @@ export function ManasluBook() {
             <button
               type="button"
               className={styles.mobileDrawerScrim}
-              aria-label="Close day notes"
+              aria-label={MANASLU_COPY.ui.closeNotesAriaLabel}
               onClick={() => setMobileNotesOpen(false)}
             />
           )}
@@ -830,13 +1050,14 @@ export function ManasluBook() {
               <section
                 id="cover"
                 data-rail-panel="cover"
-                aria-label="Manaslu cover"
+                aria-label={MANASLU_COPY.cover.ariaLabel}
                 className={`${styles.railPanel} ${styles.railHeroPanel}`}
               >
                 <div className={styles.heroGrid}>
                   <div className={styles.heroLeftCol}>
                     <motion.div
                       className={styles.heroTopMeta}
+                      style={isDesktopHorizontal ? { x: heroMetaX } : undefined}
                       initial={reduceMotion ? false : { opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{
@@ -845,15 +1066,20 @@ export function ManasluBook() {
                         ease: HYOGEN_EASE,
                       }}
                     >
-                      <span className={styles.heroSeriesIndex}>01 — 10</span>
+                      <span className={styles.heroSeriesIndex}>
+                        {MANASLU_COPY.cover.seriesIndex}
+                      </span>
                       <span className={styles.heroSeriesRegion}>
-                        Gorkha &amp; Manang, Nepal
+                        {MANASLU_COPY.cover.region}
                       </span>
                     </motion.div>
 
                     <div className={styles.heroTitleBlock}>
                       <motion.h1
                         className={styles.heroTitle}
+                        style={
+                          isDesktopHorizontal ? { x: heroTitleX } : undefined
+                        }
                         initial={reduceMotion ? false : { opacity: 0, y: 18 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{
@@ -862,11 +1088,17 @@ export function ManasluBook() {
                           ease: HYOGEN_EASE,
                         }}
                       >
-                        Manaslu
+                        <span className={styles.heroNativeTitle} lang="ne">
+                          {MANASLU_COPY.cover.nativeTitle}
+                        </span>
+                        <span>{MANASLU_COPY.cover.title}</span>
                       </motion.h1>
 
                       <motion.div
                         className={styles.heroRuleRow}
+                        style={
+                          isDesktopHorizontal ? { x: heroRuleX } : undefined
+                        }
                         initial={reduceMotion ? false : { opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{
@@ -876,7 +1108,10 @@ export function ManasluBook() {
                         }}
                       >
                         <p className={styles.heroSubtitle}>
-                          Machha Khola to Dharapani · 930–5,106 m · Oct 2024
+                          <span>{MANASLU_COPY.cover.subtitle}</span>
+                          <span className={styles.heroSubtitleMeta}>
+                            {MANASLU_COPY.cover.subtitleMeta}
+                          </span>
                         </p>
                       </motion.div>
                     </div>
@@ -893,21 +1128,31 @@ export function ManasluBook() {
                       animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
                       transition={{ duration: 0.95, ease: HYOGEN_EASE }}
                     >
-                      <Image
-                        src={MANASLU_COVER_PLATE.src}
-                        alt={MANASLU_COVER_PLATE.alt}
-                        fill
-                        priority
-                        fetchPriority="high"
-                        sizes="(min-width: 768px) 64vw, 100vw"
-                        className={styles.heroImage}
-                      />
+                      <motion.div
+                        className={styles.heroImageParallax}
+                        style={
+                          isDesktopHorizontal
+                            ? { x: heroImgX, scale: heroImgScale }
+                            : undefined
+                        }
+                      >
+                        <Image
+                          src={MANASLU_COVER_PLATE.src}
+                          alt={MANASLU_COVER_PLATE.alt}
+                          fill
+                          loading="eager"
+                          fetchPriority="high"
+                          sizes="(min-width: 768px) 64vw, 100vw"
+                          className={styles.heroImage}
+                        />
+                      </motion.div>
                     </motion.div>
 
-                    <button
+                    <motion.button
                       type="button"
                       className={styles.heroCircleBtn}
-                      aria-label="Enter Manaslu route and photographs"
+                      style={isDesktopHorizontal ? { x: heroBtnX } : undefined}
+                      aria-label={MANASLU_COPY.cover.enterAriaLabel}
                       onClick={() => scrollToPanel("prologue")}
                     >
                       <svg
@@ -946,7 +1191,7 @@ export function ManasluBook() {
                           />
                         </svg>
                       </span>
-                    </button>
+                    </motion.button>
                   </div>
                 </div>
               </section>
@@ -955,7 +1200,7 @@ export function ManasluBook() {
               <section
                 id="prologue"
                 data-rail-panel="prologue"
-                aria-label="Route and elevation"
+                aria-label={MANASLU_COPY.prologue.ariaLabel}
                 className={`${styles.railPanel} ${styles.railProloguePanel}`}
               >
                 <ElevationProfile
@@ -963,6 +1208,9 @@ export function ManasluBook() {
                   activeDayId={activeDayId}
                   onSelectDay={(id) => scrollToPanel(id)}
                   onFocusPrologue={() => scrollToPanel("prologue")}
+                  scrollYProgress={scrollYProgress}
+                  visibilityRange={prologueRange}
+                  parallaxEnabled={isDesktopHorizontal}
                 />
               </section>
 
@@ -970,7 +1218,12 @@ export function ManasluBook() {
               {MANASLU_DAYS.map((day, dayIdx) => (
                 <div key={day.id} id={day.id} className={styles.dayGroup}>
                   {dayIdx > 0 && (
-                    <div className={styles.dayDivider} aria-hidden="true" />
+                    <DayDivider
+                      day={day}
+                      metrics={metrics}
+                      scrollYProgress={scrollYProgress}
+                      parallaxEnabled={isDesktopHorizontal}
+                    />
                   )}
 
                   {day.segments.map((segment) => {
@@ -979,6 +1232,9 @@ export function ManasluBook() {
                         <StackedDiptychPanel
                           key={segment.id}
                           segment={segment}
+                          metrics={metrics}
+                          scrollYProgress={scrollYProgress}
+                          parallaxEnabled={isDesktopHorizontal}
                           onOpen={openPlate}
                           onFocusPanel={scrollToPanel}
                         />
@@ -992,6 +1248,9 @@ export function ManasluBook() {
                         key={segment.id}
                         panelKey={segment.id}
                         plate={plate}
+                        metrics={metrics}
+                        scrollYProgress={scrollYProgress}
+                        parallaxEnabled={isDesktopHorizontal}
                         onOpen={openPlate}
                         onFocusPanel={scrollToPanel}
                       />
@@ -1006,49 +1265,67 @@ export function ManasluBook() {
                 data-rail-panel="colophon"
                 className={`${styles.railPanel} ${styles.railColophonPanel}`}
               >
-                <div className={styles.colophonTop}>
-                  <span className={styles.colophonEyebrow}>Colophon</span>
-                  <h2 className={styles.colophonTitle}>Manaslu</h2>
+                <motion.div
+                  className={styles.colophonTop}
+                  style={isDesktopHorizontal ? { x: colophonTopX } : undefined}
+                >
+                  <span className={styles.colophonEyebrow}>
+                    {MANASLU_COPY.colophon.eyebrow}
+                  </span>
+                  <h2 className={styles.colophonTitle}>
+                    {MANASLU_COPY.colophon.title}
+                  </h2>
                   <p className={styles.colophonSpec}>
-                    Gorkha &amp; Manang, Nepal
-                    <br />
-                    13–22 October 2024
-                    <br />
-                    Sony α7R III, 24–105mm · {MANASLU_PLATES.length} plates
+                    {MANASLU_COPY.colophon.specLines.map((line) => (
+                      <span key={line}>
+                        {line}
+                        <br />
+                      </span>
+                    ))}
+                    {MANASLU_COPY.colophon.cameraSpecPrefix} ·{" "}
+                    {MANASLU_PLATES.length} {MANASLU_COPY.colophon.platesUnit}
                   </p>
-                </div>
+                </motion.div>
 
-                <div className={styles.colophonLinks}>
+                <motion.div
+                  className={styles.colophonLinks}
+                  style={
+                    isDesktopHorizontal ? { x: colophonLinksX } : undefined
+                  }
+                >
                   <Link
                     href="/gallery"
                     className={`${styles.colophonLink} ${styles.rollTrigger}`}
                   >
                     <span aria-hidden="true">←</span>
-                    <RollLabel text="Back to gallery" />
+                    <RollLabel text={MANASLU_COPY.colophon.backToGalleryLabel} />
                   </Link>
-                  <Link
-                    href="/pantai-timor"
-                    className={`${styles.colophonLink} ${styles.rollTrigger}`}
-                  >
-                    <RollLabel text="Pantai Timor" />
-                    <DiagonalArrow />
-                  </Link>
+                  {MANASLU_COPY.colophon.relatedLinks.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`${styles.colophonLink} ${styles.rollTrigger}`}
+                    >
+                      <RollLabel text={item.label} />
+                      <DiagonalArrow />
+                    </Link>
+                  ))}
                   <button
                     type="button"
                     className={`${styles.colophonLink} ${styles.rollTrigger}`}
                     onClick={() => scrollToPanel("cover")}
                   >
-                    <RollLabel text="Back to cover" />
+                    <RollLabel text={MANASLU_COPY.colophon.backToCoverLabel} />
                     <span aria-hidden="true">↑</span>
                   </button>
-                </div>
+                </motion.div>
               </footer>
             </motion.div>
           </div>
 
           {/* ── BOTTOM RUNNING FOLIO BAR (LIGHT GALLERY CHROME) ── */}
           <nav
-            aria-label="Manaslu day navigation"
+            aria-label={MANASLU_COPY.ui.folioNavAriaLabel}
             className={`${styles.folioBar} ${pastCover ? styles.folioBarVisible : ""}`}
           >
             <div className={styles.folioProgressTrack} aria-hidden="true">
@@ -1104,6 +1381,8 @@ export function ManasluBook() {
                     aria-label={`${day.dayLabel}: ${day.title}`}
                     aria-current={isActive ? "true" : undefined}
                     className={`${styles.folioDayBtn} ${isActive ? styles.folioDayBtnActive : ""}`}
+                    onPointerEnter={() => warmManasluDay(day.id)}
+                    onFocus={() => warmManasluDay(day.id)}
                     onClick={() => scrollToPanel(day.id)}
                   >
                     {day.shortCode}
@@ -1116,7 +1395,7 @@ export function ManasluBook() {
               <button
                 type="button"
                 className={styles.folioStepBtn}
-                aria-label="Previous plate"
+                aria-label={MANASLU_COPY.ui.previousPlateAriaLabel}
                 disabled={activePlateNum <= 1}
                 onClick={() => stepPanels(-1)}
               >
@@ -1129,7 +1408,7 @@ export function ManasluBook() {
               <button
                 type="button"
                 className={styles.folioStepBtn}
-                aria-label="Next plate"
+                aria-label={MANASLU_COPY.ui.nextPlateAriaLabel}
                 disabled={activePlateNum >= MANASLU_PLATES.length}
                 onClick={() => stepPanels(1)}
               >

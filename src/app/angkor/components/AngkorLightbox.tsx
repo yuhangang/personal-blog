@@ -8,6 +8,7 @@ import {
 } from "@/components/common/PhotoViewer";
 import {
   ANGKOR_CHAPTERS,
+  ANGKOR_COPY,
   ANGKOR_PLATES,
   formatPlateExif,
 } from "../story";
@@ -38,7 +39,9 @@ const ANGKOR_VIEWER_GROUPS: ViewerGroup[] = ANGKOR_CHAPTERS.map((chapter) => ({
   tag: chapter.roman,
   title: chapter.title,
   meta: `${chapter.sanctuary} · ${chapter.timeWindow} · ${chapter.plates.length} ${
-    chapter.plates.length === 1 ? "plate" : "plates"
+    chapter.plates.length === 1
+      ? ANGKOR_COPY.ui.lightbox.plateSingular
+      : ANGKOR_COPY.ui.lightbox.platePlural
   }`,
   plates: chapter.plates.map((plate) => ANGKOR_VIEWER_PLATES[plate.index]),
 }));
@@ -76,7 +79,7 @@ export function AngkorLightbox({
       onChangeIndex={onChangeIndex}
       onToggleSheet={onToggleSheet}
       onClose={onClose}
-      sheetSummary={`${ANGKOR_PLATES.length} photographs · Angkor Wat & Angkor Thom`}
+      sheetSummary={`${ANGKOR_PLATES.length} ${ANGKOR_COPY.ui.lightbox.sheetSummarySuffix}`}
       themeVars={ANGKOR_THEME_VARS}
     />
   );

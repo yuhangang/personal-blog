@@ -1,6 +1,10 @@
 "use client";
 
-import type { AngkorChapter, AngkorChapterId } from "../story";
+import {
+  ANGKOR_COPY,
+  type AngkorChapter,
+  type AngkorChapterId,
+} from "../story";
 import styles from "../angkor.module.scss";
 
 interface AngkorSitePlanProps {
@@ -23,17 +27,17 @@ export function AngkorSitePlan({
   return (
     <div className={styles.prologueInner}>
       <div className={styles.prologueTop}>
-        <span className={styles.prologueFolio}>I — VII · 8–9 May 2025</span>
-        <span className={styles.prologueRegion}>Siem Reap, Cambodia</span>
+        <span className={styles.prologueFolio}>{ANGKOR_COPY.prologue.folio}</span>
+        <span className={styles.prologueRegion}>
+          {ANGKOR_COPY.prologue.region}
+        </span>
       </div>
 
       <div className={styles.prologueTitleBlock}>
-        <h2 className={styles.prologueHeading}>Two Sanctuaries</h2>
-        <p className={styles.prologueLead}>
-          Angkor Wat at 06:14 first light, north across the moat into Angkor
-          Thom and Bayon, out to the Jayatataka Baray, and back to the eastern
-          gate at 17:42.
-        </p>
+        <h2 className={styles.prologueHeading}>
+          {ANGKOR_COPY.prologue.heading}
+        </h2>
+        <p className={styles.prologueLead}>{ANGKOR_COPY.prologue.lead}</p>
       </div>
 
       <div className={styles.sitePlanFrame}>
@@ -44,14 +48,10 @@ export function AngkorSitePlan({
           aria-labelledby="angkor-plan-title angkor-plan-desc"
         >
           <title id="angkor-plan-title">
-            Architectural survey schematic of Angkor Wat, Angkor Thom, and
-            Jayatataka Baray
+            {ANGKOR_COPY.prologue.sitePlan.svgTitle}
           </title>
           <desc id="angkor-plan-desc">
-            North-up line plan showing Angkor Wat with its western ponds and
-            eastern gate at bottom, the north axial road to Angkor Thom and
-            Bayon at center, the Royal Terrace to the northeast of Bayon, and
-            the Jayatataka Baray reservoir at top right.
+            {ANGKOR_COPY.prologue.sitePlan.svgDesc}
           </desc>
 
           {/* Subtle cartographic axis grid */}
@@ -105,7 +105,7 @@ export function AngkorSitePlan({
               letterSpacing="0.16em"
               fontFamily="var(--font-kertas-sans)"
             >
-              N
+              {ANGKOR_COPY.prologue.sitePlan.compassNorth}
             </text>
           </g>
 
@@ -227,7 +227,7 @@ export function AngkorSitePlan({
               letterSpacing="0.14em"
               fontFamily="var(--font-kertas-sans)"
             >
-              ANGKOR THOM · 3×3 KM
+              {ANGKOR_COPY.prologue.sitePlan.angkorThomLabel}
             </text>
           </g>
 
@@ -309,7 +309,7 @@ export function AngkorSitePlan({
               letterSpacing="0.14em"
               fontFamily="var(--font-kertas-sans)"
             >
-              ANGKOR WAT · WEST AXIS
+              {ANGKOR_COPY.prologue.sitePlan.angkorWatLabel}
             </text>
           </g>
 

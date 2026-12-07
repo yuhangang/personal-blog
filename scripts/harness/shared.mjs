@@ -146,7 +146,8 @@ export function resolveAffectedRoutes(changedFiles) {
 
     if (
       file.startsWith("src/app/angkor/") ||
-      file.startsWith("public/images/angkor/")
+      file.startsWith("public/images/angkor/") ||
+      file === "src/data/gallery/angkor.json"
     ) {
       routes.add("/angkor");
       routes.add("/gallery");
@@ -155,7 +156,8 @@ export function resolveAffectedRoutes(changedFiles) {
 
     if (
       file.startsWith("src/app/manaslu/") ||
-      file.startsWith("public/images/manaslu/")
+      file.startsWith("public/images/manaslu/") ||
+      file === "src/data/gallery/manaslu.json"
     ) {
       routes.add("/manaslu");
       routes.add("/gallery");
@@ -164,7 +166,8 @@ export function resolveAffectedRoutes(changedFiles) {
 
     if (
       file.startsWith("src/app/pantai-timor/") ||
-      file.startsWith("src/components/pantai-timor/")
+      file.startsWith("src/components/pantai-timor/") ||
+      file === "src/data/gallery/pantai-timor.json"
     ) {
       routes.add("/pantai-timor");
       routes.add("/gallery");

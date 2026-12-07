@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { MANASLU_COPY } from "../story";
 import styles from "../manaslu.module.scss";
 
 interface ManasluNavbarProps {
@@ -29,7 +30,7 @@ export function ManasluNavbar({ pastCover }: ManasluNavbarProps) {
           <Link
             href="/gallery"
             className={`${styles.navAction} ${styles.rollTrigger}`}
-            aria-label="Back to Gallery"
+            aria-label={MANASLU_COPY.navbar.backAriaLabel}
           >
             <ArrowLeft
               size={14}
@@ -38,7 +39,7 @@ export function ManasluNavbar({ pastCover }: ManasluNavbarProps) {
               aria-hidden="true"
             />
             <span className={styles.navBackLabel}>
-              <RollLabel text="Gallery" />
+              <RollLabel text={MANASLU_COPY.navbar.backLabel} />
             </span>
           </Link>
         </div>
@@ -48,7 +49,7 @@ export function ManasluNavbar({ pastCover }: ManasluNavbarProps) {
             aria-hidden="true"
             className={`${styles.navTitle} ${pastCover ? styles.navTitleVisible : ""}`}
           >
-            Manaslu
+            {MANASLU_COPY.navbar.title}
           </span>
         </div>
 

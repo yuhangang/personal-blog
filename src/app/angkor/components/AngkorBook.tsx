@@ -21,8 +21,15 @@ import {
 } from "react";
 import { ArrowUpRight, ChevronDown, ChevronUp } from "lucide-react";
 import { useLenis } from "@/components/common/SmoothScroll/SmoothScroll";
+import { RevealImage } from "@/components/common/RevealImage/RevealImage";
+import {
+  useRailImagePreload,
+  warmImage,
+  type RailPreloadItem,
+} from "@/lib/imagePreload";
 import {
   ANGKOR_CHAPTERS,
+  ANGKOR_COPY,
   ANGKOR_COVER_PLATE,
   ANGKOR_PLATES,
   type AngkorChapter,
@@ -76,6 +83,37 @@ const CHAPTER_BY_ID: Record<AngkorChapterId, AngkorChapter> =
     AngkorChapterId,
     AngkorChapter
   >;
+
+const ANGKOR_SEGMENT_SIZES: Record<AngkorSegment["kind"], string> = {
+  plate: "(min-width: 768px) 74vw, 100vw",
+  stack: "(min-width: 768px) 42vw, 100vw",
+  pair: "(min-width: 768px) 34vw, 50vw",
+  frieze: "(min-width: 768px) 26vw, 72vw",
+};
+
+const ANGKOR_RAIL_PRELOAD_ITEMS: RailPreloadItem[] = ANGKOR_CHAPTERS.flatMap(
+  (chapter) =>
+    chapter.segments.flatMap((seg) =>
+      seg.plates.map((plate) => ({
+        src: plate.src,
+        sizes: ANGKOR_SEGMENT_SIZES[seg.kind],
+      })),
+    ),
+);
+
+function warmAngkorChapter(chapterId: AngkorChapterId) {
+  const chapter = CHAPTER_BY_ID[chapterId];
+  if (!chapter) return;
+  let warmed = 0;
+  for (const seg of chapter.segments) {
+    const sizes = ANGKOR_SEGMENT_SIZES[seg.kind];
+    for (const plate of seg.plates) {
+      warmImage(plate.src, sizes, { priority: "low" });
+      warmed++;
+      if (warmed >= 2) return;
+    }
+  }
+}
 
 function AngkorCursor({
   enabled,
@@ -137,7 +175,9 @@ function AngkorCursor({
       }}
       transition={{ duration: 0.24, ease: RAIL_EASE }}
     >
-      <span className={styles.customCursorLabel}>View</span>
+      <span className={styles.customCursorLabel}>
+        {ANGKOR_COPY.ui.cursorLabel}
+      </span>
     </motion.div>
   );
 }
@@ -189,7 +229,9 @@ function StickyChapterPanel({
               <div className={styles.chapterTopRow}>
                 <div className={styles.chapterIndexPair}>
                   <span className={styles.chapterRoman}>{chapter.roman}</span>
-                  <span className={styles.chapterTotal}>/ VII</span>
+                  <span className={styles.chapterTotal}>
+                    {ANGKOR_COPY.ui.chapterTotal}
+                  </span>
                 </div>
 
                 <div className={styles.chapterTopRight}>
@@ -198,9 +240,9 @@ function StickyChapterPanel({
                     type="button"
                     className={styles.mobileCollapseBtn}
                     onClick={onCloseMobile}
-                    aria-label="Close chapter notes"
+                    aria-label={ANGKOR_COPY.ui.closeNotesAriaLabel}
                   >
-                    <span>Close</span>
+                    <span>{ANGKOR_COPY.ui.closeLabel}</span>
                     <ChevronDown
                       size={13}
                       strokeWidth={1.6}
@@ -218,7 +260,9 @@ function StickyChapterPanel({
               <div
                 className={`${styles.chapterFieldItem} ${styles.chapterFieldDesktopOnly}`}
               >
-                <dt className={styles.chapterFieldLabel}>Sanctuary</dt>
+                <dt className={styles.chapterFieldLabel}>
+                  {ANGKOR_COPY.ui.fieldLabels.sanctuary}
+                </dt>
                 <dd
                   className={`${styles.chapterFieldValue} ${styles.chapterFieldValueStrong}`}
                 >
@@ -226,7 +270,9 @@ function StickyChapterPanel({
                 </dd>
               </div>
               <div className={styles.chapterFieldItem}>
-                <dt className={styles.chapterFieldLabel}>Architecture</dt>
+                <dt className={styles.chapterFieldLabel}>
+                  {ANGKOR_COPY.ui.fieldLabels.architecture}
+                </dt>
                 <dd
                   className={`${styles.chapterFieldValue} ${styles.chapterFieldValueStrong}`}
                 >
@@ -234,7 +280,9 @@ function StickyChapterPanel({
                 </dd>
               </div>
               <div className={styles.chapterFieldItem}>
-                <dt className={styles.chapterFieldLabel}>Notes</dt>
+                <dt className={styles.chapterFieldLabel}>
+                  {ANGKOR_COPY.ui.fieldLabels.notes}
+                </dt>
                 <dd className={styles.chapterFieldValue}>{chapter.summary}</dd>
               </div>
             </dl>
@@ -242,7 +290,7 @@ function StickyChapterPanel({
             <div
               className={styles.mobileDrawerChapters}
               role="group"
-              aria-label="Jump to chapter"
+              aria-label={ANGKOR_COPY.ui.jumpToChapterAriaLabel}
             >
               {chapters.map((item) => {
                 const isActive = item.id === chapter.id;
@@ -300,16 +348,20 @@ function RailPlatePanel({
         aria-label={`Open plate ${plate.frameCode}: ${plate.location} — ${plate.caption}`}
         className={styles.plateBtn}
         onClick={() => onOpen(plate.index)}
-        onFocus={() => onFocusPanel(panelKey)}
+        onPointerEnter={() => warmImage(plate.src, "100vw", { priority: "low" })}
+        onFocus={() => {
+          warmImage(plate.src, "100vw", { priority: "low" });
+          onFocusPanel(panelKey);
+        }}
       >
         <span className={styles.plateFrameStage}>
           <span className={styles.plateMedia}>
-            <Image
+            <RevealImage
               src={plate.src}
               alt={plate.alt}
               fill
               loading="lazy"
-              sizes="(min-width: 768px) 74vw, 100vw"
+              sizes={ANGKOR_SEGMENT_SIZES.plate}
               className={styles.plateImg}
             />
           </span>
@@ -368,15 +420,21 @@ function StackedDiptychPanel({
             aria-label={`Open plate ${plate.frameCode}: ${plate.location} — ${plate.caption}`}
             className={styles.stackPlateBtn}
             onClick={() => onOpen(plate.index)}
-            onFocus={() => onFocusPanel(segment.id)}
+            onPointerEnter={() =>
+              warmImage(plate.src, "100vw", { priority: "low" })
+            }
+            onFocus={() => {
+              warmImage(plate.src, "100vw", { priority: "low" });
+              onFocusPanel(segment.id);
+            }}
           >
             <span className={styles.stackMedia}>
-              <Image
+              <RevealImage
                 src={plate.src}
                 alt={plate.alt}
                 fill
                 loading="lazy"
-                sizes="(min-width: 768px) 42vw, 100vw"
+                sizes={ANGKOR_SEGMENT_SIZES.stack}
                 className={styles.plateImg}
               />
             </span>
@@ -430,15 +488,21 @@ function PortraitPairPanel({
               aria-label={`Open plate ${plate.frameCode}: ${plate.location} — ${plate.caption}`}
               className={styles.pairPlateBtn}
               onClick={() => onOpen(plate.index)}
-              onFocus={() => onFocusPanel(segment.id)}
+              onPointerEnter={() =>
+                warmImage(plate.src, "100vw", { priority: "low" })
+              }
+              onFocus={() => {
+                warmImage(plate.src, "100vw", { priority: "low" });
+                onFocusPanel(segment.id);
+              }}
             >
               <span className={styles.pairMedia}>
-                <Image
+                <RevealImage
                   src={plate.src}
                   alt={plate.alt}
                   fill
                   loading="lazy"
-                  sizes="(min-width: 768px) 34vw, 50vw"
+                  sizes={ANGKOR_SEGMENT_SIZES.pair}
                   className={styles.plateImg}
                 />
               </span>
@@ -495,15 +559,21 @@ function FriezeTriptychPanel({
                 aria-label={`Open plate ${plate.frameCode}: ${plate.location} — ${plate.caption}`}
                 className={styles.friezePlateBtn}
                 onClick={() => onOpen(plate.index)}
-                onFocus={() => onFocusPanel(segment.id)}
+                onPointerEnter={() =>
+                  warmImage(plate.src, "100vw", { priority: "low" })
+                }
+                onFocus={() => {
+                  warmImage(plate.src, "100vw", { priority: "low" });
+                  onFocusPanel(segment.id);
+                }}
               >
                 <span className={styles.friezeMedia}>
-                  <Image
+                  <RevealImage
                     src={plate.src}
                     alt={plate.alt}
                     fill
                     loading="lazy"
-                    sizes="(min-width: 768px) 26vw, 72vw"
+                    sizes={ANGKOR_SEGMENT_SIZES.frieze}
                     className={styles.plateImg}
                   />
                 </span>
@@ -545,6 +615,13 @@ export function AngkorBook() {
     null,
   );
   const [isSheetMode, setIsSheetMode] = useState(false);
+
+  // Warm upcoming plates along the horizontal rail so brisk scrolling never hits blank frames
+  useRailImagePreload(ANGKOR_RAIL_PRELOAD_ITEMS, activePlateNum - 1, {
+    ahead: 4,
+    behind: 1,
+    enabled: activeLightboxIndex === null,
+  });
 
   const showMobileDrawer = inChapters && mobileNotesOpen;
 
@@ -905,7 +982,7 @@ export function AngkorBook() {
       <section
         ref={sectionRef}
         id="angkor-book"
-        aria-label="Angkor horizontal photobook"
+        aria-label={ANGKOR_COPY.ui.bookAriaLabel}
         className={`${styles.bookSection} ${
           isDesktopHorizontal
             ? styles.bookSectionDesktop
@@ -923,7 +1000,7 @@ export function AngkorBook() {
             <button
               type="button"
               className={styles.mobileDrawerScrim}
-              aria-label="Close chapter notes"
+              aria-label={ANGKOR_COPY.ui.closeNotesAriaLabel}
               onClick={() => setMobileNotesOpen(false)}
             />
           )}
@@ -959,7 +1036,7 @@ export function AngkorBook() {
               <section
                 id="cover"
                 data-rail-panel="cover"
-                aria-label="Angkor cover"
+                aria-label={ANGKOR_COPY.cover.ariaLabel}
                 className={`${styles.railPanel} ${styles.railHeroPanel}`}
               >
                 <div className={styles.coverMedia} aria-hidden="true">
@@ -989,7 +1066,7 @@ export function AngkorBook() {
                           ease: RAIL_EASE,
                         }}
                       >
-                        Siem Reap, Cambodia · 8–9 May 2025
+                        {ANGKOR_COPY.cover.kicker}
                       </motion.p>
                       <motion.h1
                         className={styles.coverTitle}
@@ -1001,7 +1078,7 @@ export function AngkorBook() {
                           ease: RAIL_EASE,
                         }}
                       >
-                        Angkor
+                        {ANGKOR_COPY.cover.title}
                       </motion.h1>
                       <motion.p
                         className={styles.coverSubtitle}
@@ -1013,15 +1090,15 @@ export function AngkorBook() {
                           ease: RAIL_EASE,
                         }}
                       >
-                        Angkor Wat &amp; Angkor Thom · {ANGKOR_PLATES.length}{" "}
-                        plates
+                        {ANGKOR_COPY.cover.subtitlePrefix} ·{" "}
+                        {ANGKOR_PLATES.length} {ANGKOR_COPY.cover.platesUnit}
                       </motion.p>
                     </div>
 
                     <button
                       type="button"
                       className={styles.heroCircleBtn}
-                      aria-label="Enter Angkor architectural survey and photographs"
+                      aria-label={ANGKOR_COPY.cover.enterAriaLabel}
                       onClick={() => scrollToPanel("prologue")}
                     >
                       <svg
@@ -1072,7 +1149,7 @@ export function AngkorBook() {
               <section
                 id="prologue"
                 data-rail-panel="prologue"
-                aria-label="Architectural survey and chapters"
+                aria-label={ANGKOR_COPY.prologue.ariaLabel}
                 className={`${styles.railPanel} ${styles.railProloguePanel}`}
               >
                 <AngkorSitePlan
@@ -1162,47 +1239,52 @@ export function AngkorBook() {
                 className={`${styles.railPanel} ${styles.railColophonPanel}`}
               >
                 <div className={styles.colophonTop}>
-                  <span className={styles.colophonEyebrow}>Colophon</span>
-                  <h2 className={styles.colophonTitle}>Angkor</h2>
+                  <span className={styles.colophonEyebrow}>
+                    {ANGKOR_COPY.colophon.eyebrow}
+                  </span>
+                  <h2 className={styles.colophonTitle}>
+                    {ANGKOR_COPY.colophon.title}
+                  </h2>
                   <p className={styles.colophonSpec}>
-                    Angkor Wat, Angkor Thom &amp; Jayatataka Baray
-                    <br />
-                    Siem Reap, Cambodia · 8–9 May 2025
-                    <br />
-                    Sony α7R III, 24–105mm f/4 · {ANGKOR_PLATES.length} plates
+                    {ANGKOR_COPY.colophon.specLines.map((line) => (
+                      <span key={line}>
+                        {line}
+                        <br />
+                      </span>
+                    ))}
+                    {ANGKOR_COPY.colophon.cameraSpecPrefix} ·{" "}
+                    {ANGKOR_PLATES.length} {ANGKOR_COPY.colophon.platesUnit}
                   </p>
                 </div>
 
                 <nav
-                  aria-label="Related galleries"
+                  aria-label={ANGKOR_COPY.colophon.navAriaLabel}
                   className={styles.colophonLinks}
                 >
                   <Link href="/gallery" className={styles.colophonLink}>
                     <span aria-hidden="true">←</span>
-                    <span>Back to gallery</span>
+                    <span>{ANGKOR_COPY.colophon.backToGalleryLabel}</span>
                   </Link>
-                  <Link href="/manaslu" className={styles.colophonLink}>
-                    <span>Manaslu</span>
-                    <ArrowUpRight
-                      size={15}
-                      strokeWidth={1.5}
-                      aria-hidden="true"
-                    />
-                  </Link>
-                  <Link href="/pantai-timor" className={styles.colophonLink}>
-                    <span>Pantai Timor</span>
-                    <ArrowUpRight
-                      size={15}
-                      strokeWidth={1.5}
-                      aria-hidden="true"
-                    />
-                  </Link>
+                  {ANGKOR_COPY.colophon.relatedLinks.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={styles.colophonLink}
+                    >
+                      <span>{item.label}</span>
+                      <ArrowUpRight
+                        size={15}
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  ))}
                   <button
                     type="button"
                     className={styles.colophonLink}
                     onClick={() => scrollToPanel("cover")}
                   >
-                    <span>Back to cover</span>
+                    <span>{ANGKOR_COPY.colophon.backToCoverLabel}</span>
                     <span aria-hidden="true">↑</span>
                   </button>
                 </nav>
@@ -1212,7 +1294,7 @@ export function AngkorBook() {
 
           {/* ── BOTTOM RUNNING FOLIO BAR ── */}
           <nav
-            aria-label="Angkor chapters"
+            aria-label={ANGKOR_COPY.ui.folioNavAriaLabel}
             className={`${styles.folioBar} ${
               pastCover ? styles.folioBarVisible : ""
             } ${activeSurface === "dark" ? styles.folioBarDark : styles.folioBarLight}`}
@@ -1272,6 +1354,8 @@ export function AngkorBook() {
                     className={`${styles.folioChapterBtn} ${
                       isActive ? styles.folioChapterBtnActive : ""
                     }`}
+                    onPointerEnter={() => warmAngkorChapter(chapter.id)}
+                    onFocus={() => warmAngkorChapter(chapter.id)}
                     onClick={() => scrollToPanel(chapter.id)}
                   >
                     {chapter.roman}
@@ -1284,7 +1368,7 @@ export function AngkorBook() {
               <button
                 type="button"
                 className={styles.folioStepBtn}
-                aria-label="Previous plate"
+                aria-label={ANGKOR_COPY.ui.previousPlateAriaLabel}
                 disabled={activePlateNum <= 1}
                 onClick={() => stepPanels(-1)}
               >
@@ -1297,7 +1381,7 @@ export function AngkorBook() {
               <button
                 type="button"
                 className={styles.folioStepBtn}
-                aria-label="Next plate"
+                aria-label={ANGKOR_COPY.ui.nextPlateAriaLabel}
                 disabled={activePlateNum >= ANGKOR_PLATES.length}
                 onClick={() => stepPanels(1)}
               >

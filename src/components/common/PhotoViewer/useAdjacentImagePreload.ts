@@ -1,15 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
-import { getImageProps } from "next/image";
+import { warmImage } from "@/lib/imagePreload";
 import type { ViewerPlate } from "./types";
-
-const warmedSrcKeys = new Set<string>();
 
 /**
  * Warms Next.js-optimized image candidates (`/_next/image?...`) for adjacent
- * plates (N-1, N+1, N+2) using `getImageProps` so `<Image fill sizes="100vw" />`
- * hits the browser cache immediately on plate transitions.
+ * plates (N+1, N-1, N+2, N-2) with low fetch priority and async bitmap decode
+ * so `<Image fill sizes="100vw" />` paints immediately on plate transitions.
  */
 export function useAdjacentImagePreload(
   plates: ViewerPlate[],
@@ -21,7 +19,12 @@ export function useAdjacentImagePreload(
       return;
     }
 
-    const targets = [activeIndex + 1, activeIndex - 1, activeIndex + 2]
+    const targets = [
+      activeIndex + 1,
+      activeIndex - 1,
+      activeIndex + 2,
+      activeIndex - 2,
+    ]
       .filter((idx) => idx >= 0 && idx < plates.length)
       .map((idx) => plates[idx]);
 
@@ -29,25 +32,7 @@ export function useAdjacentImagePreload(
 
     const warm = () => {
       for (const plate of targets) {
-        if (warmedSrcKeys.has(plate.src)) continue;
-        warmedSrcKeys.add(plate.src);
-
-        try {
-          const { props } = getImageProps({
-            src: plate.src,
-            alt: "",
-            fill: true,
-            sizes: "100vw",
-          });
-
-          const img = new window.Image();
-          img.decoding = "async";
-          if (props.sizes) img.sizes = props.sizes;
-          if (props.srcSet) img.srcset = props.srcSet;
-          img.src = props.src;
-        } catch {
-          // Graceful no-op if an external image fails preload setup
-        }
+        warmImage(plate.src, "100vw", { priority: "low" });
       }
     };
 

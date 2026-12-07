@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import { ANGKOR_COPY } from "./story";
 
 export const metadata: Metadata = {
-  title: "Angkor | Yu Hang Ang",
-  description:
-    "Forty-two photographs across Angkor Wat, Angkor Thom, and the Jayatataka Baray in Siem Reap, Cambodia.",
+  title: ANGKOR_COPY.metadata.title,
+  description: ANGKOR_COPY.metadata.description,
 };
 
 export default function AngkorLayout({

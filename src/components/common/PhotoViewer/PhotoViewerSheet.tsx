@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
-import Image from "next/image";
+import { RevealImage } from "@/components/common/RevealImage/RevealImage";
+import { warmImage } from "@/lib/imagePreload";
 import type { ViewerGroup } from "./types";
 import styles from "./PhotoViewer.module.scss";
 
@@ -97,10 +98,16 @@ export function PhotoViewerSheet({
                     }
                     aria-label={label}
                     aria-current={isCurrent ? "true" : undefined}
+                    onPointerEnter={() =>
+                      warmImage(plate.src, "100vw", { priority: "low" })
+                    }
+                    onFocus={() =>
+                      warmImage(plate.src, "100vw", { priority: "low" })
+                    }
                     onClick={() => onSelect(plate.index)}
                   >
                     <span className={styles.sheetThumbWrap}>
-                      <Image
+                      <RevealImage
                         src={plate.thumb}
                         alt={plate.alt}
                         fill

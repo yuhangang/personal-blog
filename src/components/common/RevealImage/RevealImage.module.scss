@@ -1,0 +1,11 @@
+.img {
+  &.img[data-reveal="loading"] {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &.img[data-reveal="loading"] {
+      opacity: 1;
+    }
+  }
+}

@@ -1,3 +1,5 @@
+import pantaiTimorCopy from "../../data/gallery/pantai-timor.json" with { type: "json" };
+
 export interface CoastalLocation {
   name: string;
   lat: number;
@@ -29,98 +31,7 @@ export const getThumbnailUrl = (url: string) => {
   return url.substring(0, lastSlash) + '/thumb' + url.substring(lastSlash);
 };
 
-export const PANTAI_TIMOR_COPY = {
-  hero: {
-    title: "PANTAI TIMOR",
-    scroll: "SCROLL"
-  },
-  animatedTitle: {
-    title: "PANTAI TIMOR",
-    chinese: "東海岸",
-    jawi: "ڤنتاي تيمور",
-    subtitle: "A PHOTOGRAPHIC JOURNEY TO THE EASTERN ENCLAVE"
-  },
-  historyCulture: {
-    label: "Echoes of the Monsoon",
-    title: "A Tapestry Woven by Wind and Tide",
-    sections: [
-      {
-        title: "The Siamese Imprint",
-        content: "Centuries of northern proximity wove Siamese grace into the soil. This historical shadow didn't just alter borders; it infused architecture and dialect, birthing a unique cultural synthesis that still breathes in the streets of Kelantan and Terengganu today."
-      },
-      {
-        title: "The Islamic Dawn",
-        content: "Carried by monsoon winds and merchant prayers, Islam gently embedded itself into the region's soul. The Terengganu Inscription Stone remains a silent witness—the earliest testament to Jawi script, marking a profound awakening of faith that reshaped the Malay world."
-      },
-      {
-        title: "The Maritime Crossroads",
-        content: "Once a pulsating artery in a global network, these shores bridged Chinese silk with Indian spice. These were not sleepy hamlets, but dynamic hubs where empires traded and a remarkable seafaring resilience was forged against the South China Sea."
-      }
-    ]
-  },
-  villageRhythms: {
-    label: "VILLAGE RHYTHMS",
-    title: "Portraits Carved by the Tide",
-    content: "To truly understand the coast, you must listen to its heartbeat—the people who wake before dawn and the weathered spaces they call home. Here, brightly painted wooden boats stand in stubborn defiance of the corrosive, salty winds, and the rhythmic thud of traditional weaving looms creates a living, breathing tapestry of an uncompromising daily life."
-  },
-  localSection: {
-    title: "The Living Artifact",
-    content: "This is not merely a gallery of photographs; it is a reliquary of salt-stained memories. Our collection spans generations, meticulously preserving the fleeting atmosphere, the unspoken stories, and the raw, unfiltered essence of the Timor coast before the tide washes it away.",
-    cta: "Step Into the Archive"
-  },
-  memory: {
-    label: "A FRAGILE MEMORY",
-    title: "The Dashboard Reflection",
-    content: "From the dashboard, the world seems to pause. A cinematic reflection of a coast defined by the horizon, where salt-stained memories are meticulously preserved before the tide washes them away."
-  },
-  geography: {
-    label: "COASTAL GEOGRAPHY",
-    title: "The Eastern Enclave",
-    content: "Wanderering along the coastline"
-  },
-  almanac: {
-    label: "THE COASTAL ALMANAC",
-    content: "An ongoing archive of the eastern coast, documenting the dialogue between shifting sands and the relentless sea."
-  },
-  quote: {
-    text: "Visual manifestations transcend the mere act of telling a story. They are the salt in the wind, the lifeblood of our culture still being written in the sand.",
-    author: "— Echoes of the Coast"
-  },
-  loading: {
-    text: "Loading ..."
-  },
-  footer: {
-    menu: {
-      almanac: "ALMANAC",
-      memory: "MEMORY",
-      village: "VILLAGE",
-      archive: "ARCHIVE",
-      home: "HOME",
-      gallery: "GALLERY"
-    },
-    copyright: "© 2026 pelbag.ai"
-  },
-  navbar: {
-    title: "PANTAI TIMOR",
-    openMenu: "Open menu",
-    closeMenu: "Close menu",
-    backToGallery: "Back to Gallery",
-    gallery: "Gallery",
-    home: "Home"
-  },
-  lightbox: {
-    viewPhoto: "View Photo",
-    defaultDescription: "A frame from the eastern coast archive.",
-    aria: {
-      dialog: "Photo viewer",
-      closeGrid: "Close grid view",
-      openGrid: "Open grid view",
-      closeLightbox: "Close photo viewer",
-      prevPhoto: "Previous photo",
-      nextPhoto: "Next photo"
-    }
-  }
-};
+export const PANTAI_TIMOR_COPY = pantaiTimorCopy;
 
 export const ATTRACTIONS: Attraction[] = [
   // ── Cities ──────────────────────────────────────────────────────────────

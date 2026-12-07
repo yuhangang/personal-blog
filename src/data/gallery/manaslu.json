@@ -1,0 +1,472 @@
+{
+  "metadata": {
+    "title": "Manaslu | Yu Hang Ang",
+    "description": "Ten days walking the Manaslu Circuit in Nepal, from Machha Khola over Larkya La to Dharapani."
+  },
+  "navbar": {
+    "backLabel": "Gallery",
+    "backAriaLabel": "Back to Gallery",
+    "title": "Manaslu"
+  },
+  "cover": {
+    "ariaLabel": "Manaslu cover",
+    "seriesIndex": "01 — 10",
+    "region": "Gorkha & Manang, Nepal",
+    "nativeTitle": "मनास्लु",
+    "title": "Manaslu",
+    "subtitle": "Machha Khola to Dharapani",
+    "subtitleMeta": "930–5,106 m · Oct 2024",
+    "enterAriaLabel": "Enter Manaslu gallery"
+  },
+  "prologue": {
+    "ariaLabel": "Route and elevation",
+    "folio": "01 — 10 · Oct 2024",
+    "region": "Gorkha & Manang, Nepal",
+    "heading": "Ten Days on Foot",
+    "lead": "Up the Budhi Gandaki from Machha Khola, side trips to Pungyen Gompa and Base Camp, over Larkya La at 5,106 m, and down to Dharapani.",
+    "chartAriaLabel": "Ten-day elevation profile of the Manaslu Circuit from 930 m to 5,106 m at Larkya La and down to 1,860 m at Dharapani"
+  },
+  "ui": {
+    "bookAriaLabel": "Manaslu photobook",
+    "cursorLabel": "View",
+    "dayTotal": "/ 10",
+    "closeLabel": "Close",
+    "closeNotesAriaLabel": "Close day notes",
+    "jumpToDayAriaLabel": "Jump to day",
+    "folioNavAriaLabel": "Manaslu day navigation",
+    "previousPlateAriaLabel": "Previous photo",
+    "nextPlateAriaLabel": "Next photo",
+    "fieldLabels": {
+      "elevation": "Elevation",
+      "via": "Via"
+    },
+    "lightbox": {
+      "sheetSummarySuffix": "photos · 10 days"
+    }
+  },
+  "colophon": {
+    "eyebrow": "Notes",
+    "title": "Manaslu",
+    "specLines": [
+      "Gorkha & Manang, Nepal",
+      "13–22 October 2024"
+    ],
+    "cameraSpecPrefix": "Sony α7R III, 24–105mm",
+    "platesUnit": "photos",
+    "backToGalleryLabel": "Back to gallery",
+    "backToCoverLabel": "Back to cover",
+    "relatedLinks": [
+      {
+        "label": "Pantai Timor",
+        "href": "/pantai-timor"
+      }
+    ]
+  },
+  "days": {
+    "day-01": {
+      "dayLabel": "Day 01",
+      "date": "13 Oct",
+      "title": "Machha Khola → Jagat",
+      "route": "Machha Khola → Jagat",
+      "via": "Khorlabesi, Tatopani, Dobhan",
+      "elevationLabel": "930 → 1,340 m",
+      "elevationShort": "1,340 m",
+      "elevationDelta": "+410 m",
+      "climateBand": "Subtropical",
+      "climateZone": "Lower river gorge",
+      "note": "Hot, humid start up the Budhi Gandaki along the cliff-cut track past waterfalls."
+    },
+    "day-02": {
+      "dayLabel": "Day 02",
+      "date": "14 Oct",
+      "title": "Jagat → Deng",
+      "route": "Jagat → Deng",
+      "via": "Salleri, Philim, Ekle Bhatti",
+      "elevationLabel": "1,340 → 1,860 m",
+      "elevationShort": "1,860 m",
+      "elevationDelta": "+520 m",
+      "climateBand": "Subtropical",
+      "climateZone": "Upper canyon",
+      "note": "Tight gorge above loud rapids, a first glimpse of Shringi Himal, and into Deng just before dark."
+    },
+    "day-03": {
+      "dayLabel": "Day 03",
+      "date": "15 Oct",
+      "title": "Deng → Namrung",
+      "route": "Deng → Namrung",
+      "via": "Rana, Bihi Phedi, Ghap",
+      "elevationLabel": "1,860 → 2,630 m",
+      "elevationShort": "2,630 m",
+      "elevationDelta": "+770 m",
+      "climateBand": "Temperate",
+      "climateZone": "Pine & rhododendron forest",
+      "note": "Cooler air, mist in the pines, suspension bridges, and mani walls through Ghap."
+    },
+    "day-04": {
+      "dayLabel": "Day 04",
+      "date": "16 Oct",
+      "title": "Namrung → Shyala",
+      "route": "Namrung → Shyala",
+      "via": "Lihi, Sho, Lho (3,180 m)",
+      "elevationLabel": "2,630 → 3,500 m",
+      "elevationShort": "3,500 m",
+      "elevationDelta": "+870 m",
+      "climateBand": "Sub-Alpine",
+      "climateZone": "Open high valley",
+      "note": "The valley opens up above Lho and Manaslu comes into full view."
+    },
+    "day-05": {
+      "dayLabel": "Day 05",
+      "date": "17 Oct",
+      "title": "Shyala → Samagaon",
+      "route": "Shyala → Pungyen Gompa → Samagaon",
+      "via": "Pungyen Gompa detour (4,050 m)",
+      "elevationLabel": "3,500 → 4,050 → 3,530 m",
+      "elevationShort": "4,050 m",
+      "elevationDelta": "+550 / −520 m",
+      "climateBand": "Sub-Alpine",
+      "climateZone": "Glacial valley",
+      "note": "Side trip up to Pungyen Gompa directly under Manaslu's east face."
+    },
+    "day-06": {
+      "dayLabel": "Day 06",
+      "date": "18 Oct",
+      "title": "Manaslu Base Camp",
+      "route": "Samagaon → Base Camp → Samagaon",
+      "via": "Birendra Tal (3,691 m), Manaslu Glacier",
+      "elevationLabel": "3,530 → 4,800 → 3,530 m",
+      "elevationShort": "4,800 m",
+      "elevationDelta": "Acclimatization",
+      "climateBand": "Alpine",
+      "climateZone": "Alpine ridge & glacier",
+      "note": "Steep acclimatization climb above Birendra Tal onto fresh snow and glacier ice."
+    },
+    "day-07": {
+      "dayLabel": "Day 07",
+      "date": "19 Oct",
+      "title": "Samagaon → Samdo",
+      "route": "Samagaon → Samdo",
+      "via": "Kermo Kharka, Budhi Gandaki",
+      "elevationLabel": "3,530 → 3,875 m",
+      "elevationShort": "3,875 m",
+      "elevationDelta": "+345 m",
+      "climateBand": "Alpine",
+      "climateZone": "Dry high valley",
+      "note": "Moonset at 06:05, woodsmoke over Samagaon, then a short walk up the dry valley."
+    },
+    "day-08": {
+      "dayLabel": "Day 08",
+      "date": "20 Oct",
+      "title": "Samdo → Dharmasala",
+      "route": "Samdo → Dharmasala",
+      "via": "Athahra Saya Khola, Larkya Bazar",
+      "elevationLabel": "3,875 → 4,460 m",
+      "elevationShort": "4,460 m",
+      "elevationDelta": "+585 m",
+      "climateBand": "Alpine",
+      "climateZone": "High camp",
+      "note": "Frozen creek beds, yaks by the stream, and a quiet night at 4,460 m before the pass."
+    },
+    "day-09": {
+      "dayLabel": "Day 09",
+      "date": "21 Oct",
+      "title": "Larkya La → Bimthang",
+      "route": "Dharmasala → Larkya La → Bimthang",
+      "via": "Larkya Tarns, Larkya La (5,106 m)",
+      "elevationLabel": "4,460 → 5,106 → 3,720 m",
+      "elevationShort": "5,106 m",
+      "elevationDelta": "+646 / −1,386 m",
+      "climateBand": "Nival",
+      "climateZone": "High mountain pass",
+      "note": "03:24 start in the cold, wind and prayer flags at 5,106 m, then a long drop down Ponkar Glacier."
+    },
+    "day-10": {
+      "dayLabel": "Day 10",
+      "date": "22 Oct",
+      "title": "Bimthang → Dharapani",
+      "route": "Bimthang → Dharapani",
+      "via": "Dudh Khola, Karche, Goa, Tilije",
+      "elevationLabel": "3,720 → 1,860 m",
+      "elevationShort": "1,860 m",
+      "elevationDelta": "−1,860 m",
+      "climateBand": "Temperate",
+      "climateZone": "Pine forest & lower valley",
+      "note": "Back into tall pines along the Dudh Khola, finishing in afternoon rain and a rainbow."
+    }
+  },
+  "plates": {
+    "DSC02302": {
+      "dateLabel": "13 Oct",
+      "timeLabel": "09:55",
+      "location": "Khorlabesi",
+      "caption": "Waterfall over the gorge",
+      "alt": "Waterfall spilling down a green cliff above the Budhi Gandaki river"
+    },
+    "DSC02319": {
+      "dateLabel": "13 Oct",
+      "timeLabel": "09:58",
+      "location": "Dobhan",
+      "caption": "Road cut into the cliff",
+      "alt": "Narrow dirt track running along a steep green cliff above the gorge"
+    },
+    "DSC02832": {
+      "dateLabel": "14 Oct",
+      "timeLabel": "08:09",
+      "location": "Salleri",
+      "caption": "Shringi Himal ahead",
+      "alt": "Village trail looking toward snow-covered peaks in morning light"
+    },
+    "DSC03111": {
+      "dateLabel": "14 Oct",
+      "timeLabel": "12:15",
+      "location": "Ekle Bhatti",
+      "caption": "Canyon wall and waterfall",
+      "alt": "Narrow river gorge with a tall thin waterfall down the cliff"
+    },
+    "DSC03090": {
+      "dateLabel": "14 Oct",
+      "timeLabel": "12:10",
+      "location": "Above Philim",
+      "caption": "Budhi Gandaki gorge",
+      "alt": "V-shaped river canyon between steep green cliffs"
+    },
+    "DSC03189": {
+      "dateLabel": "14 Oct",
+      "timeLabel": "13:59",
+      "location": "Below Deng",
+      "caption": "Trail above the river",
+      "alt": "Narrow path cut into the cliff right above river rapids"
+    },
+    "DSC03275": {
+      "dateLabel": "14 Oct",
+      "timeLabel": "17:46",
+      "location": "Deng",
+      "caption": "Teahouse at dusk",
+      "alt": "Timber teahouse with warm lit windows at dusk"
+    },
+    "DSC03322": {
+      "dateLabel": "15 Oct",
+      "timeLabel": "06:02",
+      "location": "Deng",
+      "caption": "Morning mist on the ridges",
+      "alt": "Mist moving between dark forested ridges and snow peaks at dawn"
+    },
+    "DSC03533": {
+      "dateLabel": "15 Oct",
+      "timeLabel": "08:37",
+      "location": "Bihi Phedi",
+      "caption": "Blue teahouse on the trail",
+      "alt": "Trekker walking toward a blue timber teahouse along the forest trail"
+    },
+    "DSC03568": {
+      "dateLabel": "15 Oct",
+      "timeLabel": "10:20",
+      "location": "Budhi Gandaki",
+      "caption": "Suspension bridge",
+      "alt": "Steel suspension bridge crossing a forested ravine"
+    },
+    "DSC03603": {
+      "dateLabel": "15 Oct",
+      "timeLabel": "11:08",
+      "location": "Ghap",
+      "caption": "Mani wall",
+      "alt": "Carved Tibetan prayer stone set into a dry-stone wall"
+    },
+    "DSC03781": {
+      "dateLabel": "16 Oct",
+      "timeLabel": "10:22",
+      "location": "Lihi",
+      "caption": "Harvest on the terraces",
+      "alt": "Stacked grain bundles across terraced fields beneath cloudy ridges"
+    },
+    "DSC03785": {
+      "dateLabel": "16 Oct",
+      "timeLabel": "10:36",
+      "location": "Sho",
+      "caption": "Prayer flags and peaks",
+      "alt": "Prayer flags facing snow-covered Himalayan peaks under blue sky"
+    },
+    "DSC03802": {
+      "dateLabel": "16 Oct",
+      "timeLabel": "11:16",
+      "location": "Lho",
+      "caption": "Manaslu above the village",
+      "alt": "Mt. Manaslu rising above green terraces and houses at Lho"
+    },
+    "DSC03797": {
+      "dateLabel": "16 Oct",
+      "timeLabel": "11:15",
+      "location": "Lho",
+      "caption": "First full view of Manaslu",
+      "alt": "Vertical view of Mt. Manaslu above terraced slopes at Lho"
+    },
+    "DSC04031": {
+      "dateLabel": "17 Oct",
+      "timeLabel": "09:58",
+      "location": "Pungyen Gompa, 4,050 m",
+      "caption": "Chorten below the east face",
+      "alt": "White chorten on the rocky plain at Pungyen Gompa below a snow wall"
+    },
+    "DSC04051": {
+      "dateLabel": "17 Oct",
+      "timeLabel": "10:06",
+      "location": "Pungyen Gompa",
+      "caption": "Stone huts in the cliff",
+      "alt": "Whitewashed stone huts built into a steep dry cliffside"
+    },
+    "DSC04085": {
+      "dateLabel": "17 Oct",
+      "timeLabel": "10:57",
+      "location": "Toward Samagaon",
+      "caption": "Kids on horseback",
+      "alt": "Local children riding a white horse along the grassy trail toward Samagaon"
+    },
+    "DSC04199": {
+      "dateLabel": "18 Oct",
+      "timeLabel": "10:47",
+      "location": "Above Birendra Tal, 3,691 m",
+      "caption": "Birendra Tal from above",
+      "alt": "Turquoise Birendra Lake below snowy moraine ridges near Samagaon"
+    },
+    "DSC04201": {
+      "dateLabel": "18 Oct",
+      "timeLabel": "10:52",
+      "location": "Manaslu Glacier",
+      "caption": "Cloud over the glacier wall",
+      "alt": "White clouds moving across ice cliffs above dark red alpine scrub"
+    },
+    "DSC04216": {
+      "dateLabel": "18 Oct",
+      "timeLabel": "12:02",
+      "location": "Manaslu Base Camp, 4,800 m",
+      "caption": "Up the snow ridge",
+      "alt": "Trekkers walking single-file along a snowy ridge in mist near Base Camp"
+    },
+    "DSC04253": {
+      "dateLabel": "18 Oct",
+      "timeLabel": "14:07",
+      "location": "Manaslu Icefall",
+      "caption": "Icefall",
+      "alt": "Close view of broken glacier ice and snow slopes"
+    },
+    "DSC04324": {
+      "dateLabel": "19 Oct",
+      "timeLabel": "06:05",
+      "location": "Samagaon",
+      "caption": "Moonset before sunrise",
+      "alt": "Full moon just above a dark snowy ridge at Samagaon before dawn"
+    },
+    "DSC04361": {
+      "dateLabel": "19 Oct",
+      "timeLabel": "06:10",
+      "location": "Samagaon",
+      "caption": "First light on the summit",
+      "alt": "Prayer flag in shadow with early sun hitting the snow peak behind Samagaon"
+    },
+    "DSC04378": {
+      "dateLabel": "19 Oct",
+      "timeLabel": "06:35",
+      "location": "Samagaon",
+      "caption": "Morning sun on the stupa",
+      "alt": "Early sunlight on a stone stupa, prayer flags, and horses in Samagaon"
+    },
+    "DSC04404": {
+      "dateLabel": "19 Oct",
+      "timeLabel": "06:49",
+      "location": "Samagaon",
+      "caption": "Breakfast smoke and yak",
+      "alt": "Woodsmoke rising over stone rooftops and a dark yak in morning light"
+    },
+    "DSC04496": {
+      "dateLabel": "20 Oct",
+      "timeLabel": "08:36",
+      "location": "Athahra Saya Khola",
+      "caption": "Yaks by the creek",
+      "alt": "Black yaks grazing beside an icy mountain stream below Samdo"
+    },
+    "DSC04517": {
+      "dateLabel": "20 Oct",
+      "timeLabel": "09:14",
+      "location": "Larkya Bazar",
+      "caption": "Looking over Syacha Glacier",
+      "alt": "Lone person on a ridge overlooking a cloudy glacier valley near Larkya Bazar"
+    },
+    "DSC04627": {
+      "dateLabel": "20 Oct",
+      "timeLabel": "14:21",
+      "location": "Dharmasala, 4,460 m",
+      "caption": "High camp valley",
+      "alt": "Bare brown and shadowed valleys under heavy cloud near Dharmasala"
+    },
+    "DSC04640": {
+      "dateLabel": "21 Oct",
+      "timeLabel": "03:24",
+      "location": "Above Dharmasala",
+      "caption": "03:24 start",
+      "alt": "Starry night sky over snowy peaks with a single red headlamp below"
+    },
+    "DSC04730": {
+      "dateLabel": "21 Oct",
+      "timeLabel": "05:42",
+      "location": "Larkya Moraine",
+      "caption": "Frozen tarn before dawn",
+      "alt": "Still mountain pond reflecting snow peaks at dawn as trekkers walk past"
+    },
+    "DSC04800": {
+      "dateLabel": "21 Oct",
+      "timeLabel": "06:45",
+      "location": "Upper Larkya Basin",
+      "caption": "First sun over the snowfield",
+      "alt": "Trekker standing on rocks looking across a sunlit snow basin and steep rock wall"
+    },
+    "DSC04829": {
+      "dateLabel": "21 Oct",
+      "timeLabel": "08:09",
+      "location": "Larkya La Approach",
+      "caption": "Pack horses on the snow",
+      "alt": "Pack horses and handlers crossing a snowy slope below glacial peaks"
+    },
+    "DSC04840": {
+      "dateLabel": "21 Oct",
+      "timeLabel": "08:22",
+      "location": "Larkya La, 5,106 m",
+      "caption": "Top of the pass",
+      "alt": "Prayer flags blowing in the wind at Larkya La pass"
+    },
+    "DSC04938": {
+      "dateLabel": "21 Oct",
+      "timeLabel": "09:38",
+      "location": "Ponkar Glacier",
+      "caption": "Dropping down to Bimthang",
+      "alt": "Wide snow peaks and glacier valley on the descent toward Bimthang"
+    },
+    "DSC05303": {
+      "dateLabel": "22 Oct",
+      "timeLabel": "08:29",
+      "location": "Dudh Khola",
+      "caption": "River below Bimthang",
+      "alt": "Turquoise glacial river winding away from snow peaks through autumn scrub"
+    },
+    "DSC05316_1": {
+      "dateLabel": "22 Oct",
+      "timeLabel": "09:03",
+      "location": "Karche",
+      "caption": "Back in the pines",
+      "alt": "Dark pine treetops in front of a tall snow peak in haze near Karche"
+    },
+    "DSC05371": {
+      "dateLabel": "22 Oct",
+      "timeLabel": "11:27",
+      "location": "Goa – Tilije",
+      "caption": "Sheep on the forest path",
+      "alt": "Flock of mountain sheep crowding a sunlit woodland path with their herder"
+    },
+    "DSC05391": {
+      "dateLabel": "22 Oct",
+      "timeLabel": "15:50",
+      "location": "Above Dharapani",
+      "caption": "Rainbow on the last stretch",
+      "alt": "Rainbow across rain mist and green cliffs approaching Dharapani"
+    }
+  }
+}

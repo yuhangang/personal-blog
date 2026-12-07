@@ -10,6 +10,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import Image from "next/image";
+import { isImageDecoded } from "@/lib/imagePreload";
 import type { ViewerPlate } from "./types";
 import styles from "./PhotoViewer.module.scss";
 
@@ -116,7 +117,9 @@ export function PhotoViewerMobileTrack({
   const singleTapTimerRef = useRef<number | null>(null);
 
   const activePlate = plates[activeIndex] ?? plates[0];
-  const isCurrentLoaded = activePlate ? loadedIds.has(activePlate.id) : true;
+  const isCurrentLoaded = activePlate
+    ? loadedIds.has(activePlate.id) || isImageDecoded(activePlate.src, "100vw")
+    : true;
 
   const pan =
     zoom > 1.01 && activePlate && panState.plateId === activePlate.id
@@ -663,7 +666,8 @@ export function PhotoViewerMobileTrack({
         const isActive = i === activeIndex;
         const distance = Math.abs(i - activeIndex);
         const shouldMountFull = distance <= 2;
-        const isLoaded = loadedIds.has(plate.id);
+        const isLoaded =
+          loadedIds.has(plate.id) || isImageDecoded(plate.src, "100vw");
 
         return (
           <div
@@ -691,7 +695,7 @@ export function PhotoViewerMobileTrack({
                   aria-hidden={shouldMountFull ? true : undefined}
                   fill
                   loading={distance <= 4 ? "eager" : "lazy"}
-                  sizes="100vw"
+                  sizes="(min-width: 768px) 260px, 46vw"
                   className={styles.thumbImage}
                   draggable={false}
                 />
@@ -702,7 +706,7 @@ export function PhotoViewerMobileTrack({
                     alt={plate.alt}
                     fill
                     loading="eager"
-                    fetchPriority={isActive ? "high" : "auto"}
+                    fetchPriority={isActive ? "high" : "low"}
                     sizes="100vw"
                     className={`${styles.fullImage} ${
                       isLoaded ? styles.fullImageReady : ""

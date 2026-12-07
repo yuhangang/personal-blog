@@ -393,7 +393,7 @@
   opacity: 0;
   pointer-events: none;
   user-select: none;
-  transition: opacity 0.16s ease-out;
+  transition: opacity 0.24s var(--pv-ease);
 
   &.fullImageReady {
     opacity: 1;
@@ -701,7 +701,9 @@
 
 .sheetImage {
   object-fit: cover;
-  transition: transform 0.55s var(--pv-ease);
+  transition:
+    transform 0.55s var(--pv-ease),
+    opacity 0.36s var(--pv-ease);
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;

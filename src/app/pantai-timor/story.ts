@@ -1,4 +1,5 @@
 import { GALLERY_MAP_PHOTOS, type GalleryMapPhoto } from "@/config/gallery";
+import { PANTAI_TIMOR_COPY } from "./config";
 
 /**
  * The route reads as a drive down the east coast, north to south: a prologue,
@@ -47,37 +48,22 @@ const CDN = "https://cdn.yuhangang.com/pantai-timor/";
 // down the coast. Rows are [wide] or [left, right].
 const CHAPTER_LAYOUT: {
   id: StoryChapterId;
-  numeral: string;
-  title: string;
-  region: string;
   rows: string[][];
 }[] = [
   {
     id: "bachok",
-    numeral: "I",
-    title: "Bachok",
-    region: "Kelantan",
     rows: [["DSC00756_2.JPG"], ["DSC00854.JPG", "DSC00649.JPG"], ["DSC00710.JPG"]],
   },
   {
     id: "besut-setiu",
-    numeral: "II",
-    title: "Besut & Setiu",
-    region: "Terengganu",
     rows: [["DSC00032.jpg", "DSC08014.jpg"]],
   },
   {
     id: "kuala-terengganu",
-    numeral: "III",
-    title: "Kuala Terengganu",
-    region: "Terengganu",
     rows: [["DSC00052.jpg"], ["DSC01109.jpg", "DSC07705.jpg"], ["DSC08133_1.jpg"]],
   },
   {
     id: "dungun",
-    numeral: "IV",
-    title: "Dungun",
-    region: "Terengganu",
     rows: [["DSC07670_1.jpg", "DSC08235.jpg"], ["DSC07665_1.jpg"]],
   },
 ];
@@ -119,30 +105,33 @@ const kmBetween = (a: { lat: number; lng: number }, b: { lat: number; lng: numbe
 
 let plateIndex = 0;
 
-const chaptersWithoutDistance = CHAPTER_LAYOUT.map((chapter) => ({
-  id: chapter.id,
-  numeral: chapter.numeral,
-  title: chapter.title,
-  region: chapter.region,
-  rows: chapter.rows.map((row) =>
-    row.map((file): StoryPlate => {
-      const photo = findPhoto(file);
-      return {
-        index: plateIndex++,
-        src: photo.image,
-        thumb: photo.thumb,
-        alt: `Photograph at ${photo.placeName}, ${photo.region}`,
-        ratio: PLATE_RATIOS[file] ?? 3 / 2,
-        caption: photo.placeName.replace(" · ", ", "),
-        frameCode: photo.frameCode,
-        placeName: photo.placeName,
-        lat: photo.lat,
-        lng: photo.lng,
-        presentation: PLATE_PRESENTATION[file] ?? "plate",
-      };
-    })
-  ),
-}));
+const chaptersWithoutDistance = CHAPTER_LAYOUT.map((chapter) => {
+  const copy = PANTAI_TIMOR_COPY.chapters[chapter.id];
+  return {
+    id: chapter.id,
+    numeral: copy.numeral,
+    title: copy.title,
+    region: copy.region,
+    rows: chapter.rows.map((row) =>
+      row.map((file): StoryPlate => {
+        const photo = findPhoto(file);
+        return {
+          index: plateIndex++,
+          src: photo.image,
+          thumb: photo.thumb,
+          alt: `Photograph at ${photo.placeName}, ${photo.region}`,
+          ratio: PLATE_RATIOS[file] ?? 3 / 2,
+          caption: photo.placeName.replace(" · ", ", "),
+          frameCode: photo.frameCode,
+          placeName: photo.placeName,
+          lat: photo.lat,
+          lng: photo.lng,
+          presentation: PLATE_PRESENTATION[file] ?? "plate",
+        };
+      })
+    ),
+  };
+});
 
 export const STORY_CHAPTERS: StoryChapter[] = chaptersWithoutDistance.map((chapter, i) => {
   const previous = chaptersWithoutDistance[i - 1];

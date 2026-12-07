@@ -1,0 +1,165 @@
+{
+  "metadata": {
+    "title": "Pantai Timor | Yu Hang Ang",
+    "description": "A road trip down Malaysia's east coast — Bachok, Besut, Kuala Terengganu, and Dungun."
+  },
+  "hero": {
+    "title": "PANTAI TIMOR",
+    "scroll": "SCROLL"
+  },
+  "animatedTitle": {
+    "title": "PANTAI TIMOR",
+    "chinese": "東海岸",
+    "jawi": "ڤنتاي تيمور",
+    "subtitle": "EAST COAST, MALAYSIA"
+  },
+  "navbar": {
+    "title": "PANTAI TIMOR",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "backToGallery": "Back to Gallery",
+    "gallery": "Gallery",
+    "home": "Home"
+  },
+  "loading": {
+    "text": "Loading ..."
+  },
+  "book": {
+    "ariaLabel": "Pantai Timor photobook",
+    "coverAriaLabel": "Pantai Timor cover",
+    "almanacAriaLabel": "Coastal prologue",
+    "folioNavAriaLabel": "Gallery navigation",
+    "previousPlateAriaLabel": "Previous photo",
+    "nextPlateAriaLabel": "Next photo",
+    "distanceUnit": "km",
+    "distanceSouthSuffix": "km south"
+  },
+  "prologue": {
+    "ariaLabel": "Contents",
+    "folioNum": "01",
+    "runningPlace": "East Coast, Malaysia",
+    "heading": "North to South",
+    "footnotePrefix": "Scroll or swipe across",
+    "platesUnit": "photos"
+  },
+  "chapters": {
+    "bachok": {
+      "numeral": "I",
+      "title": "Bachok",
+      "region": "Kelantan",
+      "ariaLabel": "Chapter I: Bachok"
+    },
+    "besut-setiu": {
+      "numeral": "II",
+      "title": "Besut & Setiu",
+      "region": "Terengganu",
+      "ariaLabel": "Chapter II: Besut & Setiu"
+    },
+    "kuala-terengganu": {
+      "numeral": "III",
+      "title": "Kuala Terengganu",
+      "region": "Terengganu",
+      "ariaLabel": "Chapter III: Kuala Terengganu"
+    },
+    "dungun": {
+      "numeral": "IV",
+      "title": "Dungun",
+      "region": "Terengganu",
+      "ariaLabel": "Chapter IV: Dungun"
+    }
+  },
+  "editorialPanels": {
+    "almanacBoatAlt": "Fishing boat on the east coast",
+    "almanacHorizonAlt": "Coastline at Pantai Irama, Bachok",
+    "bachokHorizonAlt": "Horizon at Pantai Irama, Bachok",
+    "bachokArrivalAlt": "Shoreline at Bachok",
+    "villageTopAlt": "Village road in Bachok",
+    "villageTopCaption": "Pantai Irama, Bachok",
+    "villageBottomAlt": "Wooden house near the coast in Bachok",
+    "memoryAlt": "View through the car windscreen leaving Bachok",
+    "memoryCaption": "Pantai Melawi, Bachok",
+    "besutInsetAlt": "Motorbike passing coconut palms along the coastal road in Setiu",
+    "besutInsetCaption": "Pantai Penarik, Setiu",
+    "besutRoadAlt": "Yellow car on the sandy coastal track at Pantai Penarik",
+    "besutRoadCaption": "Pantai Penarik, Setiu",
+    "ktInsetAlt": "White mosque reflected in still water at Kuala Terengganu",
+    "ktInsetCaption": "Kuala Terengganu"
+  },
+  "epilogue": {
+    "ariaLabel": "End of Pantai Timor",
+    "folioNum": "Fin",
+    "runningPlace": "Kuala Dungun",
+    "backToGalleryLabel": "← Back to gallery",
+    "backToCoverLabel": "Back to cover ↑"
+  },
+  "lightbox": {
+    "viewPhoto": "View photo",
+    "defaultDescription": "East coast, Malaysia.",
+    "sheetSummaryUnit": "photos",
+    "aria": {
+      "dialog": "Photo viewer",
+      "closeGrid": "Close grid view",
+      "openGrid": "Open grid view",
+      "closeLightbox": "Close photo viewer",
+      "prevPhoto": "Previous photo",
+      "nextPhoto": "Next photo"
+    }
+  },
+  "historyCulture": {
+    "label": "East Coast",
+    "title": "Kelantan & Terengganu",
+    "sections": [
+      {
+        "title": "Northern Ties",
+        "content": "Sitting right by the Thai border, Kelantan and northern Terengganu still carry that influence in their food, roofs, and local dialect."
+      },
+      {
+        "title": "Jawi & Craft",
+        "content": "From the Terengganu Inscription Stone to everyday shop signs, Jawi script and traditional craft are still part of daily life along this stretch."
+      },
+      {
+        "title": "Fishing Towns",
+        "content": "Most towns along Route 3 grew up facing the South China Sea, shaped by small boats, river mouths, and the monsoon calendar."
+      }
+    ]
+  },
+  "villageRhythms": {
+    "label": "Kampung",
+    "title": "Along the Shore",
+    "content": "Painted wooden boats pulled up past the tide line, quiet morning roads, and timber houses weathered by sea air."
+  },
+  "localSection": {
+    "title": "The Road South",
+    "content": "Photos taken on a slow drive down Kelantan and Terengganu, stopping wherever the coastal road met the sea.",
+    "cta": "Open Archive"
+  },
+  "memory": {
+    "label": "On the Road",
+    "title": "Leaving Bachok",
+    "content": "Looking out across the dashboard as the coastal road heads south toward Terengganu."
+  },
+  "geography": {
+    "label": "Route",
+    "title": "East Coast, Malaysia",
+    "content": "Driving south from Bachok to Kuala Dungun."
+  },
+  "almanac": {
+    "label": "Pantai Timor",
+    "content": "Photographs from a drive down Malaysia's east coast."
+  },
+  "quote": {
+    "text": "Slow roads, salt air, and towns that still run on the tide.",
+    "author": "— Kelantan & Terengganu"
+  },
+  "footer": {
+    "menu": {
+      "almanac": "ALMANAC",
+      "memory": "MEMORY",
+      "village": "VILLAGE",
+      "archive": "ARCHIVE",
+      "home": "HOME",
+      "gallery": "GALLERY"
+    },
+    "copyright": "© 2026 pelbag.ai"
+  }
+}

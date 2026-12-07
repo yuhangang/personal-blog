@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import type { AngkorSurface } from "../story";
+import { ANGKOR_COPY, type AngkorSurface } from "../story";
 import styles from "../angkor.module.scss";
 
 interface AngkorNavbarProps {
@@ -29,7 +29,7 @@ export function AngkorNavbar({
           <Link
             href="/gallery"
             className={styles.navAction}
-            aria-label="Back to Gallery"
+            aria-label={ANGKOR_COPY.navbar.backAriaLabel}
           >
             <ArrowLeft
               size={14}
@@ -37,7 +37,9 @@ export function AngkorNavbar({
               className={styles.navBackIcon}
               aria-hidden="true"
             />
-            <span className={styles.navBackLabel}>Gallery</span>
+            <span className={styles.navBackLabel}>
+              {ANGKOR_COPY.navbar.backLabel}
+            </span>
           </Link>
         </div>
 
@@ -46,7 +48,7 @@ export function AngkorNavbar({
             aria-hidden="true"
             className={`${styles.navTitle} ${pastCover ? styles.navTitleVisible : ""}`}
           >
-            Angkor
+            {ANGKOR_COPY.navbar.title}
             <span className={styles.navChapterBadge}>
               · {activeChapterRoman}
             </span>

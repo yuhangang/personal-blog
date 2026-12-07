@@ -367,23 +367,26 @@ $gutter: clamp(18px, 3.4vw, 40px);
   padding: 20px $gutter calc(24px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
   min-width: 0;
 
   @include md-up {
     order: 1;
-    padding: calc(82px + env(safe-area-inset-top, 0px)) clamp(24px, 3vw, 48px)
-      clamp(36px, 5vh, 56px) $gutter;
-    gap: 32px;
+    padding: calc(72px + env(safe-area-inset-top, 0px)) clamp(24px, 3vw, 48px)
+      clamp(36px, 5vh, 56px);
+    gap: 28px;
   }
 }
 
 .heroTopMeta {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: center;
+  gap: 6px 14px;
   font-family: var(--font-kertas-sans);
   font-size: 0.75rem;
   letter-spacing: 0.08em;
@@ -393,6 +396,7 @@ $gutter: clamp(18px, 3.4vw, 40px);
 
   @include md-up {
     flex-direction: column;
+    align-items: center;
     gap: 6px;
   }
 }
@@ -402,8 +406,10 @@ $gutter: clamp(18px, 3.4vw, 40px);
 }
 
 .heroTitleBlock {
+  width: 100%;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 14px;
 
   @include md-up {
@@ -413,6 +419,10 @@ $gutter: clamp(18px, 3.4vw, 40px);
 
 .heroTitle {
   margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(6px, 1vh, 12px);
   font-family: var(--font-kertas-serif);
   font-size: clamp(3.15rem, 11vw, 6.25rem);
   font-weight: 700;
@@ -421,17 +431,35 @@ $gutter: clamp(18px, 3.4vw, 40px);
   color: $dark-ink;
 
   @include md-up {
-    font-size: clamp(3.6rem, 6.4vw, 6.5rem);
+    font-size: clamp(3.6rem, 6.2vw, 6.25rem);
+  }
+}
+
+.heroNativeTitle {
+  font-family: var(--font-devanagari), serif;
+  font-size: clamp(1.2rem, 4.2vw, 1.65rem);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0;
+  color: $dark-ink-2;
+
+  @include md-up {
+    font-size: clamp(1.35rem, 2vw, 1.95rem);
   }
 }
 
 .heroRuleRow {
+  width: min(100%, 320px);
   padding-top: 14px;
   border-top: 1px solid $dark-rule;
 }
 
 .heroSubtitle {
-  margin: 0;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
   font-family: var(--font-kertas-sans);
   font-size: clamp(0.8125rem, 0.8rem + 0.16vw, 0.9375rem);
   font-weight: 400;
@@ -439,6 +467,10 @@ $gutter: clamp(18px, 3.4vw, 40px);
   letter-spacing: 0.03em;
   font-variant-numeric: tabular-nums;
   color: $dark-ink-2;
+}
+
+.heroSubtitleMeta {
+  color: $dark-ink-3;
 }
 
 .heroRightCol {
@@ -450,8 +482,7 @@ $gutter: clamp(18px, 3.4vw, 40px);
 
   @include md-up {
     order: 2;
-    padding: calc(74px + env(safe-area-inset-top, 0px)) 0
-      clamp(36px, 5vh, 56px) 0;
+    padding: 0;
   }
 }
 
@@ -461,6 +492,13 @@ $gutter: clamp(18px, 3.4vw, 40px);
   height: 100%;
   overflow: clip;
   background: #0d0d0d;
+}
+
+.heroImageParallax {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
 }
 
 .heroImage {
@@ -493,7 +531,7 @@ $gutter: clamp(18px, 3.4vw, 40px);
 
   @include md-up {
     right: clamp(24px, 3vw, 44px);
-    bottom: clamp(52px, 7vh, 76px);
+    bottom: clamp(58px, 7vh, 78px);
     width: 70px;
     height: 70px;
   }
@@ -751,14 +789,15 @@ $gutter: clamp(18px, 3.4vw, 40px);
   transform: translateY(100%);
 
   @include md-up {
-    // Desktop (>= 768px): pinned flush to left edge, crisp 1px architectural divider
-    top: 0;
+    // Desktop (>= 768px): pinned flush below top bar, crisp 1px architectural divider
+    top: calc(var(--nav-h) + env(safe-area-inset-top, 0px));
     right: auto;
     bottom: var(--folio-h);
     width: var(--day-panel-w);
     max-height: none;
     border-top: none;
     border-right: 1px solid $light-rule;
+    box-shadow: 16px 0 32px -24px rgba(29, 26, 22, 0.16);
     transform: translateX(-100%);
   }
 
@@ -809,10 +848,9 @@ $gutter: clamp(18px, 3.4vw, 40px);
 
   @include md-up {
     min-height: 100%;
-    padding: calc(78px + env(safe-area-inset-top, 0px)) clamp(26px, 2.6vw, 36px)
-      32px;
+    padding: clamp(24px, 3vh, 34px) clamp(26px, 2.6vw, 36px) 28px;
     justify-content: space-between;
-    gap: 32px;
+    gap: 28px;
   }
 }
 
@@ -981,15 +1019,13 @@ $gutter: clamp(18px, 3.4vw, 40px);
   margin: 0;
   padding-top: 10px;
   border-top: 1px solid $light-rule;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 
   @include md-up {
     padding-top: 0;
     border-top: none;
-    display: flex;
-    flex-direction: column;
     gap: 0;
   }
 }
@@ -1003,10 +1039,22 @@ $gutter: clamp(18px, 3.4vw, 40px);
     gap: 6px;
     padding: 15px 0;
     border-top: 1px solid $light-rule-soft;
+  }
+}
 
-    &:last-child {
-      padding-bottom: 0;
-    }
+.dayNote {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: #2f2c27;
+  text-wrap: pretty;
+
+  @include md-up {
+    padding-top: 15px;
+    border-top: 1px solid $light-rule-soft;
+    font-size: 0.9375rem;
+    line-height: 1.62;
   }
 }
 
@@ -1081,20 +1129,36 @@ $gutter: clamp(18px, 3.4vw, 40px);
 // Quiet vertical day separator column inside the light gallery
 .dayDivider {
   flex: 0 0 auto;
-  width: 18px;
+  width: 26px;
   height: var(--rail-h);
+  padding-top: calc(var(--nav-h) + env(safe-area-inset-top, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: clip;
   background-color: $light-paper;
   border-right: 1px solid $light-rule;
 }
 
+.dayDividerLabel {
+  writing-mode: vertical-rl;
+  font-family: var(--font-kertas-sans);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  font-variant-numeric: tabular-nums;
+  color: $light-ink-3;
+  user-select: none;
+  will-change: transform;
+}
+
 /* ==========================================================================
-   HYOGEN MATTED HORIZONTAL PLATE COLUMNS (1PX DIVIDERS · ZERO PARALLAX)
+   HYOGEN MATTED HORIZONTAL PLATE COLUMNS (1PX DIVIDERS · LAYERED PARALLAX)
    ========================================================================== */
 
 .railPlatePanel {
   --plate-max-w: calc(var(--vp-w, 100vw) - var(--day-panel-w) - 84px);
   --plate-frame-h: min(
-    calc(var(--rail-h) - 124px),
+    calc(var(--rail-h) - 132px),
     calc(var(--plate-max-w) / var(--plate-ratio))
   );
   width: 100vw;
@@ -1105,8 +1169,8 @@ $gutter: clamp(18px, 3.4vw, 40px);
   @include md-up {
     width: auto;
     min-width: 380px;
-    padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 14px)
-      clamp(16px, 1.8vw, 24px) 14px;
+    padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 18px)
+      clamp(20px, 2vw, 28px) 16px;
   }
 }
 
@@ -1171,10 +1235,20 @@ $gutter: clamp(18px, 3.4vw, 40px);
   }
 }
 
+.plateParallaxInner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
 .plateImg {
   object-fit: contain;
   object-position: center;
-  transition: transform 0.85s $hyogen-ease;
+  transition:
+    transform 0.85s $hyogen-ease,
+    opacity 0.42s $hyogen-ease;
 
   @include md-up {
     object-fit: cover;
@@ -1266,8 +1340,8 @@ $gutter: clamp(18px, 3.4vw, 40px);
 
   @include md-up {
     width: clamp(460px, 38vw, 600px);
-    padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 14px)
-      clamp(16px, 1.8vw, 24px) 14px;
+    padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 18px)
+      clamp(20px, 2vw, 28px) 16px;
     gap: 12px;
   }
 }
@@ -1634,8 +1708,62 @@ $gutter: clamp(18px, 3.4vw, 40px);
   }
 }
 
+@keyframes nativePlateParallax {
+  from {
+    transform: translate3d(-14px, 0, 0);
+  }
+  to {
+    transform: translate3d(14px, 0, 0);
+  }
+}
+
+@keyframes nativeStackParallaxForward {
+  from {
+    transform: translate3d(-4%, 0, 0) scale(1.09);
+  }
+  to {
+    transform: translate3d(4%, 0, 0) scale(1.09);
+  }
+}
+
+@keyframes nativeStackParallaxReverse {
+  from {
+    transform: translate3d(4%, 0, 0) scale(1.09);
+  }
+  to {
+    transform: translate3d(-4%, 0, 0) scale(1.09);
+  }
+}
+
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bookScrollerNative {
+      .railPlatePanel .plateParallaxInner {
+        animation: nativePlateParallax linear both;
+        animation-timeline: view(inline);
+        animation-range: entry 0% exit 100%;
+      }
+
+      .railStackItem:first-child .plateParallaxInner {
+        animation: nativeStackParallaxForward linear both;
+        animation-timeline: view(inline);
+        animation-range: entry 0% exit 100%;
+      }
+
+      .railStackItem:last-child .plateParallaxInner {
+        animation: nativeStackParallaxReverse linear both;
+        animation-timeline: view(inline);
+        animation-range: entry 0% exit 100%;
+      }
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .plateImg,
+  .plateParallaxInner,
+  .heroImageParallax,
+  .dayDividerLabel,
   .rollText,
   .rollClone,
   .diagArrowPrimary,
