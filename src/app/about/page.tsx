@@ -137,7 +137,7 @@ export default function AboutPage() {
   return (
     <main className={styles.page} data-theme="dark">
       <PageCover
-        src="/images/about-cover.webp"
+        src="https://cdn.yuhangang.com/images/about-cover.webp"
         alt="Yu Hang Ang standing with trekking poles and a backpack on a stone trail beside a waterfall at the Manaslu Circuit, Nepal"
         credit="Manaslu Circuit, Nepal · Oct 2024"
         ariaLabel="Profile cover"

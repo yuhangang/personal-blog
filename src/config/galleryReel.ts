@@ -12,23 +12,23 @@ const PORTRAIT = "(max-aspect-ratio: 4/5)";
 export const GALLERY_REEL = {
   sources: [
     {
-      src: "/videos/touge-reel-3x4.av1.mp4",
+      src: "https://cdn.yuhangang.com/videos/touge-reel-3x4.av1.mp4",
       type: 'video/mp4; codecs="av01.0.08M.10"',
       media: PORTRAIT,
     },
     {
-      src: "/videos/touge-reel-3x4.hevc.mp4",
+      src: "https://cdn.yuhangang.com/videos/touge-reel-3x4.hevc.mp4",
       type: 'video/mp4; codecs="hvc1.1.6.L120.B0"',
       media: PORTRAIT,
     },
     {
-      src: "/videos/touge-reel-1440p.av1.mp4",
+      src: "https://cdn.yuhangang.com/videos/touge-reel-1440p.av1.mp4",
       type: 'video/mp4; codecs="av01.0.12M.10"',
     },
     {
-      src: "/videos/touge-reel-1440p.hevc.mp4",
+      src: "https://cdn.yuhangang.com/videos/touge-reel-1440p.hevc.mp4",
       type: 'video/mp4; codecs="hvc1.1.6.L150.B0"',
     },
   ] satisfies CinematicCoverSource[],
-  poster: "/images/touge-reel-poster.webp",
+  poster: "https://cdn.yuhangang.com/images/touge-reel-poster.webp",
 };

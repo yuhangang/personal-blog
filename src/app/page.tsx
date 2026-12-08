@@ -22,7 +22,7 @@ export default function Home() {
         }
         cover={
           <PageCover
-            src="/images/yuhang_at_penang.webp"
+            src="https://cdn.yuhangang.com/images/yuhang_at_penang.webp"
             alt="Yu Hang Ang sitting in a folding chair on a pier at Butterworth, Penang, looking toward Penang Island across the strait"
             credit="Butterworth Pier, Penang"
             ariaLabel="Home cover"
