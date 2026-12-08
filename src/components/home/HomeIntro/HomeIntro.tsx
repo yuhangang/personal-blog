@@ -10,11 +10,17 @@ const STUDIO_PROJECT =
 
 export default function HomeIntro() {
   return (
-    <section id="intro" className={styles.section} aria-label="Introduction">
+    <section
+      id="intro"
+      className={styles.section}
+      aria-labelledby="home-intro-heading"
+    >
       <HomeIntroBackdrop />
 
       <div className={styles.inner}>
-        <h1 className="sr-only">{RESUME_CONTACT.name}</h1>
+        <h1 id="home-intro-heading" className={styles.name}>
+          {RESUME_CONTACT.name}
+        </h1>
 
         <div className={styles.proseGroup}>
           <p className={styles.prose}>

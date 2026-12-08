@@ -14,6 +14,7 @@ import { Navbar } from "./components/Navbar";
 import { AnimatedTitle } from "./components/AnimatedTitle";
 import { Lightbox } from "./components/Lightbox";
 import { EditorialBook } from "./components/EditorialBook";
+import { STORY_PLATES } from "./story";
 import styles from "./pantai-timor.module.scss";
 
 const inter = Inter({
@@ -25,6 +26,19 @@ export default function PantaiTimorRedesign() {
   const reduceMotion = useReducedMotion();
   const [activeImageIndex, setActiveImageIndex] = useState<number | null>(null);
   const [isGridView, setIsGridView] = useState(false);
+
+  // URL as Source of Truth: open directly to ?plate=N on deep link
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get("plate");
+    if (!raw) return;
+    const parsed = Number.parseInt(raw, 10);
+    if (Number.isFinite(parsed) && parsed >= 1 && parsed <= STORY_PLATES.length) {
+      const raf = window.requestAnimationFrame(() => {
+        setActiveImageIndex(parsed - 1);
+      });
+      return () => window.cancelAnimationFrame(raf);
+    }
+  }, []);
   const [isMobile, setIsMobile] = useState(false);
   const [pastCover, setPastCover] = useState(false);
 
@@ -141,7 +155,7 @@ export default function PantaiTimorRedesign() {
   const secondaryDriftPx = useTransform(heroProgressMV, [0, 0.42], [0, -72]);
   const secondaryTitleX = useMotionTemplate`calc(-50% + ${secondaryDriftPx}px)`;
 
-  const entryProgress = useSpring(reduceMotion ? 1 : 0, { stiffness: 95, damping: 24 });
+  const entryProgress = useSpring(0, { stiffness: 95, damping: 24 });
 
   useEffect(() => {
     if (reduceMotion) {
@@ -173,6 +187,19 @@ export default function PantaiTimorRedesign() {
 
   return (
     <>
+      <AnimatedTitle
+        titleScale={titleScale}
+        titleX={titleX}
+        finalTitleY={finalTitleY}
+        titleLeft={titleLeft}
+        titleTop={titleTop}
+        titleOpacity={titleOpacity}
+        finalTitleBlur={finalTitleBlur}
+        titleLetterSpacing={titleLetterSpacing}
+        secondaryHeroOpacity={secondaryTitleOpacity}
+        secondaryTitleX={secondaryTitleX}
+      />
+
       <main className={`${inter.className} ${styles.main}`}>
         <Navbar
           pastCover={pastCover}
@@ -199,19 +226,6 @@ export default function PantaiTimorRedesign() {
           onSyncPlateOnClose={handleSyncPlateOnClose}
         />
       </main>
-
-      <AnimatedTitle
-        titleScale={titleScale}
-        titleX={titleX}
-        finalTitleY={finalTitleY}
-        titleLeft={titleLeft}
-        titleTop={titleTop}
-        titleOpacity={titleOpacity}
-        finalTitleBlur={finalTitleBlur}
-        titleLetterSpacing={titleLetterSpacing}
-        secondaryHeroOpacity={secondaryTitleOpacity}
-        secondaryTitleX={secondaryTitleX}
-      />
     </>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import React, {
+    useEffect,
     useState,
     useRef,
     useSyncExternalStore,
@@ -13,6 +14,7 @@ import styles from './CollectionCard.module.scss';
 import FilmNoiseOverlay from '@/components/create/ServiceIntro/FilmNoiseOverlay';
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+const HOVER_INTENT_MS = 140;
 
 function subscribeReducedMotion(onChange: () => void) {
     const query = window.matchMedia(REDUCED_MOTION_QUERY);
@@ -59,6 +61,7 @@ export default function CollectionCard({
 }: CollectionCardProps) {
     const [isHovered, setIsHovered] = useState(false);
     const videoRef = useRef<HTMLVideoElement>(null);
+    const hoverTimerRef = useRef<number | null>(null);
     const prefersReducedMotion = useSyncExternalStore(
         subscribeReducedMotion,
         getReducedMotion,
@@ -72,14 +75,31 @@ export default function CollectionCard({
         ? ({ '--video-pillarbox': videoPillarbox } as CSSProperties)
         : undefined;
 
+    useEffect(() => {
+        return () => {
+            if (hoverTimerRef.current !== null) {
+                window.clearTimeout(hoverTimerRef.current);
+            }
+        };
+    }, []);
+
     const handleMouseEnter = () => {
-        setIsHovered(true);
-        if (videoRef.current && !prefersReducedMotion) {
-            videoRef.current.play().catch(err => console.error("Video play failed:", err));
+        if (!videoRef.current || prefersReducedMotion) return;
+        if (hoverTimerRef.current !== null) {
+            window.clearTimeout(hoverTimerRef.current);
         }
+        hoverTimerRef.current = window.setTimeout(() => {
+            hoverTimerRef.current = null;
+            setIsHovered(true);
+            videoRef.current?.play().catch(() => {});
+        }, HOVER_INTENT_MS);
     };
 
     const handleMouseLeave = () => {
+        if (hoverTimerRef.current !== null) {
+            window.clearTimeout(hoverTimerRef.current);
+            hoverTimerRef.current = null;
+        }
         setIsHovered(false);
         if (videoRef.current) {
             videoRef.current.pause();

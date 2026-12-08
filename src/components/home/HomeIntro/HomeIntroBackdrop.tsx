@@ -9,7 +9,6 @@ import styles from "./HomeIntro.module.scss";
 type PlaybackIntent = "auto" | "play" | "pause";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-const SCROLL_TRIGGER_PX = 24;
 
 function subscribeReducedMotion(onChange: () => void) {
   const query = window.matchMedia(REDUCED_MOTION_QUERY);
@@ -28,8 +27,7 @@ function getAutoplayAllowed() {
 export default function HomeIntroBackdrop() {
   const mediaRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [inView, setInView] = useState(false);
-  const [hasTriggered, setHasTriggered] = useState(false);
+  const [inView, setInView] = useState(true);
   const [intent, setIntent] = useState<PlaybackIntent>("auto");
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
@@ -41,12 +39,7 @@ export default function HomeIntroBackdrop() {
   );
 
   const shouldPlay =
-    inView &&
-    hasTriggered &&
-    (intent === "play" || (intent === "auto" && autoplayAllowed));
-
-  // Triggered once on the first downward scroll; stays open until page refresh.
-  const isOpen = hasTriggered && (hasStarted || !autoplayAllowed);
+    inView && (intent === "play" || (intent === "auto" && autoplayAllowed));
 
   useEffect(() => {
     const el = mediaRef.current;
@@ -58,23 +51,6 @@ export default function HomeIntroBackdrop() {
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-
-  useEffect(() => {
-    if (hasTriggered) return;
-
-    const checkScroll = () => {
-      if (window.scrollY > SCROLL_TRIGGER_PX) {
-        setHasTriggered(true);
-      }
-    };
-
-    checkScroll();
-    window.addEventListener("scroll", checkScroll, { passive: true });
-
-    return () => {
-      window.removeEventListener("scroll", checkScroll);
-    };
-  }, [hasTriggered]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -102,13 +78,8 @@ export default function HomeIntroBackdrop() {
 
   return (
     <>
-      <div
-        ref={mediaRef}
-        className={styles.media}
-        data-open={isOpen ? "true" : "false"}
-        aria-hidden="true"
-      >
-        <div className={styles.mediaParallax}>
+      <div ref={mediaRef} className={styles.media} aria-hidden="true">
+        <div className={styles.mediaStage}>
           <Image
             src={GALLERY_REEL.poster}
             alt=""
@@ -144,23 +115,23 @@ export default function HomeIntroBackdrop() {
           </video>
         </div>
         <div className={styles.scrim} />
-        <div className={styles.curtainTop} />
-        <div className={styles.curtainBottom} />
       </div>
 
       <button
         type="button"
         className={styles.playback}
-        data-revealed={isOpen ? "true" : "false"}
-        tabIndex={isOpen ? 0 : -1}
-        aria-hidden={!isOpen}
         onClick={togglePlayback}
         aria-label={isPlaying ? "Pause background video" : "Play background video"}
       >
         {isPlaying ? (
           <Pause size={14} strokeWidth={1.75} aria-hidden="true" />
         ) : (
-          <Play size={14} strokeWidth={1.75} aria-hidden="true" />
+          <Play
+            size={14}
+            strokeWidth={1.75}
+            className={styles.playIcon}
+            aria-hidden="true"
+          />
         )}
       </button>
     </>

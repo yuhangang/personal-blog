@@ -1673,7 +1673,7 @@ $gutter: clamp(18px, 3.4vw, 40px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 28px;
+  min-width: 44px;
   min-height: 44px;
   font-size: 0.875rem;
   color: $light-ink-2;
@@ -1681,7 +1681,7 @@ $gutter: clamp(18px, 3.4vw, 40px);
   touch-action: manipulation;
 
   @include md-up {
-    min-width: 36px;
+    min-width: 44px;
   }
 
   &:hover:not(:disabled) {

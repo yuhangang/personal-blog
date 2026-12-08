@@ -115,10 +115,10 @@
 
 .coverSectionCompact {
   --cover-dim-max: 0.64;
-  --cover-height: calc(100vw * 9 / 21);
-  height: auto;
-  min-height: 0;
-  aspect-ratio: 21 / 9;
+  --cover-height: clamp(320px, 52svh, 520px);
+  height: var(--cover-height);
+  min-height: 320px;
+  aspect-ratio: auto;
 
   .coverFrame {
     position: absolute;
@@ -130,19 +130,19 @@
   }
 
   .focalPenang {
-    object-position: center 58%;
+    object-position: center 48%;
   }
 
   .coverOverlay {
-    padding: calc(clamp(76px, 9svh, 108px) + env(safe-area-inset-top))
-      clamp(20px, 5vw, 40px) clamp(14px, 2.2svh, 24px);
+    padding: calc(clamp(72px, 8svh, 96px) + env(safe-area-inset-top))
+      clamp(20px, 5vw, 40px) clamp(14px, 2svh, 22px);
     justify-content: space-between;
   }
 
   .coverHeader {
     flex: 1;
     justify-content: center;
-    padding-bottom: 16px;
+    padding-bottom: 12px;
   }
 
   .coverHeadline {
@@ -158,9 +158,9 @@
   }
 
   @include mobile {
-    --cover-height: clamp(270px, 38svh, 340px);
+    --cover-height: clamp(240px, 36svh, 310px);
     height: var(--cover-height);
-    min-height: 270px;
+    min-height: 240px;
     aspect-ratio: auto;
 
     .focalPenang {
@@ -170,15 +170,15 @@
     .coverOverlay {
       position: relative;
       inset: auto;
-      padding-top: calc(68px + env(safe-area-inset-top));
+      padding-top: calc(64px + env(safe-area-inset-top));
       padding-bottom: 14px;
     }
 
     .coverHeader {
       flex: 1;
-      justify-content: flex-start;
-      padding-top: 18px;
-      padding-bottom: 0;
+      justify-content: center;
+      padding-top: 8px;
+      padding-bottom: 4px;
     }
   }
 }
@@ -343,7 +343,7 @@
   object-position: center 26%;
 
   @include mobile {
-    object-position: 44% 18%;
+    object-position: 44% 10%;
   }
 }
 

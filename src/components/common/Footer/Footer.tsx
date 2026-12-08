@@ -36,8 +36,10 @@ export default function Footer() {
             </p>
           </div>
 
-          <div className={styles.linkCol}>
-            <h3 className={styles.colHeading}>Pages</h3>
+          <nav className={styles.linkCol} aria-labelledby="footer-pages-heading">
+            <p id="footer-pages-heading" className={styles.colHeading}>
+              Pages
+            </p>
             <ul className={styles.linkList}>
               {FOOTER_EXPLORE_LINKS.map((item) => (
                 <li key={item.href}>
@@ -63,10 +65,12 @@ export default function Footer() {
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
-          <div className={styles.linkCol}>
-            <h3 className={styles.colHeading}>Connect</h3>
+          <nav className={styles.linkCol} aria-labelledby="footer-connect-heading">
+            <p id="footer-connect-heading" className={styles.colHeading}>
+              Connect
+            </p>
             <ul className={styles.linkList}>
               <li>
                 <a
@@ -95,7 +99,7 @@ export default function Footer() {
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
         </div>
 
         <div className={styles.colophon}>

@@ -47,6 +47,8 @@ function getReducedMotionServerSnapshot() {
   return false;
 }
 
+const LENIS_ROUTES = new Set(["/angkor", "/manaslu", "/pantai-timor"]);
+
 export default function SmoothScroll({
   children,
 }: {
@@ -63,17 +65,20 @@ export default function SmoothScroll({
     getLenisSnapshot,
     () => null
   );
-  const disableLenis = pathname === "/terengganu" || prefersReducedMotion;
+  const enableLenis = LENIS_ROUTES.has(pathname) && !prefersReducedMotion;
 
   useEffect(() => {
-    if (lenis) {
+    if (lenis && enableLenis) {
       lenis.scrollTo(0, { immediate: true });
     }
-  }, [pathname, lenis]);
+  }, [pathname, lenis, enableLenis]);
 
   useEffect(() => {
-    if (disableLenis) {
+    if (!enableLenis) {
       setSharedLenis(null);
+      if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
+        window.history.scrollRestoration = "auto";
+      }
       return;
     }
 
@@ -110,7 +115,7 @@ export default function SmoothScroll({
       setSharedLenis(null);
       document.documentElement.classList.remove("lenis");
     };
-  }, [disableLenis]);
+  }, [enableLenis]);
 
   return (
     <LenisContext.Provider value={{ lenis }}>{children}</LenisContext.Provider>

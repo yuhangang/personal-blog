@@ -24,7 +24,7 @@
 }
 
 html {
-  background-color: var(--kertas-ground);
+  background-color: #000000;
   color: var(--dakwat);
   font-size: 16px;
   width: 100%;
@@ -35,7 +35,7 @@ html {
 body {
   font-family: var(--font-kertas-sans);
   color: var(--dakwat);
-  background-color: var(--kertas-ground);
+  background-color: #000000;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -44,6 +44,11 @@ body {
   width: 100%;
   position: relative;
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+html:has(main[data-theme='light']),
+body:has(main[data-theme='light']) {
+  background-color: var(--kertas-ground);
 }
 
 .app-shell {
@@ -117,7 +122,10 @@ html.lenis body {
   top: 12px;
   left: 16px;
   z-index: 2000;
-  padding: 0.625rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 1rem;
   border-radius: var(--radius-pill);
   background: var(--dakwat);
   color: var(--kertas);

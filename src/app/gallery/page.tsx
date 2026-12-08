@@ -1,13 +1,24 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import CinematicCover from "@/components/common/CinematicCover/CinematicCover";
 import CollectionCard from "@/components/gallery/CollectionCard";
 import { GALLERY_PROJECTS } from "@/config/gallery";
 import { GALLERY_REEL } from "@/config/galleryReel";
 import styles from "./gallery.module.scss";
 
+export const viewport: Viewport = {
+  themeColor: "#05070c",
+};
+
 export const metadata: Metadata = {
   title: "Gallery | Yu Hang Ang",
   description: "Photographs and films from the road by Yu Hang Ang.",
+  alternates: { canonical: "/gallery" },
+  openGraph: {
+    title: "Gallery | Yu Hang Ang",
+    description: "Photographs and films from the road by Yu Hang Ang.",
+    url: "/gallery",
+    images: ["https://cdn.yuhangang.com/images/touge-reel-poster.webp"],
+  },
 };
 
 // The previous atlas layout is kept, unrouted, in _page.tsx.
@@ -31,12 +42,11 @@ export default function GalleryPage() {
         aria-labelledby="collections-heading"
       >
         <div className={styles.sectionHeader}>
-          <p className={styles.sectionKicker}>Collections</p>
           <h2 id="collections-heading" className={styles.sectionTitle}>
-            Series
+            Collections
           </h2>
           <p className={styles.sectionCopy}>
-            Photo sets from trips around Malaysia and beyond.
+            {GALLERY_PROJECTS.length} essays · Cambodia, Nepal &amp; Malaysia
           </p>
         </div>
 

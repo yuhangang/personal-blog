@@ -71,6 +71,9 @@ export function PhotoViewer({
   const sheetToggleRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const lastActiveIndexRef = useRef<number | null>(activeIndex);
+  const pushedHistoryRef = useRef(false);
+  const closedViaPopstateRef = useRef(false);
+  const requestCloseRef = useRef<(() => Promise<void>) | null>(null);
 
   const [zoomState, setZoomState] = useState<{
     plateId: string | null;
@@ -122,15 +125,51 @@ export function PhotoViewer({
       setZoomForActive(1);
       return true;
     }
+    if (quietMode) {
+      setQuietMode(false);
+      return true;
+    }
     return false;
-  }, [setZoomForActive, zoom]);
+  }, [quietMode, setZoomForActive, zoom]);
 
   const handleNativeClose = useCallback(() => {
+    const finalIdx = lastActiveIndexRef.current;
     setZoomState({ plateId: null, value: 1 });
     setQuietMode(false);
     setSlowPlateId(null);
     setScrollProgress(null);
-    onClose(lastActiveIndexRef.current);
+
+    if (
+      typeof window !== "undefined" &&
+      pushedHistoryRef.current &&
+      !closedViaPopstateRef.current
+    ) {
+      pushedHistoryRef.current = false;
+      const url = new URL(window.location.href);
+      url.searchParams.delete("plate");
+      window.history.replaceState(
+        window.history.state,
+        "",
+        `${url.pathname}${url.search}${url.hash}`,
+      );
+    }
+    closedViaPopstateRef.current = false;
+    pushedHistoryRef.current = false;
+
+    onClose(finalIdx);
+
+    // Focus Return: focus the plate trigger matching the final viewed plate
+    // after the parent rail syncs its scroll position.
+    if (finalIdx !== null && typeof document !== "undefined") {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          const trigger = document.querySelector<HTMLElement>(
+            `[data-plate-index="${finalIdx}"]`,
+          );
+          trigger?.focus({ preventScroll: true });
+        });
+      });
+    }
   }, [onClose]);
 
   const { dialogRef, requestClose } = useTopLayerDialog({
@@ -139,6 +178,47 @@ export function PhotoViewer({
     onBeforeCancel: handleBeforeCancel,
     onNativeClose: handleNativeClose,
   });
+
+  useEffect(() => {
+    requestCloseRef.current = requestClose;
+  }, [requestClose]);
+
+  // URL as Source of Truth: sync active plate index to `?plate=N` and let
+  // browser Back dismiss the open lightbox cleanly instead of leaving the route.
+  useEffect(() => {
+    if (typeof window === "undefined" || !isOpen || activeIndex === null) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("plate", String(activeIndex + 1));
+    const nextHref = `${url.pathname}${url.search}${url.hash}`;
+
+    if (!pushedHistoryRef.current) {
+      pushedHistoryRef.current = true;
+      closedViaPopstateRef.current = false;
+      window.history.pushState(
+        { ...(window.history.state ?? {}), __pvPlate: activeIndex + 1 },
+        "",
+        nextHref,
+      );
+    } else {
+      window.history.replaceState(
+        { ...(window.history.state ?? {}), __pvPlate: activeIndex + 1 },
+        "",
+        nextHref,
+      );
+    }
+  }, [isOpen, activeIndex]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !isOpen) return;
+    const handlePopState = () => {
+      if (!pushedHistoryRef.current) return;
+      closedViaPopstateRef.current = true;
+      pushedHistoryRef.current = false;
+      void requestCloseRef.current?.();
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [isOpen]);
 
   const handleToggleSheet = useCallback(
     (nextOpen: boolean) => {

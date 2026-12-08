@@ -239,7 +239,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 36px;
+  min-height: var(--tap);
   font-family: var(--font-kertas-sans);
   font-size: 0.84375rem;
   color: var(--dakwat-2);

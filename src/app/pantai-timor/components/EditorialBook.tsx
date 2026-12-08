@@ -466,6 +466,7 @@ const RailPlate = ({
       <button
         type="button"
         data-cursor="view"
+        data-plate-index={plate.index}
         aria-haspopup="dialog"
         aria-label={`Open plate ${plate.frameCode}: ${plate.caption}`}
         className={styles["book-plate-btn"]}
@@ -1102,11 +1103,18 @@ export const EditorialBook = ({
 
                   <div className={styles["hero-title-wrapper"]}>
                     <div ref={spacerRef} className={styles["hero-spacer"]}>
-                      <h1 className={`${cormorant.className} ${styles["hero-title"]}`}>
+                      <span
+                        aria-hidden="true"
+                        className={`${cormorant.className} ${styles["hero-title"]}`}
+                      >
                         {PANTAI_TIMOR_COPY.hero.title}
-                      </h1>
+                      </span>
                     </div>
                   </div>
+
+                  <p className={styles["hero-meta-caption"]}>
+                    East Coast, Malaysia · {STORY_PLATES.length} plates
+                  </p>
 
                   <motion.button
                     type="button"

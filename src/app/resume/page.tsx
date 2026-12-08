@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { ArrowUpRight } from "lucide-react";
 import ExportPdfButton from "@/components/resume/ExportPdfButton";
 import {
@@ -10,10 +10,21 @@ import {
 } from "@/data/experience";
 import styles from "./resume.module.scss";
 
+export const viewport: Viewport = {
+  themeColor: "#faf8f5",
+};
+
 export const metadata: Metadata = {
   title: "Resume | Yu Hang Ang",
   description:
     "Resume, software engineering experience, capabilities, and selected projects by Yu Hang Ang.",
+  alternates: { canonical: "/resume" },
+  openGraph: {
+    title: "Resume | Yu Hang Ang",
+    description:
+      "Resume, software engineering experience, capabilities, and selected projects by Yu Hang Ang.",
+    url: "/resume",
+  },
 };
 
 export default function ResumePage() {

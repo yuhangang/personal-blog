@@ -441,6 +441,7 @@ function RailPlatePanel({
       <button
         type="button"
         data-cursor="view"
+        data-plate-index={plate.index}
         aria-haspopup="dialog"
         aria-label={`Open plate ${plate.frameCode}: ${plate.location} — ${plate.caption}`}
         className={styles.plateBtn}
@@ -544,6 +545,7 @@ function StackedDiptychPanel({
           <button
             type="button"
             data-cursor="view"
+            data-plate-index={plate.index}
             aria-haspopup="dialog"
             aria-label={`Open plate ${plate.frameCode}: ${plate.location} — ${plate.caption}`}
             className={styles.stackPlateBtn}
@@ -636,6 +638,7 @@ function PortraitPairPanel({
             <button
               type="button"
               data-cursor="view"
+              data-plate-index={plate.index}
               aria-haspopup="dialog"
               aria-label={`Open plate ${plate.frameCode}: ${plate.location} — ${plate.caption}`}
               className={styles.pairPlateBtn}
@@ -726,6 +729,7 @@ function FriezeTriptychPanel({
               <button
                 type="button"
                 data-cursor="view"
+                data-plate-index={plate.index}
                 aria-haspopup="dialog"
                 aria-label={`Open plate ${plate.frameCode}: ${plate.location} — ${plate.caption}`}
                 className={styles.friezePlateBtn}
@@ -802,6 +806,19 @@ export function AngkorBook() {
     null,
   );
   const [isSheetMode, setIsSheetMode] = useState(false);
+
+  // URL as Source of Truth: open directly to ?plate=N on deep link
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get("plate");
+    if (!raw) return;
+    const parsed = Number.parseInt(raw, 10);
+    if (Number.isFinite(parsed) && parsed >= 1 && parsed <= ANGKOR_PLATES.length) {
+      const raf = window.requestAnimationFrame(() => {
+        setActiveLightboxIndex(parsed - 1);
+      });
+      return () => window.cancelAnimationFrame(raf);
+    }
+  }, []);
 
   // Warm upcoming plates along the horizontal rail so brisk scrolling never hits blank frames
   useRailImagePreload(ANGKOR_RAIL_PRELOAD_ITEMS, activePlateNum - 1, {
@@ -1218,20 +1235,6 @@ export function AngkorBook() {
             />
           )}
 
-          <StickyChapterPanel
-            panelRef={stickyPanelRef}
-            chapter={activeChapter}
-            chapters={ANGKOR_CHAPTERS}
-            visible={inChapters}
-            mobileOpen={showMobileDrawer}
-            onCloseMobile={() => setMobileNotesOpen(false)}
-            onSelectChapter={(id) => {
-              setMobileNotesOpen(false);
-              scrollToPanel(id);
-            }}
-            reduceMotion={reduceMotion}
-          />
-
           <div
             ref={viewportRef}
             className={`${styles.bookScroller} ${
@@ -1547,6 +1550,20 @@ export function AngkorBook() {
               </footer>
             </motion.div>
           </div>
+
+          <StickyChapterPanel
+            panelRef={stickyPanelRef}
+            chapter={activeChapter}
+            chapters={ANGKOR_CHAPTERS}
+            visible={inChapters}
+            mobileOpen={showMobileDrawer}
+            onCloseMobile={() => setMobileNotesOpen(false)}
+            onSelectChapter={(id) => {
+              setMobileNotesOpen(false);
+              scrollToPanel(id);
+            }}
+            reduceMotion={reduceMotion}
+          />
 
           {/* ── BOTTOM RUNNING FOLIO BAR ── */}
           <nav

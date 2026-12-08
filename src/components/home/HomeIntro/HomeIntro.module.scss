@@ -6,18 +6,17 @@
   isolation: isolate;
   overflow: hidden;
   scroll-margin-top: 0;
+  flex: 1 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: clamp(540px, 68svh, 680px);
-  padding: clamp(8.5rem, 15.5svh, 11rem) clamp(20px, 5vw, 40px)
-    clamp(3.75rem, 6.5vw, 5.25rem);
+  padding: clamp(2.5rem, 5svh, 3.75rem) clamp(20px, 5vw, 40px)
+    clamp(2.5rem, 5.5svh, 4rem);
   border-block-end: 1px solid rgba(248, 246, 242, 0.1);
-  background-color: #000000;
+  background-color: #05070c;
 
   @include mobile {
-    min-height: clamp(520px, 68svh, 620px);
-    padding: clamp(8rem, 15svh, 9.5rem) 20px clamp(4rem, 11vw, 5rem);
+    padding: clamp(2.25rem, 6svh, 3rem) 20px clamp(3rem, 8svh, 4rem);
   }
 }
 
@@ -26,32 +25,14 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-color: #000000;
-
-  &[data-open='true'] {
-    .mediaParallax {
-      transform: translate3d(0, 0, 0) scale(1);
-      transition: transform 1.7s var(--ease-breathe);
-    }
-
-    .curtainTop {
-      transform: translate3d(0, -100%, 0);
-      transition: transform 1.7s var(--ease-breathe);
-    }
-
-    .curtainBottom {
-      transform: translate3d(0, 100%, 0);
-      transition: transform 1.7s var(--ease-breathe);
-    }
-  }
+  background-color: #05070c;
 }
 
-.mediaParallax {
+.mediaStage {
   position: absolute;
   inset: 0;
-  transform: translate3d(0, -3%, 0) scale(1.07);
-  transition: transform 0.7s var(--ease-settle);
-  will-change: transform;
+  opacity: 0.56;
+  filter: saturate(0.82);
 }
 
 .poster,
@@ -67,7 +48,7 @@
 
 .video {
   opacity: 0;
-  transition: opacity 0.6s var(--ease-settle);
+  transition: opacity 0.8s var(--ease-settle);
 }
 
 .videoVisible {
@@ -80,46 +61,23 @@
   z-index: 1;
   background:
     radial-gradient(
-      ellipse 72% 76% at 50% 48%,
-      rgba(0, 0, 0, 0.72) 0%,
-      rgba(0, 0, 0, 0.44) 68%,
-      rgba(0, 0, 0, 0.64) 100%
+      ellipse 68% 78% at 50% 48%,
+      rgba(5, 7, 12, 0.72) 0%,
+      rgba(5, 7, 12, 0.42) 66%,
+      rgba(5, 7, 12, 0.68) 100%
     ),
     linear-gradient(
       to bottom,
-      rgba(0, 0, 0, 0.78) 0%,
-      rgba(0, 0, 0, 0.12) 24%,
-      rgba(0, 0, 0, 0.14) 76%,
-      rgba(0, 0, 0, 0.86) 100%
+      rgba(5, 7, 12, 0.78) 0%,
+      rgba(5, 7, 12, 0.16) 24%,
+      rgba(5, 7, 12, 0.18) 74%,
+      rgba(0, 0, 0, 0.92) 100%
     );
-}
-
-// Solid black cinema curtains matching /gallery's CinematicCover: closed at the
-// top of the page (full #000 black), parting vertically once the video plays.
-.curtainTop,
-.curtainBottom {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 50.5%;
-  z-index: 2;
-  background-color: #000000;
-  transform: translate3d(0, 0, 0);
-  transition: transform 0.7s var(--ease-settle);
-  will-change: transform;
-}
-
-.curtainTop {
-  top: 0;
-}
-
-.curtainBottom {
-  bottom: 0;
 }
 
 .inner {
   position: relative;
-  z-index: 3;
+  z-index: 2;
   width: 100%;
   max-width: 780px;
   margin-inline: auto;
@@ -127,24 +85,36 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 28px;
+  gap: clamp(18px, 2.6svh, 24px);
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-kertas-mono);
+  font-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.875rem);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(248, 246, 242, 0.72);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.65);
 }
 
 .proseGroup {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: clamp(14px, 2svh, 18px);
 }
 
 .prose {
   font-family: var(--font-kertas-sans);
-  font-size: clamp(1.25rem, 1.02rem + 0.9vw, 1.75rem);
+  font-size: clamp(1.1875rem, 1rem + 0.75vw, 1.625rem);
   font-weight: 400;
   line-height: 1.5;
   letter-spacing: -0.01em;
   margin: 0;
-  color: rgba(248, 246, 242, 0.94);
+  color: rgba(248, 246, 242, 0.96);
   max-width: 44ch;
   text-wrap: pretty;
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.72);
@@ -171,7 +141,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0 26px;
+  gap: 2px 26px;
   margin-block-start: 4px;
 }
 
@@ -183,10 +153,10 @@
   min-inline-size: var(--tap);
   min-block-size: var(--tap);
   font-family: var(--font-kertas-sans);
-  font-size: clamp(1rem, 0.94rem + 0.22vw, 1.125rem);
-  color: rgba(248, 246, 242, 0.88);
+  font-size: clamp(1rem, 0.94rem + 0.2vw, 1.125rem);
+  color: rgba(248, 246, 242, 0.9);
   text-decoration: underline;
-  text-decoration-color: rgba(248, 246, 242, 0.36);
+  text-decoration-color: rgba(248, 246, 242, 0.4);
   text-decoration-thickness: 1px;
   text-underline-offset: 5px;
   text-shadow: 0 1px 14px rgba(0, 0, 0, 0.65);
@@ -211,8 +181,8 @@
 .playback {
   position: absolute;
   inset-inline-end: clamp(16px, 3vw, 28px);
-  inset-block-end: clamp(14px, 2.4vw, 22px);
-  z-index: 4;
+  inset-block-end: clamp(14px, 2.2vw, 22px);
+  z-index: 3;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -220,27 +190,26 @@
   min-block-size: var(--tap);
   padding: 0;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(248, 246, 242, 0.24);
-  background: rgba(0, 0, 0, 0.48);
+  border: 1px solid rgba(248, 246, 242, 0.22);
+  background: rgba(5, 7, 12, 0.52);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   color: rgba(248, 246, 242, 0.88);
   cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
   transition:
-    opacity 0.5s var(--ease-settle),
     background-color var(--dur-fast) var(--ease-settle),
     border-color var(--dur-fast) var(--ease-settle),
-    color var(--dur-fast) var(--ease-settle);
-
-  &[data-revealed='true'] {
-    opacity: 1;
-    pointer-events: auto;
-  }
+    color var(--dur-fast) var(--ease-settle),
+    transform var(--dur-fast) var(--ease-settle);
 
   &:hover {
-    background: rgba(0, 0, 0, 0.74);
-    border-color: rgba(248, 246, 242, 0.48);
+    background: rgba(5, 7, 12, 0.78);
+    border-color: rgba(248, 246, 242, 0.46);
     color: #ffffff;
+  }
+
+  &:active {
+    transform: scale(0.96);
   }
 
   &:focus-visible {
@@ -249,20 +218,17 @@
   }
 }
 
+.playIcon {
+  transform: translateX(1px);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .mediaParallax,
-  .curtainTop,
-  .curtainBottom,
   .video {
     transition: none;
-    will-change: auto;
   }
 
-  .mediaParallax {
-    transform: none;
-  }
-
-  .link:hover svg {
+  .link:hover svg,
+  .playback:active {
     transform: none;
   }
 }

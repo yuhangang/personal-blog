@@ -153,7 +153,7 @@ $cover-paper: #f8f6f2;
 
 // Portrait phones: text on a black band, above a 3:4 frame of the footage,
 // instead of laid over a tall, narrow crop of it.
-@media (max-width: $breakpoint-mobile) and (orientation: portrait) {
+@media (max-width: #{$breakpoint-mobile - 1px}) and (orientation: portrait) {
   .section {
     height: auto;
     min-height: 100svh;
@@ -249,7 +249,7 @@ $cover-paper: #f8f6f2;
   }
 
   // Phones: centred within the black band above the 3:4 frame.
-  @media (max-width: $breakpoint-mobile) and (orientation: portrait) {
+  @media (max-width: #{$breakpoint-mobile - 1px}) and (orientation: portrait) {
     .header {
       align-self: center;
       justify-self: center;
@@ -436,6 +436,10 @@ $cover-paper: #f8f6f2;
   }
 }
 
+.playIcon {
+  transform: translateX(1px);
+}
+
 .playbackLabel {
   font-family: var(--font-kertas-mono);
   font-size: clamp(0.7rem, 0.66rem + 0.08vw, 0.8125rem);
@@ -488,7 +492,7 @@ $cover-paper: #f8f6f2;
       display: block;
       height: var(--curtain-size, 20%);
       background-color: $cover-ink;
-      animation-duration: 1.15s;
+      animation-duration: 0.92s;
       animation-timing-function: var(--ease-settle);
       animation-delay: 0.06s;
       animation-fill-mode: both;
@@ -519,7 +523,7 @@ $cover-paper: #f8f6f2;
     }
 
     .bottomRow {
-      animation: chromeSettle 0.62s var(--ease-settle) 0.54s backwards;
+      animation: chromeSettle 0.56s var(--ease-settle) 0.86s backwards;
     }
   }
 }

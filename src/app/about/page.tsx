@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { ANGKOR_PLATES } from "@/app/angkor/story";
 import { MANASLU_PLATES } from "@/app/manaslu/story";
 import { STORY_PLATES } from "@/app/pantai-timor/story";
@@ -33,7 +33,7 @@ const pickPantai = (filename: string) =>
 
 const BEYOND_SLIDES: readonly AboutSlide[] = [
   (() => {
-    const p = pickManaslu("DSC04800");
+    const p = pickManaslu("DSC02832");
     return {
       id: "manaslu-1",
       src: p.src,
@@ -44,7 +44,7 @@ const BEYOND_SLIDES: readonly AboutSlide[] = [
     };
   })(),
   (() => {
-    const p = pickAngkor("DSC05770-2");
+    const p = pickAngkor("DSC06592");
     return {
       id: "angkor-1",
       src: p.src,
@@ -77,7 +77,7 @@ const BEYOND_SLIDES: readonly AboutSlide[] = [
     };
   })(),
   (() => {
-    const p = pickAngkor("DSC06592");
+    const p = pickAngkor("DSC06583");
     return {
       id: "angkor-2",
       src: p.src,
@@ -102,14 +102,10 @@ const BEYOND_SLIDES: readonly AboutSlide[] = [
 
 const ABOUT_ACTIONS = [
   {
-    title: "Resume",
-    subtitle: "Full work history, technical stack, and PDF export",
-    href: "/resume",
-  },
-  {
-    title: "Gallery",
-    subtitle: "Photo essays from Angkor, Manaslu, and Pantai Timor",
-    href: "/gallery",
+    title: "Resume PDF",
+    subtitle: "Downloadable ISO A4 version of my full work history",
+    href: "/resume/pdf",
+    external: true,
   },
   {
     title: STUDIO_PROJECT.name,
@@ -125,10 +121,22 @@ const ABOUT_ACTIONS = [
   },
 ] as const;
 
+export const viewport: Viewport = {
+  themeColor: "#000000",
+};
+
 export const metadata: Metadata = {
   title: "About | Yu Hang Ang",
   description:
     "About Yu Hang Ang, software engineer based in Kuala Lumpur, Malaysia.",
+  alternates: { canonical: "/about" },
+  openGraph: {
+    title: "About | Yu Hang Ang",
+    description:
+      "About Yu Hang Ang, software engineer based in Kuala Lumpur, Malaysia.",
+    url: "/about",
+    images: ["https://cdn.yuhangang.com/images/about-cover.webp"],
+  },
 };
 
 export default function AboutPage() {
@@ -143,13 +151,6 @@ export default function AboutPage() {
         ariaLabel="Profile cover"
         focal="manaslu"
         stickyParallax
-        headerAlign="top-left"
-        headline={
-          <>
-            About <em>Me</em>
-          </>
-        }
-        subtitle="Software engineer in Kuala Lumpur."
       />
 
       <section
@@ -159,7 +160,7 @@ export default function AboutPage() {
       >
         <div className={styles.heroStoryInner}>
           <div className={styles.heroStoryBody}>
-            <p className={styles.storyKicker}>{RESUME_CONTACT.name}</p>
+            <p className={styles.storyKicker}>About · {RESUME_CONTACT.name}</p>
             <h1 id="about-story-heading" className={styles.headline}>
               Building for mobile and the web.
             </h1>
@@ -186,37 +187,6 @@ export default function AboutPage() {
                 software.
               </p>
             </div>
-
-            <dl className={styles.facts}>
-              <div className={styles.factItem}>
-                <dt className={styles.factLabel}>Based in</dt>
-                <dd className={styles.factValue}>Kuala Lumpur, Malaysia</dd>
-              </div>
-              <div className={styles.factItem}>
-                <dt className={styles.factLabel}>Currently</dt>
-                <dd className={styles.factValue}>
-                  {CURRENT_ROLE.shortRole}, {CURRENT_ROLE.company}
-                </dd>
-              </div>
-              <div className={styles.factItem}>
-                <dt className={styles.factLabel}>Side studio</dt>
-                <dd className={styles.factValue}>
-                  <a
-                    href={STUDIO_PROJECT.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.factLink}
-                  >
-                    <span>{STUDIO_PROJECT.name}</span>
-                    <ArrowUpRight
-                      size={14}
-                      strokeWidth={1.7}
-                      aria-hidden="true"
-                    />
-                  </a>
-                </dd>
-              </div>
-            </dl>
           </div>
         </div>
       </section>
@@ -294,9 +264,9 @@ export default function AboutPage() {
             <div className={styles.sectionRail}>
               <h2 id="about-links-heading" className={styles.sectionKicker}>
                 <span className={styles.sectionIndex}>03</span>
-                <span>Elsewhere</span>
+                <span>Get in Touch</span>
               </h2>
-              <p className={styles.railNote}>Selected links &amp; contact</p>
+              <p className={styles.railNote}>Direct links &amp; studio</p>
             </div>
 
             <div className={styles.sectionBody}>

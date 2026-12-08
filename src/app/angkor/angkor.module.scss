@@ -1924,7 +1924,7 @@ $gutter: clamp(18px, 3.4vw, 40px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 28px;
+  min-width: 44px;
   min-height: 44px;
   font-size: 0.875rem;
   color: var(--fb-ink-2);
@@ -1932,7 +1932,7 @@ $gutter: clamp(18px, 3.4vw, 40px);
   transition: color 0.25s $ease;
 
   @include md-up {
-    min-width: 36px;
+    min-width: 44px;
   }
 
   &:hover:not(:disabled) {

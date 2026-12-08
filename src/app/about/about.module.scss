@@ -33,9 +33,9 @@
       pointer-events: none;
       background: linear-gradient(
         to left,
-        rgba(9, 10, 11, 0.74) 0%,
-        rgba(9, 10, 11, 0.44) 48%,
-        rgba(9, 10, 11, 0) 76%
+        rgba(9, 10, 11, 0.86) 0%,
+        rgba(9, 10, 11, 0.62) 48%,
+        rgba(9, 10, 11, 0) 78%
       );
     }
   }
@@ -459,7 +459,11 @@
   }
 }
 
-// Section 03: Beyond work — simple autoplay slideshow
+// Section 03: Beyond work — user-controlled photography showcase
+.slideshowShell {
+  width: 100%;
+}
+
 .slideshow {
   position: relative;
   inline-size: 100%;
@@ -476,7 +480,7 @@
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-    z-index: 3;
+    z-index: 4;
     border: 1px solid rgba(248, 246, 242, 0.14);
   }
 
@@ -494,7 +498,7 @@
   pointer-events: none;
   color: #ffffff;
   text-decoration: none;
-  transition: opacity 0.9s var(--ease-settle);
+  transition: opacity 0.45s var(--ease-settle);
 
   &:focus-visible {
     outline: 2px solid #f8f6f2;
@@ -516,28 +520,100 @@
 .slideScrim {
   position: absolute;
   inset: auto 0 0 0;
-  height: 36%;
+  height: 40%;
   z-index: 1;
   pointer-events: none;
   background: linear-gradient(
     to top,
-    rgba(0, 0, 0, 0.64) 0%,
-    rgba(0, 0, 0, 0.18) 58%,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.24) 58%,
     rgba(0, 0, 0, 0) 100%
   );
 }
 
-.slideLabel {
+.slideFooter {
   position: absolute;
-  inset-inline-start: clamp(16px, 2.2vw, 24px);
-  inset-block-end: clamp(14px, 2vw, 22px);
-  z-index: 2;
+  inset-inline: clamp(14px, 2.2vw, 22px);
+  inset-block-end: clamp(12px, 1.8vw, 18px);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.slideMetaLink {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: var(--tap);
+  padding-inline: 2px;
   font-family: var(--font-kertas-sans);
   font-size: clamp(0.8125rem, 0.78rem + 0.14vw, 0.9375rem);
   font-weight: 500;
   letter-spacing: 0.01em;
-  color: rgba(248, 246, 242, 0.92);
+  color: rgba(248, 246, 242, 0.94);
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.65);
+  transition: color var(--dur-fast) var(--ease-settle);
+
+  svg {
+    transition: transform var(--dur-fast) var(--ease-settle);
+  }
+
+  &:hover {
+    color: #ffffff;
+
+    svg {
+      transform: translateX(3px);
+    }
+  }
+}
+
+.slideControls {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.slideCounter {
+  font-family: var(--font-kertas-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(248, 246, 242, 0.76);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
+  margin-inline-end: 4px;
+}
+
+.slideControlBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--tap);
+  min-block-size: var(--tap);
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(248, 246, 242, 0.24);
+  background: rgba(9, 10, 11, 0.56);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #f8f6f2;
+  transition:
+    background-color var(--dur-fast) var(--ease-settle),
+    border-color var(--dur-fast) var(--ease-settle),
+    transform var(--dur-fast) var(--ease-settle);
+
+  &:hover {
+    background: rgba(9, 10, 11, 0.82);
+    border-color: rgba(248, 246, 242, 0.48);
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
 }
 
 // Section 04: Elsewhere

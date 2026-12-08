@@ -464,6 +464,7 @@ function RailPlatePanel({
       <button
         type="button"
         data-cursor="view"
+        data-plate-index={plate.index}
         aria-haspopup="dialog"
         aria-label={`Open plate ${plate.frameCode}: ${plate.location}`}
         className={styles.plateBtn}
@@ -555,6 +556,7 @@ function StackedDiptychPanel({
           <button
             type="button"
             data-cursor="view"
+            data-plate-index={plate.index}
             aria-haspopup="dialog"
             aria-label={`Open plate ${plate.frameCode}: ${plate.location}`}
             className={styles.stackPlateBtn}
@@ -620,6 +622,19 @@ export function ManasluBook() {
     null,
   );
   const [isSheetMode, setIsSheetMode] = useState(false);
+
+  // URL as Source of Truth: open directly to ?plate=N on deep link
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get("plate");
+    if (!raw) return;
+    const parsed = Number.parseInt(raw, 10);
+    if (Number.isFinite(parsed) && parsed >= 1 && parsed <= MANASLU_PLATES.length) {
+      const raf = window.requestAnimationFrame(() => {
+        setActiveLightboxIndex(parsed - 1);
+      });
+      return () => window.cancelAnimationFrame(raf);
+    }
+  }, []);
 
   // Warm upcoming plates along the horizontal rail so brisk scrolling never hits blank frames
   useRailImagePreload(MANASLU_RAIL_PRELOAD_ITEMS, activePlateNum - 1, {
@@ -1019,20 +1034,6 @@ export function ManasluBook() {
             />
           )}
 
-          <StickyDayPanel
-            panelRef={stickyPanelRef}
-            day={activeDay}
-            days={MANASLU_DAYS}
-            visible={inDays}
-            mobileOpen={showMobileDrawer}
-            onCloseMobile={() => setMobileNotesOpen(false)}
-            onSelectDay={(id) => {
-              setMobileNotesOpen(false);
-              scrollToPanel(id);
-            }}
-            reduceMotion={reduceMotion}
-          />
-
           <div
             ref={viewportRef}
             className={`${styles.bookScroller} ${
@@ -1322,6 +1323,20 @@ export function ManasluBook() {
               </footer>
             </motion.div>
           </div>
+
+          <StickyDayPanel
+            panelRef={stickyPanelRef}
+            day={activeDay}
+            days={MANASLU_DAYS}
+            visible={inDays}
+            mobileOpen={showMobileDrawer}
+            onCloseMobile={() => setMobileNotesOpen(false)}
+            onSelectDay={(id) => {
+              setMobileNotesOpen(false);
+              scrollToPanel(id);
+            }}
+            reduceMotion={reduceMotion}
+          />
 
           {/* ── BOTTOM RUNNING FOLIO BAR (LIGHT GALLERY CHROME) ── */}
           <nav

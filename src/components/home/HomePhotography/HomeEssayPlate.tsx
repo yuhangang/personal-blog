@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import styles from "./HomePhotography.module.scss";
+
+const HOVER_INTENT_MS = 140;
 
 export interface HomeEssayPlateProps {
   title: string;
@@ -31,6 +33,7 @@ export default function HomeEssayPlate({
 }: HomeEssayPlateProps) {
   const [isHovered, setIsHovered] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const hoverTimerRef = useRef<number | null>(null);
 
   const mediaStyle = imagePosition
     ? ({ "--media-position": imagePosition } as CSSProperties)
@@ -39,14 +42,32 @@ export default function HomeEssayPlate({
     ? ({ "--video-pillarbox": videoPillarbox } as CSSProperties)
     : undefined;
 
+  useEffect(() => {
+    return () => {
+      if (hoverTimerRef.current !== null) {
+        window.clearTimeout(hoverTimerRef.current);
+      }
+    };
+  }, []);
+
   const handleMouseEnter = () => {
-    setIsHovered(true);
     if (!videoRef.current) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    videoRef.current.play().catch(() => {});
+    if (hoverTimerRef.current !== null) {
+      window.clearTimeout(hoverTimerRef.current);
+    }
+    hoverTimerRef.current = window.setTimeout(() => {
+      hoverTimerRef.current = null;
+      setIsHovered(true);
+      videoRef.current?.play().catch(() => {});
+    }, HOVER_INTENT_MS);
   };
 
   const handleMouseLeave = () => {
+    if (hoverTimerRef.current !== null) {
+      window.clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
     setIsHovered(false);
     if (!videoRef.current) return;
     videoRef.current.pause();

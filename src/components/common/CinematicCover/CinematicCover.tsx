@@ -167,7 +167,7 @@ export default function CinematicCover({
               fill
               // On portrait phones the 16:9 poster fills a 3:4 frame by height,
               // so it renders at roughly 240vw wide.
-              sizes="(max-width: 768px) and (orientation: portrait) 240vw, 100vw"
+              sizes="(max-width: 767px) and (orientation: portrait) 240vw, 100vw"
               loading={isCover ? "eager" : undefined}
               fetchPriority={isCover ? "high" : undefined}
               className={styles.poster}
@@ -241,7 +241,12 @@ export default function CinematicCover({
               {isPlaying ? (
                 <Pause size={14} strokeWidth={1.75} aria-hidden="true" />
               ) : (
-                <Play size={14} strokeWidth={1.75} aria-hidden="true" />
+                <Play
+                  size={14}
+                  strokeWidth={1.75}
+                  className={styles.playIcon}
+                  aria-hidden="true"
+                />
               )}
               <span className={styles.playbackLabel}>
                 {isPlaying ? "Pause" : "Play"}

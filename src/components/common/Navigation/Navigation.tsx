@@ -24,7 +24,10 @@ export default function Navigation() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLElement>(null);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const isOpeningRef = useRef(false);
+  const scrolledPastRef = useRef(false);
+  const skipFocusReturnRef = useRef(false);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [overDarkSurface, setOverDarkSurface] = useState(false);
@@ -48,6 +51,8 @@ export default function Navigation() {
   useEffect(() => {
     if (isHidden) return;
 
+    const HYSTERESIS_PX = 12;
+
     const handleScroll = () => {
       const coverEl = document.querySelector<HTMLElement>("[data-nav-cover]");
       if (coverEl) {
@@ -55,6 +60,7 @@ export default function Navigation() {
         // A fixed cover sits behind the nav for the whole page, so the nav
         // stays transparent instead of switching to the frosted bar.
         if (coverMode === "fixed") {
+          scrolledPastRef.current = false;
           setOverHeroCover(true);
           setScrolledPastHero(false);
           return;
@@ -63,7 +69,11 @@ export default function Navigation() {
           coverMode === "sticky"
             ? Math.max(coverEl.offsetHeight - 72, 240)
             : Math.max(coverEl.offsetHeight * 0.65, 240);
-        const pastCover = window.scrollY >= threshold;
+        const y = window.scrollY;
+        const pastCover = scrolledPastRef.current
+          ? y > threshold - HYSTERESIS_PX
+          : y >= threshold + HYSTERESIS_PX;
+        scrolledPastRef.current = pastCover;
         setOverHeroCover(!pastCover);
         setScrolledPastHero(pastCover);
         if (isHome && !pastCover) {
@@ -71,7 +81,10 @@ export default function Navigation() {
         }
       } else {
         setOverHeroCover(false);
-        setScrolledPastHero(window.scrollY > 24);
+        const y = window.scrollY;
+        const past = scrolledPastRef.current ? y > 16 : y > 32;
+        scrolledPastRef.current = past;
+        setScrolledPastHero(past);
       }
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -125,17 +138,20 @@ export default function Navigation() {
     };
   }, [pathname, isHidden, isHome]);
 
-  const closeMenu = useCallback(() => {
+  const closeMenu = useCallback((immediate = false) => {
     const dialog = dialogRef.current;
     const scroller = scrollerRef.current;
     if (!dialog?.open) return;
 
     isOpeningRef.current = false;
-    if (scroller) {
-      scroller.scrollTo({ left: 0, behavior: "auto" });
-    } else {
+    if (immediate || !scroller) {
+      skipFocusReturnRef.current = immediate;
       dialog.close();
+      return;
     }
+
+    skipFocusReturnRef.current = false;
+    scroller.scrollTo({ left: 0, behavior: "auto" });
   }, []);
 
   // Wire up scroll-snap drawer state observation, Escape handling,
@@ -207,9 +223,19 @@ export default function Navigation() {
     const dialog = dialogRef.current;
     const scroller = scrollerRef.current;
     const sheet = sheetRef.current;
-    if (!dialog || !scroller || !sheet || dialog.open) return;
+    if (!dialog || !scroller || !sheet) return;
+
+    // Interruptible drawer: if tapped mid-close while dialog is still open,
+    // smoothly retarget back to the open snap stop instead of dropping the tap.
+    if (dialog.open) {
+      isOpeningRef.current = true;
+      setMenuOpen(true);
+      scroller.scrollTo({ left: sheet.offsetWidth, behavior: "auto" });
+      return;
+    }
 
     isOpeningRef.current = true;
+    skipFocusReturnRef.current = false;
     dialog.showModal();
     setMenuOpen(true);
     lenis?.stop();
@@ -232,12 +258,17 @@ export default function Navigation() {
     }
     setMenuOpen(false);
     lenis?.start();
+
+    if (!skipFocusReturnRef.current) {
+      menuTriggerRef.current?.focus({ preventScroll: true });
+    }
+    skipFocusReturnRef.current = false;
   }, [lenis]);
 
   const handleDialogClick = useCallback(
     (event: React.MouseEvent<HTMLDialogElement>) => {
       if (sheetRef.current && !sheetRef.current.contains(event.target as Node)) {
-        closeMenu();
+        closeMenu(false);
       }
     },
     [closeMenu]
@@ -245,7 +276,12 @@ export default function Navigation() {
 
   const handleLinkClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-      closeMenu();
+      const isSamePageAnchor =
+        (href === "/" && isHome) ||
+        href.startsWith("#") ||
+        (isHome && href.startsWith("/#"));
+
+      closeMenu(!isSamePageAnchor);
 
       if (href === "/" && isHome) {
         e.preventDefault();
@@ -323,6 +359,7 @@ export default function Navigation() {
             </ul>
 
             <button
+              ref={menuTriggerRef}
               type="button"
               className={styles.menuTrigger}
               onClick={openMenu}
@@ -360,7 +397,7 @@ export default function Navigation() {
               <button
                 type="button"
                 className={styles.closeBtn}
-                onClick={closeMenu}
+                onClick={() => closeMenu(false)}
                 aria-label="Close navigation menu"
                 autoFocus
               >
@@ -392,7 +429,7 @@ export default function Navigation() {
                             : undefined
                         }
                         className={styles.drawerLink}
-                        onClick={closeMenu}
+                        onClick={() => closeMenu(true)}
                       >
                         {item.label}
                       </a>
@@ -417,7 +454,7 @@ export default function Navigation() {
               <a
                 href="mailto:contact@yuhangang.com"
                 className={styles.socialLink}
-                onClick={closeMenu}
+                onClick={() => closeMenu(true)}
               >
                 Email
               </a>
@@ -428,7 +465,7 @@ export default function Navigation() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.socialLink}
-                  onClick={closeMenu}
+                  onClick={() => closeMenu(true)}
                 >
                   {social.platform}
                 </a>
