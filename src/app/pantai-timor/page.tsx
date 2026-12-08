@@ -1,9 +1,9 @@
 "use client";
 
 import {
-  AnimatePresence,
   useMotionTemplate,
   useMotionValue,
+  useReducedMotion,
   useSpring,
   useTransform,
 } from "framer-motion";
@@ -12,7 +12,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 
 import { Navbar } from "./components/Navbar";
 import { AnimatedTitle } from "./components/AnimatedTitle";
-import { LoadingScreen } from "./components/LoadingScreen";
 import { Lightbox } from "./components/Lightbox";
 import { EditorialBook } from "./components/EditorialBook";
 import styles from "./pantai-timor.module.scss";
@@ -23,10 +22,11 @@ const inter = Inter({
 });
 
 export default function PantaiTimorRedesign() {
+  const reduceMotion = useReducedMotion();
   const [activeImageIndex, setActiveImageIndex] = useState<number | null>(null);
   const [isGridView, setIsGridView] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [pastCover, setPastCover] = useState(false);
 
   const spacerRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLDivElement>(null);
@@ -41,10 +41,6 @@ export default function PantaiTimorRedesign() {
   // Normalized 0 → 1 progress across the inline Cover (Hero) sticky dwell on
   // desktop, or horizontal swipe away from the Cover on mobile.
   const heroProgressMV = useMotionValue(0);
-
-  const handleVideoReady = useCallback(() => {
-    setIsLoaded(true);
-  }, []);
 
   useLayoutEffect(() => {
     const updatePos = () => {
@@ -72,7 +68,7 @@ export default function PantaiTimorRedesign() {
               }
             : prev.isSet
               ? prev.start
-              : { top: currentVh * 0.48 + 50, left: vw / 2 },
+              : { top: currentVh * 0.48 + 40, left: vw / 2 },
         end: endRect
           ? {
               top: endRect.top + endRect.height / 2,
@@ -80,7 +76,7 @@ export default function PantaiTimorRedesign() {
             }
           : prev.isSet
             ? prev.end
-            : { top: isMob ? 36 : 40, left: vw / 2 },
+            : { top: isMob ? 24 : 28, left: vw / 2 },
         isSet: true,
       }));
     };
@@ -135,10 +131,9 @@ export default function PantaiTimorRedesign() {
   }, [heroProgressMV]);
 
   // Title flight & horizontal parallax drift driven by the inline Cover's 0 → 1 progress
-  const navBgOpacity = useTransform(heroProgressMV, [0.75, 1], [0, 1]);
-  const titleScale = useTransform(heroProgressMV, [0, 0.88], [1, isMobile ? 0.58 : 0.18]);
-  const titleLetterSpacing = useTransform(heroProgressMV, [0, 0.88], ["-0.02em", "0.35em"]);
-  const titleX = useTransform(heroProgressMV, [0, 0.44, 0.88], ["-50%", "-55%", "-50%"]);
+  const titleScale = useTransform(heroProgressMV, [0, 0.88], [1, isMobile ? 0.44 : 0.14]);
+  const titleLetterSpacing = useTransform(heroProgressMV, [0, 0.88], ["-0.02em", "0.28em"]);
+  const titleX = useTransform(heroProgressMV, [0, 0.44, 0.88], ["-50%", "-54%", "-50%"]);
   const titleY = useTransform(heroProgressMV, [0, 0.88], ["-50%", "-50%"]);
   const titleLeft = useTransform(heroProgressMV, [0, 0.88], [anchors.start.left, anchors.end.left]);
   const titleTop = useTransform(heroProgressMV, [0, 0.88], [anchors.start.top, anchors.end.top]);
@@ -146,18 +141,22 @@ export default function PantaiTimorRedesign() {
   const secondaryDriftPx = useTransform(heroProgressMV, [0, 0.42], [0, -72]);
   const secondaryTitleX = useMotionTemplate`calc(-50% + ${secondaryDriftPx}px)`;
 
-  const entryProgress = useSpring(0, { stiffness: 45, damping: 20 });
+  const entryProgress = useSpring(reduceMotion ? 1 : 0, { stiffness: 95, damping: 24 });
 
   useEffect(() => {
-    if (anchors.isSet && isLoaded) {
-      const timer = setTimeout(() => entryProgress.set(1), 200);
+    if (reduceMotion) {
+      entryProgress.jump(1);
+      return;
+    }
+    if (anchors.isSet) {
+      const timer = setTimeout(() => entryProgress.set(1), 40);
       return () => clearTimeout(timer);
     }
-  }, [anchors.isSet, isLoaded, entryProgress]);
+  }, [anchors.isSet, entryProgress, reduceMotion]);
 
-  const entryY = useTransform(entryProgress, [0, 1], [50, 0]);
+  const entryY = useTransform(entryProgress, [0, 1], [24, 0]);
   const entryOpacity = useTransform(entryProgress, [0, 1], [0, 1]);
-  const entryBlur = useTransform(entryProgress, [0, 1], [12, 0]);
+  const entryBlur = useTransform(entryProgress, [0, 1], [4, 0]);
   const navTitleOpacity = useTransform(heroProgressMV, [0.55, 0.88], [0, 1]);
 
   const titleOpacity = useTransform([entryOpacity, navTitleOpacity], ([entry, nav]: number[]) =>
@@ -174,19 +173,9 @@ export default function PantaiTimorRedesign() {
 
   return (
     <>
-      <AnimatePresence>{!isLoaded && <LoadingScreen key="loading" />}</AnimatePresence>
-
-      <main
-        className={`${inter.className} ${styles.main}`}
-        style={
-          {
-            opacity: isLoaded ? 1 : 0,
-            transition: "opacity 1s ease-in-out",
-          } as React.CSSProperties
-        }
-      >
+      <main className={`${inter.className} ${styles.main}`}>
         <Navbar
-          navBgOpacity={navBgOpacity}
+          pastCover={pastCover}
           navTitleOpacity={navTitleOpacity}
           navRef={navRef}
         />
@@ -198,7 +187,7 @@ export default function PantaiTimorRedesign() {
           isLightboxOpen={activeImageIndex !== null}
           heroProgressMV={heroProgressMV}
           spacerRef={spacerRef}
-          onVideoReady={handleVideoReady}
+          onPastCoverChange={setPastCover}
           scrollToPlateRef={scrollToPlateRef}
         />
 
@@ -211,20 +200,18 @@ export default function PantaiTimorRedesign() {
         />
       </main>
 
-      {isLoaded && (
-        <AnimatedTitle
-          titleScale={titleScale}
-          titleX={titleX}
-          finalTitleY={finalTitleY}
-          titleLeft={titleLeft}
-          titleTop={titleTop}
-          titleOpacity={titleOpacity}
-          finalTitleBlur={finalTitleBlur}
-          titleLetterSpacing={titleLetterSpacing}
-          secondaryHeroOpacity={secondaryTitleOpacity}
-          secondaryTitleX={secondaryTitleX}
-        />
-      )}
+      <AnimatedTitle
+        titleScale={titleScale}
+        titleX={titleX}
+        finalTitleY={finalTitleY}
+        titleLeft={titleLeft}
+        titleTop={titleTop}
+        titleOpacity={titleOpacity}
+        finalTitleBlur={finalTitleBlur}
+        titleLetterSpacing={titleLetterSpacing}
+        secondaryHeroOpacity={secondaryTitleOpacity}
+        secondaryTitleX={secondaryTitleX}
+      />
     </>
   );
 }

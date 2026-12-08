@@ -1,5 +1,6 @@
 "use client";
 
+import { motion, useTransform, type MotionValue } from "framer-motion";
 import {
   ANGKOR_COPY,
   type AngkorChapter,
@@ -12,6 +13,9 @@ interface AngkorSitePlanProps {
   activeChapterId: AngkorChapterId;
   onSelectChapter: (id: AngkorChapterId) => void;
   onFocusPrologue?: () => void;
+  scrollYProgress: MotionValue<number>;
+  visibilityRange: [number, number];
+  parallaxEnabled: boolean;
 }
 
 /**
@@ -23,7 +27,29 @@ export function AngkorSitePlan({
   activeChapterId,
   onSelectChapter,
   onFocusPrologue,
+  scrollYProgress,
+  visibilityRange = [0, 0.2],
+  parallaxEnabled = false,
 }: AngkorSitePlanProps) {
+  const [rangeStart, rangeEnd] = visibilityRange;
+  const safeEnd = rangeEnd > rangeStart + 0.001 ? rangeEnd : rangeStart + 0.01;
+
+  const headingX = useTransform(
+    scrollYProgress,
+    [rangeStart, safeEnd],
+    [24, -20],
+  );
+  const planX = useTransform(
+    scrollYProgress,
+    [rangeStart, safeEnd],
+    [14, -14],
+  );
+  const ledgerX = useTransform(
+    scrollYProgress,
+    [rangeStart, safeEnd],
+    [32, -10],
+  );
+
   return (
     <div className={styles.prologueInner}>
       <div className={styles.prologueTop}>
@@ -33,14 +59,20 @@ export function AngkorSitePlan({
         </span>
       </div>
 
-      <div className={styles.prologueTitleBlock}>
+      <motion.div
+        className={styles.prologueTitleBlock}
+        style={parallaxEnabled ? { x: headingX } : undefined}
+      >
         <h2 className={styles.prologueHeading}>
           {ANGKOR_COPY.prologue.heading}
         </h2>
         <p className={styles.prologueLead}>{ANGKOR_COPY.prologue.lead}</p>
-      </div>
+      </motion.div>
 
-      <div className={styles.sitePlanFrame}>
+      <motion.div
+        className={styles.sitePlanFrame}
+        style={parallaxEnabled ? { x: planX } : undefined}
+      >
         <svg
           viewBox="0 0 460 448"
           className={styles.sitePlanSvg}
@@ -60,7 +92,7 @@ export function AngkorSitePlan({
             y1="24"
             x2="224"
             y2="424"
-            stroke="rgba(29, 26, 22, 0.08)"
+            stroke="rgba(244, 240, 232, 0.08)"
             strokeDasharray="3 5"
           />
           <line
@@ -68,7 +100,7 @@ export function AngkorSitePlan({
             y1="186"
             x2="416"
             y2="186"
-            stroke="rgba(29, 26, 22, 0.08)"
+            stroke="rgba(244, 240, 232, 0.08)"
             strokeDasharray="3 5"
           />
           <line
@@ -76,7 +108,7 @@ export function AngkorSitePlan({
             y1="356"
             x2="416"
             y2="356"
-            stroke="rgba(29, 26, 22, 0.08)"
+            stroke="rgba(244, 240, 232, 0.08)"
             strokeDasharray="3 5"
           />
 
@@ -116,8 +148,8 @@ export function AngkorSitePlan({
               y="62"
               width="108"
               height="32"
-              fill="rgba(29, 26, 22, 0.035)"
-              stroke="rgba(29, 26, 22, 0.34)"
+              fill="rgba(244, 240, 232, 0.04)"
+              stroke="rgba(244, 240, 232, 0.34)"
               strokeWidth="1"
             />
             <rect
@@ -126,7 +158,7 @@ export function AngkorSitePlan({
               width="12"
               height="12"
               fill="none"
-              stroke="rgba(29, 26, 22, 0.42)"
+              stroke="rgba(244, 240, 232, 0.44)"
               strokeWidth="0.9"
             />
           </g>
@@ -135,7 +167,7 @@ export function AngkorSitePlan({
           <path
             d="M 176 356 L 224 382 L 244 356 L 224 260 L 224 186 L 266 146 L 298 186 L 340 120 L 372 78"
             fill="none"
-            stroke="rgba(184, 82, 39, 0.38)"
+            stroke="rgba(223, 123, 71, 0.48)"
             strokeWidth="1.15"
             strokeDasharray="3 4"
           />
@@ -148,7 +180,7 @@ export function AngkorSitePlan({
               width="152"
               height="152"
               fill="none"
-              stroke="rgba(29, 26, 22, 0.2)"
+              stroke="rgba(244, 240, 232, 0.22)"
               strokeWidth="1"
             />
             <rect
@@ -156,8 +188,8 @@ export function AngkorSitePlan({
               y="118"
               width="136"
               height="136"
-              fill="rgba(29, 26, 22, 0.025)"
-              stroke="rgba(29, 26, 22, 0.52)"
+              fill="rgba(244, 240, 232, 0.03)"
+              stroke="rgba(244, 240, 232, 0.5)"
               strokeWidth="1.1"
             />
             <line
@@ -165,7 +197,7 @@ export function AngkorSitePlan({
               y1="110"
               x2="224"
               y2="262"
-              stroke="rgba(29, 26, 22, 0.16)"
+              stroke="rgba(244, 240, 232, 0.16)"
               strokeWidth="1"
             />
             <line
@@ -173,7 +205,7 @@ export function AngkorSitePlan({
               y1="186"
               x2="300"
               y2="186"
-              stroke="rgba(29, 26, 22, 0.16)"
+              stroke="rgba(244, 240, 232, 0.16)"
               strokeWidth="1"
             />
             <line
@@ -181,7 +213,7 @@ export function AngkorSitePlan({
               y1="146"
               x2="300"
               y2="146"
-              stroke="rgba(29, 26, 22, 0.14)"
+              stroke="rgba(244, 240, 232, 0.14)"
               strokeWidth="1"
             />
             <rect
@@ -189,8 +221,8 @@ export function AngkorSitePlan({
               y="174"
               width="24"
               height="24"
-              fill="rgba(29, 26, 22, 0.08)"
-              stroke="rgba(29, 26, 22, 0.65)"
+              fill="rgba(244, 240, 232, 0.09)"
+              stroke="rgba(244, 240, 232, 0.62)"
               strokeWidth="1.1"
             />
             <rect
@@ -199,7 +231,7 @@ export function AngkorSitePlan({
               width="12"
               height="12"
               fill="none"
-              stroke="rgba(29, 26, 22, 0.55)"
+              stroke="rgba(244, 240, 232, 0.52)"
               strokeWidth="0.9"
             />
             <rect
@@ -208,7 +240,7 @@ export function AngkorSitePlan({
               width="26"
               height="24"
               fill="none"
-              stroke="rgba(29, 26, 22, 0.36)"
+              stroke="rgba(244, 240, 232, 0.36)"
               strokeWidth="0.9"
             />
             <line
@@ -216,13 +248,13 @@ export function AngkorSitePlan({
               y1="254"
               x2="230"
               y2="254"
-              stroke="rgba(29, 26, 22, 0.72)"
+              stroke="rgba(244, 240, 232, 0.72)"
               strokeWidth="2"
             />
             <text
               x="148"
               y="102"
-              fill="rgba(29, 26, 22, 0.62)"
+              fill="rgba(244, 240, 232, 0.62)"
               fontSize="9.5"
               letterSpacing="0.14em"
               fontFamily="var(--font-kertas-sans)"
@@ -239,7 +271,7 @@ export function AngkorSitePlan({
               width="162"
               height="92"
               fill="none"
-              stroke="rgba(29, 26, 22, 0.22)"
+              stroke="rgba(244, 240, 232, 0.24)"
               strokeWidth="1"
             />
             <rect
@@ -247,8 +279,8 @@ export function AngkorSitePlan({
               y="320"
               width="136"
               height="72"
-              fill="rgba(29, 26, 22, 0.025)"
-              stroke="rgba(29, 26, 22, 0.52)"
+              fill="rgba(244, 240, 232, 0.03)"
+              stroke="rgba(244, 240, 232, 0.5)"
               strokeWidth="1.1"
             />
             <line
@@ -256,7 +288,7 @@ export function AngkorSitePlan({
               y1="356"
               x2="296"
               y2="356"
-              stroke="rgba(29, 26, 22, 0.28)"
+              stroke="rgba(244, 240, 232, 0.28)"
               strokeWidth="1"
             />
             <rect
@@ -264,8 +296,8 @@ export function AngkorSitePlan({
               y="338"
               width="14"
               height="10"
-              fill="rgba(184, 82, 39, 0.14)"
-              stroke="rgba(29, 26, 22, 0.4)"
+              fill="rgba(223, 123, 71, 0.2)"
+              stroke="rgba(244, 240, 232, 0.4)"
               strokeWidth="0.8"
             />
             <rect
@@ -274,7 +306,7 @@ export function AngkorSitePlan({
               width="14"
               height="10"
               fill="none"
-              stroke="rgba(29, 26, 22, 0.28)"
+              stroke="rgba(244, 240, 232, 0.28)"
               strokeWidth="0.8"
             />
             <rect
@@ -283,7 +315,7 @@ export function AngkorSitePlan({
               width="62"
               height="44"
               fill="none"
-              stroke="rgba(29, 26, 22, 0.45)"
+              stroke="rgba(244, 240, 232, 0.45)"
               strokeWidth="0.95"
             />
             <rect
@@ -291,20 +323,20 @@ export function AngkorSitePlan({
               y="344"
               width="24"
               height="24"
-              fill="rgba(29, 26, 22, 0.08)"
-              stroke="rgba(29, 26, 22, 0.65)"
+              fill="rgba(244, 240, 232, 0.09)"
+              stroke="rgba(244, 240, 232, 0.62)"
               strokeWidth="1"
             />
-            <circle cx="244" cy="356" r="2" fill="rgba(29, 26, 22, 0.72)" />
-            <circle cx="236" cy="348" r="1.2" fill="rgba(29, 26, 22, 0.5)" />
-            <circle cx="252" cy="348" r="1.2" fill="rgba(29, 26, 22, 0.5)" />
-            <circle cx="236" cy="364" r="1.2" fill="rgba(29, 26, 22, 0.5)" />
-            <circle cx="252" cy="364" r="1.2" fill="rgba(29, 26, 22, 0.5)" />
+            <circle cx="244" cy="356" r="2" fill="rgba(244, 240, 232, 0.72)" />
+            <circle cx="236" cy="348" r="1.2" fill="rgba(244, 240, 232, 0.5)" />
+            <circle cx="252" cy="348" r="1.2" fill="rgba(244, 240, 232, 0.5)" />
+            <circle cx="236" cy="364" r="1.2" fill="rgba(244, 240, 232, 0.5)" />
+            <circle cx="252" cy="364" r="1.2" fill="rgba(244, 240, 232, 0.5)" />
 
             <text
               x="148"
               y="302"
-              fill="rgba(29, 26, 22, 0.62)"
+              fill="rgba(244, 240, 232, 0.62)"
               fontSize="9.5"
               letterSpacing="0.14em"
               fontFamily="var(--font-kertas-sans)"
@@ -343,8 +375,8 @@ export function AngkorSitePlan({
                   y2={leaderY}
                   stroke={
                     isActive
-                      ? "rgba(184, 82, 39, 0.55)"
-                      : "rgba(29, 26, 22, 0.2)"
+                      ? "rgba(223, 123, 71, 0.65)"
+                      : "rgba(244, 240, 232, 0.24)"
                   }
                   strokeWidth="0.75"
                 />
@@ -354,24 +386,24 @@ export function AngkorSitePlan({
                     cy={y}
                     r="10"
                     fill="none"
-                    stroke="#b85227"
+                    stroke="#df7b47"
                     strokeWidth="1"
-                    opacity="0.45"
+                    opacity="0.5"
                   />
                 )}
                 <circle
                   cx={x}
                   cy={y}
                   r={isActive ? 5 : 3.75}
-                  fill={isActive ? "#b85227" : "#faf8f5"}
-                  stroke={isActive ? "#b85227" : "#1d1a16"}
+                  fill={isActive ? "#df7b47" : "#12110f"}
+                  stroke={isActive ? "#df7b47" : "#f4f0e8"}
                   strokeWidth="1.2"
                 />
                 <text
                   x={labelX}
                   y={labelY}
                   textAnchor={align}
-                  fill={isActive ? "#b85227" : "rgba(29, 26, 22, 0.78)"}
+                  fill={isActive ? "#df7b47" : "rgba(244, 240, 232, 0.8)"}
                   fontSize="9.5"
                   fontWeight={isActive ? 600 : 400}
                   fontFamily="var(--font-kertas-sans)"
@@ -382,9 +414,13 @@ export function AngkorSitePlan({
             );
           })}
         </svg>
-      </div>
+      </motion.div>
 
-      <ol className={styles.chapterLedger} role="list">
+      <motion.ol
+        className={styles.chapterLedger}
+        role="list"
+        style={parallaxEnabled ? { x: ledgerX } : undefined}
+      >
         {chapters.map((chapter) => {
           const isActive = chapter.id === activeChapterId;
           return (
@@ -407,7 +443,7 @@ export function AngkorSitePlan({
             </li>
           );
         })}
-      </ol>
+      </motion.ol>
     </div>
   );
 }

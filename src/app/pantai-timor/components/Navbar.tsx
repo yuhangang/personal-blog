@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, MotionValue, useMotionTemplate, useTransform } from "framer-motion";
+import { motion, MotionValue } from "framer-motion";
 import { Cormorant_Garamond } from "next/font/google";
 import React from "react";
 import { ptTrack } from "@/utils/ga-events";
@@ -17,51 +17,65 @@ const cormorant = Cormorant_Garamond({
 });
 
 interface NavbarProps {
-  navBgOpacity: MotionValue<number>;
+  pastCover: boolean;
   navTitleOpacity: MotionValue<number>;
   navRef: React.RefObject<HTMLDivElement | null>;
 }
 
+function RollLabel({ text }: { text: string }) {
+  return (
+    <span className={styles.rollClip}>
+      <span className={styles.rollText}>{text}</span>
+      <span className={styles.rollClone} aria-hidden="true">
+        {text}
+      </span>
+    </span>
+  );
+}
+
 /**
  * Top chrome only: the way back to /gallery and the title the hero heading
- * lands on. No menu; the page is read top to bottom.
+ * lands on. Matches Manaslu's architectural bar height, hairline divider, and
+ * rolling link micro-interaction on Pantai Timor's dark coastal palette.
  */
-export const Navbar = ({ navBgOpacity, navTitleOpacity, navRef }: NavbarProps) => {
-  const navBackground = useMotionTemplate`linear-gradient(to bottom, rgba(16, 17, 15, ${useTransform(navBgOpacity, [0, 1], [0, 0.8])}) 0%, rgba(16, 17, 15, 0) 100%)`;
-
+export const Navbar = ({ pastCover, navTitleOpacity, navRef }: NavbarProps) => {
   return (
-    <motion.nav
-      initial={false}
-      style={{
-        background: navBackground,
-        paddingTop: "env(safe-area-inset-top, 0px)",
-      }}
-      className={styles.navbar}
+    <header
+      className={`${styles.navbar} ${pastCover ? styles.navbarScrolled : ""}`}
     >
-      <div className={styles["nav-left"]}>
-        <Link
-          href="/gallery"
-          className={styles["nav-back"]}
-          aria-label={PANTAI_TIMOR_COPY.navbar.backToGallery}
-          onClick={() => ptTrack.navClick("gallery")}
-        >
-          <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
-          <span className={styles["nav-back-label"]}>{PANTAI_TIMOR_COPY.navbar.gallery}</span>
-        </Link>
-      </div>
+      <div className={styles["navbar-inner"]}>
+        <div className={styles["nav-left"]}>
+          <Link
+            href="/gallery"
+            className={`${styles["nav-back"]} ${styles.rollTrigger}`}
+            aria-label={PANTAI_TIMOR_COPY.navbar.backToGallery}
+            onClick={() => ptTrack.navClick("gallery")}
+          >
+            <ArrowLeft
+              size={14}
+              strokeWidth={1.5}
+              className={styles["nav-back-icon"]}
+              aria-hidden="true"
+            />
+            <span className={styles["nav-back-label"]}>
+              <RollLabel text={PANTAI_TIMOR_COPY.navbar.gallery} />
+            </span>
+          </Link>
+        </div>
 
-      <div ref={navRef} className={styles["nav-center"]}>
-        <motion.span
-          aria-hidden="true"
-          style={{ opacity: navTitleOpacity }}
-          className={`${cormorant.className} ${styles["nav-title"]}`}
-        >
-          {PANTAI_TIMOR_COPY.navbar.title}
-        </motion.span>
-      </div>
+        <div ref={navRef} className={styles["nav-center"]}>
+          <motion.span
+            aria-hidden="true"
+            style={{ opacity: navTitleOpacity }}
+            className={`${cormorant.className} ${styles["nav-title"]}`}
+          >
+            {PANTAI_TIMOR_COPY.navbar.title}
+          </motion.span>
+        </div>
 
-      {/* Empty: balances the back link so the title stays centred. */}
-      <div className={styles["nav-right"]} />
-    </motion.nav>
+        {/* Empty: balances the back link so the title stays centred. */}
+        <div className={styles["nav-right"]} aria-hidden="true" />
+      </div>
+    </header>
   );
 };

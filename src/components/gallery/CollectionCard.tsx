@@ -1,12 +1,28 @@
 "use client";
 
-import React, { useState, useRef, type CSSProperties } from 'react';
+import React, {
+    useState,
+    useRef,
+    useSyncExternalStore,
+    type CSSProperties,
+} from 'react';
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { RevealImage } from '@/components/common/RevealImage/RevealImage';
 import styles from './CollectionCard.module.scss';
 import FilmNoiseOverlay from '@/components/create/ServiceIntro/FilmNoiseOverlay';
+
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
+function subscribeReducedMotion(onChange: () => void) {
+    const query = window.matchMedia(REDUCED_MOTION_QUERY);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+}
+
+function getReducedMotion() {
+    return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
 
 interface CollectionCardProps {
     title: string;
@@ -43,7 +59,11 @@ export default function CollectionCard({
 }: CollectionCardProps) {
     const [isHovered, setIsHovered] = useState(false);
     const videoRef = useRef<HTMLVideoElement>(null);
-    const prefersReducedMotion = useReducedMotion();
+    const prefersReducedMotion = useSyncExternalStore(
+        subscribeReducedMotion,
+        getReducedMotion,
+        () => false,
+    );
     const mediaStyle = imagePosition
         ? ({ '--media-position': imagePosition } as CSSProperties)
         : undefined;
@@ -71,13 +91,7 @@ export default function CollectionCard({
         const seriesCode = String(index + 1).padStart(2, '0');
 
         return (
-            <motion.div
-                className={styles.bandWrapper}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-8%" }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.7, delay: index * 0.08 }}
-            >
+            <div className={styles.bandWrapper}>
                 {/* An editorial plate: the photo stays clean apart from a cover-style
                     credit, and the words sit in a caption beneath it, as on the
                     site's page covers and the About bio. */}
@@ -144,18 +158,12 @@ export default function CollectionCard({
                         </div>
                     </article>
                 </Link>
-            </motion.div>
+            </div>
         );
     }
 
     return (
-        <motion.div
-            className={`${styles.cardWrapper} ${styles[size]}`}
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-10%" }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.8, delay: index * 0.1 }}
-        >
+        <div className={`${styles.cardWrapper} ${styles[size]}`}>
             <Link 
                 href={href} 
                 className={styles.card}
@@ -176,7 +184,7 @@ export default function CollectionCard({
                             ref={videoRef}
                             src={video}
                             style={videoStyle}
-                            className={`${styles.video} ${isHovered ? styles.visible : ''}`}
+                            className={`${styles.video} ${isHovered && !prefersReducedMotion ? styles.visible : ''}`}
                             muted
                             loop
                             playsInline
@@ -206,6 +214,6 @@ export default function CollectionCard({
                     <p className={styles.description}>{description}</p>
                 </div>
             </Link>
-        </motion.div>
+        </div>
     );
 }

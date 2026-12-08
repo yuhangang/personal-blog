@@ -54,13 +54,13 @@ const ANGKOR_THEME_VARS = {
   "--pv-ink-3": "rgba(244, 240, 232, 0.5)",
   "--pv-rule": "rgba(244, 240, 232, 0.12)",
   "--pv-accent": "#df7b47",
-  "--pv-sheet-bg": "var(--kertas-ground, #faf8f5)",
-  "--pv-sheet-surface": "var(--kertas-parchment, #eeece7)",
-  "--pv-sheet-ink": "var(--dakwat, #1d1a16)",
-  "--pv-sheet-ink-2": "var(--dakwat-2, #45423d)",
-  "--pv-sheet-ink-3": "var(--dakwat-3, #6b6760)",
-  "--pv-sheet-rule": "rgba(29, 26, 22, 0.14)",
-  "--pv-sheet-accent": "#b85227",
+  "--pv-sheet-bg": "#0b0a09",
+  "--pv-sheet-surface": "#1b1916",
+  "--pv-sheet-ink": "#f4f0e8",
+  "--pv-sheet-ink-2": "rgba(244, 240, 232, 0.74)",
+  "--pv-sheet-ink-3": "rgba(244, 240, 232, 0.5)",
+  "--pv-sheet-rule": "rgba(244, 240, 232, 0.14)",
+  "--pv-sheet-accent": "#df7b47",
 } as CSSProperties;
 
 export function AngkorLightbox({

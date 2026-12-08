@@ -1,10 +1,11 @@
 @use '../../../styles/variables' as *;
 @use '../../../styles/mixins' as *;
 
-// Same dark cover palette as PageCover so both ends of the page read as one
-// photographic system.
-$cover-ink: #0e0f10;
-$cover-frame: #16181a;
+// Unified dark cinema ground matching /gallery's #05070c backdrop so the
+// curtains, mobile header band, and collections section below meet cleanly
+// with zero tonal seam.
+$cover-ink: #05070c;
+$cover-frame: #05070c;
 $cover-paper: #f8f6f2;
 
 .section {
@@ -29,6 +30,15 @@ $cover-paper: #f8f6f2;
 
 .media {
   --letterbox: clamp(28px, 11svh, 120px);
+  --curtain-size: 20%;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+// Shared stage for poster + video so both follow the exact same optical
+// scale settle on load without jumping when the video fades in.
+.mediaInner {
   position: absolute;
   inset: 0;
 }
@@ -46,7 +56,7 @@ $cover-paper: #f8f6f2;
 
 .video {
   opacity: 0;
-  transition: opacity 0.9s var(--ease-settle);
+  transition: opacity 0.4s var(--ease-settle);
 }
 
 .videoVisible {
@@ -160,6 +170,7 @@ $cover-paper: #f8f6f2;
 
   .media {
     --letterbox: 12%;
+    --curtain-size: 16%;
     position: relative;
     inset: auto;
     grid-row: 2;
@@ -281,6 +292,20 @@ $cover-paper: #f8f6f2;
   letter-spacing: -0.03em;
 }
 
+// Fixed-baseline reveal mask with generous descender + text-shadow room so
+// Caudex's calligraphic descenders (e.g. "y" in "Gallery") are never clipped.
+.headlineMask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  padding: 0.22em 0.3em 0.26em;
+  margin: -0.22em -0.3em -0.26em;
+}
+
+.headlineInner {
+  display: inline-block;
+}
+
 .subtitle {
   font-family: var(--font-kertas-sans);
   font-size: clamp(0.9375rem, 0.85rem + 0.35vw, 1.25rem);
@@ -312,23 +337,29 @@ $cover-paper: #f8f6f2;
   color: $cover-ink;
   text-decoration: none;
   transition:
-    background-color var(--dur-fast) var(--ease-settle),
-    transform var(--dur-fast) var(--ease-settle);
+    background-color 0.12s var(--ease-settle),
+    transform 0.09s var(--ease-settle);
 
   svg {
-    transition: transform var(--dur-fast) var(--ease-settle);
+    transition: transform 0.12s var(--ease-settle);
   }
 
-  &:hover {
-    background: #ffffff;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
+      transition-duration: 0.15s, 0.15s;
 
-    svg {
-      transform: translateX(2px);
+      svg {
+        transform: translateX(3px);
+        transition-duration: 0.15s;
+      }
     }
   }
 
   &:active {
-    transform: translateY(1px);
+    transform: translateY(1px) scale(0.985);
+    transition-duration: 0.09s;
   }
 
   &:focus-visible {
@@ -381,17 +412,22 @@ $cover-paper: #f8f6f2;
   color: rgba($cover-paper, 0.92);
   cursor: pointer;
   transition:
-    background-color var(--dur-fast) var(--ease-settle),
-    border-color var(--dur-fast) var(--ease-settle),
-    transform var(--dur-fast) var(--ease-settle);
+    background-color 0.12s var(--ease-settle),
+    border-color 0.12s var(--ease-settle),
+    transform 0.09s var(--ease-settle);
 
-  &:hover {
-    background: rgba($cover-ink, 0.44);
-    border-color: rgba($cover-paper, 0.44);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: rgba($cover-ink, 0.56);
+      border-color: rgba($cover-paper, 0.44);
+      transform: translateY(-1px);
+      transition-duration: 0.15s, 0.15s, 0.15s;
+    }
   }
 
   &:active {
-    transform: translateY(1px);
+    transform: translateY(1px) scale(0.985);
+    transition-duration: 0.09s;
   }
 
   &:focus-visible {
@@ -433,21 +469,28 @@ $cover-paper: #f8f6f2;
   }
 }
 
-// Cover variant: the page opens half open, the footage showing through the
-// middle 50% between solid black bars, which then slide off (top up, bottom
-// down) once on load. A long, even in-out curve keeps the slide visible and
-// smooth for its whole run; the keyframes animate transform only, so the
-// slide stays on the compositor while the page is still loading.
+// Cover variant: unified ~1.3s anamorphic aperture entrance on load.
+// The frame opens from a CinemaScope letterbox (20% top/bottom on desktop,
+// 16% on portrait phones in the exact same cinema ink so there is zero seam)
+// while the footage gently settles from 1.045x to 1x, the display headline
+// rises cleanly out of a baseline shutter, the subtitle settles in sequence,
+// and the bottom playback control arrives as the lower bar clears.
+// All animations are compositor-friendly (transform, opacity, clip-path) and
+// opt in via prefers-reduced-motion: no-preference.
 @media (prefers-reduced-motion: no-preference) {
   .cover {
+    .mediaInner {
+      animation: mediaSettle 1.3s var(--ease-settle) backwards;
+    }
+
     .letterboxTop,
     .letterboxBottom {
       display: block;
-      height: 25%;
-      background-color: #000;
-      animation-duration: 1.9s;
-      animation-timing-function: var(--ease-breathe);
-      animation-delay: 0.3s;
+      height: var(--curtain-size, 20%);
+      background-color: $cover-ink;
+      animation-duration: 1.15s;
+      animation-timing-function: var(--ease-settle);
+      animation-delay: 0.06s;
       animation-fill-mode: both;
     }
 
@@ -459,27 +502,62 @@ $cover-paper: #f8f6f2;
       animation-name: curtainDown;
     }
 
-    .header {
-      animation: headerRise 1s var(--ease-settle) 0.15s both;
+    .kicker {
+      animation: copySettle 0.65s var(--ease-settle) 0.06s backwards;
+    }
+
+    .headlineInner {
+      animation: headlineRise 0.88s var(--ease-settle) 0.06s backwards;
+    }
+
+    .subtitle {
+      animation: copySettle 0.7s var(--ease-settle) 0.28s backwards;
+    }
+
+    .action {
+      animation: copySettle 0.65s var(--ease-settle) 0.4s backwards;
+    }
+
+    .bottomRow {
+      animation: chromeSettle 0.62s var(--ease-settle) 0.54s backwards;
     }
   }
 }
 
-@keyframes curtainUp {
+@keyframes mediaSettle {
   from {
-    transform: translate3d(0, 0, 0);
+    transform: scale3d(1.045, 1.045, 1);
   }
   to {
-    transform: translate3d(0, -100%, 0);
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+@keyframes curtainUp {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  99% {
+    transform: translate3d(0, -101%, 0);
+    visibility: visible;
+  }
+  100% {
+    transform: translate3d(0, -101%, 0);
+    visibility: hidden;
   }
 }
 
 @keyframes curtainDown {
-  from {
+  0% {
     transform: translate3d(0, 0, 0);
   }
-  to {
-    transform: translate3d(0, 100%, 0);
+  99% {
+    transform: translate3d(0, 101%, 0);
+    visibility: visible;
+  }
+  100% {
+    transform: translate3d(0, 101%, 0);
+    visibility: hidden;
   }
 }
 
@@ -489,6 +567,42 @@ $cover-paper: #f8f6f2;
   }
   to {
     transform: scaleY(0);
+  }
+}
+
+@keyframes headlineRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, calc(100% + 0.32em), 0);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes copySettle {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes chromeSettle {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -506,5 +620,13 @@ $cover-paper: #f8f6f2;
 @media (prefers-reduced-motion: reduce) {
   .video {
     transition: none;
+  }
+
+  .action:hover,
+  .action:active,
+  .action:hover svg,
+  .playback:hover,
+  .playback:active {
+    transform: none;
   }
 }

@@ -41,14 +41,9 @@ $gutter: clamp(18px, 3.4vw, 40px);
   --angkor-focus: #{$stone-ink};
   min-height: 100svh;
   background-color: $obsidian-bg;
-  color: $light-ink;
+  color: $stone-ink;
   position: relative;
   transition: background-color 0.5s $ease;
-
-  &[data-polarity='light'] {
-    --angkor-focus: #{$light-ink};
-    background-color: $light-bg;
-  }
 
   :where(a, button, summary, [tabindex]):focus-visible {
     outline: 2px solid var(--angkor-focus);
@@ -56,8 +51,8 @@ $gutter: clamp(18px, 3.4vw, 40px);
   }
 
   ::selection {
-    background-color: $light-ink;
-    color: $light-bg;
+    background-color: $stone-ink;
+    color: $obsidian-bg;
   }
 }
 
@@ -265,6 +260,7 @@ $gutter: clamp(18px, 3.4vw, 40px);
 }
 
 .bookViewportShell {
+  --vp-w: 100vw;
   --nav-h: 48px;
   --folio-h: calc(48px + env(safe-area-inset-bottom, 0px));
   --rail-h: calc(100svh - var(--folio-h));
@@ -274,7 +270,12 @@ $gutter: clamp(18px, 3.4vw, 40px);
   height: 100svh;
   width: 100%;
   overflow: clip;
+  container-type: inline-size;
   transition: background-color 0.45s $ease;
+
+  @supports (width: 100cqi) {
+    --vp-w: 100cqi;
+  }
 
   @include md-up {
     --nav-h: 56px;
@@ -309,6 +310,15 @@ $gutter: clamp(18px, 3.4vw, 40px);
 
   &::-webkit-scrollbar {
     display: none;
+  }
+
+  // Match the hydrated desktop sticky mode during SSR so desktop never flashes
+  // a native horizontal scroll container before useLayoutEffect runs.
+  @include md-up {
+    @media (prefers-reduced-motion: no-preference) {
+      overflow: clip;
+      scroll-snap-type: none;
+    }
   }
 }
 
@@ -380,6 +390,22 @@ $gutter: clamp(18px, 3.4vw, 40px);
 .coverMedia {
   position: absolute;
   inset: 0;
+  overflow: clip;
+}
+
+.coverImageParallax {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+
+  // Match coverImgScale's initial value (1.06) on SSR so the cover image never
+  // pops/zooms when horizontal scroll parallax activates on desktop hydration.
+  @include md-up {
+    @media (prefers-reduced-motion: no-preference) {
+      transform: scale(1.06);
+    }
+  }
 }
 
 .coverImg {
@@ -459,12 +485,30 @@ $gutter: clamp(18px, 3.4vw, 40px);
 
 .coverTitle {
   margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(4px, 0.8vh, 10px);
   font-family: var(--font-kertas-serif);
   font-size: clamp(3.3rem, 11vw, 7rem);
   font-weight: 700;
   line-height: 0.92;
   letter-spacing: -0.03em;
   color: $stone-ink;
+}
+
+.coverNativeTitle {
+  font-family: var(--font-khmer), serif;
+  font-size: clamp(1.15rem, 3.8vw, 1.55rem);
+  font-weight: 500;
+  line-height: 1.35;
+  min-height: 1.35em;
+  letter-spacing: 0;
+  color: $stone-ink-2;
+
+  @include md-up {
+    font-size: clamp(1.3rem, 1.9vw, 1.85rem);
+  }
 }
 
 .coverSubtitle {
@@ -555,10 +599,10 @@ $gutter: clamp(18px, 3.4vw, 40px);
    ========================================================================== */
 
 .railProloguePanel {
-  width: 100vw;
-  background-color: $light-paper;
-  color: $light-ink;
-  border-right: 1px solid $light-rule;
+  width: var(--vp-w, 100vw);
+  background-color: $stone-bg;
+  color: $stone-ink;
+  border-right: 1px solid $stone-rule;
 
   @include md-up {
     width: clamp(430px, 38vw, 550px);
@@ -587,15 +631,15 @@ $gutter: clamp(18px, 3.4vw, 40px);
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 10px;
-  border-bottom: 1px solid $light-rule;
+  border-bottom: 1px solid $stone-rule;
   font-family: var(--font-kertas-sans);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
-  color: $light-ink-3;
+  color: $stone-ink-3;
 }
 
 .prologueFolio {
-  color: $light-ink-2;
+  color: $stone-ink-2;
 }
 
 .prologueRegion {
@@ -615,7 +659,7 @@ $gutter: clamp(18px, 3.4vw, 40px);
   font-weight: 700;
   line-height: 1.04;
   letter-spacing: -0.02em;
-  color: $light-ink;
+  color: $stone-ink;
 }
 
 .prologueLead {
@@ -623,15 +667,15 @@ $gutter: clamp(18px, 3.4vw, 40px);
   font-family: var(--font-sans);
   font-size: 0.84rem;
   line-height: 1.52;
-  color: $light-ink-2;
+  color: $stone-ink-2;
   max-width: 48ch;
   text-wrap: pretty;
 }
 
 .sitePlanFrame {
   width: 100%;
-  border: 1px solid $light-rule;
-  background-color: #f4f1ea;
+  border: 1px solid $stone-rule;
+  background-color: #161512;
   padding: 8px 10px;
   flex: 0 1 auto;
   min-height: 0;
@@ -648,7 +692,7 @@ $gutter: clamp(18px, 3.4vw, 40px);
 }
 
 .planCompass {
-  color: rgba(29, 26, 22, 0.56);
+  color: rgba(244, 240, 232, 0.56);
 }
 
 .planNode {
@@ -664,7 +708,7 @@ $gutter: clamp(18px, 3.4vw, 40px);
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid $light-rule;
+  border-top: 1px solid $stone-rule;
 }
 
 .ledgerBtn {
@@ -676,8 +720,8 @@ $gutter: clamp(18px, 3.4vw, 40px);
   align-items: baseline;
   gap: 10px;
   text-align: left;
-  border-bottom: 1px solid $light-rule-soft;
-  color: $light-ink-2;
+  border-bottom: 1px solid $stone-rule-soft;
+  color: $stone-ink-2;
   touch-action: manipulation;
   transition: color 0.25s $ease;
 
@@ -687,14 +731,14 @@ $gutter: clamp(18px, 3.4vw, 40px);
 
   &:hover,
   &.ledgerBtnActive {
-    color: $light-ink;
+    color: $stone-ink;
 
     .ledgerRoman {
-      color: $accent-light;
+      color: $accent-dark;
     }
 
     .ledgerSanctuary {
-      color: $light-ink;
+      color: $stone-ink;
     }
 
     .ledgerArrow {
@@ -708,7 +752,7 @@ $gutter: clamp(18px, 3.4vw, 40px);
   font-family: var(--font-kertas-serif);
   font-size: 0.78rem;
   font-weight: 700;
-  color: $light-ink-3;
+  color: $stone-ink-3;
   transition: color 0.25s $ease;
 }
 
@@ -716,7 +760,7 @@ $gutter: clamp(18px, 3.4vw, 40px);
   font-family: var(--font-kertas-sans);
   font-size: 0.875rem;
   font-weight: 500;
-  color: $light-ink;
+  color: $stone-ink;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -725,14 +769,14 @@ $gutter: clamp(18px, 3.4vw, 40px);
 .ledgerSanctuary {
   font-family: var(--font-kertas-sans);
   font-size: 0.72rem;
-  color: $light-ink-3;
+  color: $stone-ink-3;
   white-space: nowrap;
 }
 
 .ledgerArrow {
   font-size: 0.75rem;
-  color: $light-ink;
-  opacity: 0.28;
+  color: $stone-ink;
+  opacity: 0.34;
   transition: opacity 0.3s $ease, transform 0.4s $ease;
 }
 
@@ -746,7 +790,7 @@ $gutter: clamp(18px, 3.4vw, 40px);
   z-index: 21;
   border: 0;
   padding: 0;
-  background: rgba(11, 10, 9, 0.28);
+  background: rgba(5, 4, 4, 0.56);
   cursor: default;
 
   @include md-up {
@@ -777,14 +821,15 @@ $gutter: clamp(18px, 3.4vw, 40px);
   transform: translateY(100%);
 
   @include md-up {
-    // Desktop (>= 768px): pinned flush to left edge
-    top: 0;
+    // Desktop (>= 768px): pinned flush below top bar, crisp 1px architectural divider
+    top: calc(var(--nav-h) + env(safe-area-inset-top, 0px));
     right: auto;
     bottom: var(--folio-h);
     width: var(--chapter-panel-w);
     max-height: none;
     border-top: none;
     border-right: 1px solid var(--sc-rule);
+    box-shadow: 16px 0 32px -24px rgba(29, 26, 22, 0.16);
     transform: translateX(-100%);
   }
 
@@ -838,6 +883,10 @@ $gutter: clamp(18px, 3.4vw, 40px);
   background-color: $stone-bg;
   color: $stone-ink;
 
+  @include md-up {
+    box-shadow: 16px 0 32px -24px rgba(0, 0, 0, 0.5);
+  }
+
   --sc-ink: #{$stone-ink};
   --sc-ink-2: #{$stone-ink-2};
   --sc-ink-3: #{$stone-ink-3};
@@ -865,8 +914,7 @@ $gutter: clamp(18px, 3.4vw, 40px);
 
   @include md-up {
     min-height: 100%;
-    padding: calc(78px + env(safe-area-inset-top, 0px)) clamp(24px, 2.4vw, 34px)
-      30px;
+    padding: clamp(24px, 3vh, 34px) clamp(24px, 2.4vw, 34px) 28px;
     justify-content: space-between;
     gap: 28px;
   }
@@ -1050,12 +1098,24 @@ $gutter: clamp(18px, 3.4vw, 40px);
 
   @include md-up {
     gap: 6px;
-    padding: 14px 0;
+    padding: 15px 0;
     border-top: 1px solid var(--sc-rule-soft);
+  }
+}
 
-    &:last-child {
-      padding-bottom: 0;
-    }
+.chapterNote {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--sc-ink-2);
+  text-wrap: pretty;
+
+  @include md-up {
+    padding-top: 15px;
+    border-top: 1px solid var(--sc-rule-soft);
+    font-size: 0.9375rem;
+    line-height: 1.62;
   }
 }
 
@@ -1087,28 +1147,45 @@ $gutter: clamp(18px, 3.4vw, 40px);
   font-weight: 450;
 }
 
-// Quiet vertical chapter separator column
+// Quiet vertical chapter separator column with vertical Roman numeral
 .chapterDivider {
   flex: 0 0 auto;
-  width: 18px;
+  width: 26px;
   height: var(--rail-h);
+  padding-top: calc(var(--nav-h) + env(safe-area-inset-top, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: clip;
   background-color: $light-paper;
   border-right: 1px solid $light-rule;
+  --div-ink: #{$light-ink-3};
 }
 
 .chapterDividerDark {
   background-color: $obsidian-bg;
   border-right-color: $stone-rule;
+  --div-ink: #{$stone-ink-3};
+}
+
+.chapterDividerLabel {
+  writing-mode: vertical-rl;
+  font-family: var(--font-kertas-serif);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  color: var(--div-ink);
+  user-select: none;
+  will-change: transform;
 }
 
 /* ==========================================================================
-   MATTED HORIZONTAL PLATE COLUMNS (TRUE ASPECT RATIOS · ZERO CROPPING)
+   MATTED HORIZONTAL PLATE COLUMNS (TRUE ASPECT RATIOS · LAYERED PARALLAX)
    ========================================================================== */
 
 .railPlatePanel {
-  --plate-max-w: calc(var(--vp-w, 100vw) - var(--chapter-panel-w) - 80px);
+  --plate-max-w: calc(var(--vp-w, 100vw) - var(--chapter-panel-w) - 84px);
   --plate-frame-h: min(
-    calc(var(--rail-h) - 124px),
+    calc(var(--rail-h) - 132px),
     calc(var(--plate-max-w) / var(--plate-ratio))
   );
   width: 100vw;
@@ -1116,9 +1193,9 @@ $gutter: clamp(18px, 3.4vw, 40px);
 
   @include md-up {
     width: auto;
-    min-width: 360px;
-    padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 14px)
-      clamp(16px, 1.8vw, 24px) 14px;
+    min-width: 380px;
+    padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 18px)
+      clamp(20px, 2vw, 28px) 16px;
   }
 
   &.panelObsidian {
@@ -1192,6 +1269,14 @@ $gutter: clamp(18px, 3.4vw, 40px);
     width: calc(var(--plate-frame-h) * var(--plate-ratio));
     background: var(--p-surface);
   }
+}
+
+.plateParallaxInner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
 }
 
 .plateImg {
@@ -1299,9 +1384,9 @@ $gutter: clamp(18px, 3.4vw, 40px);
   gap: 10px;
 
   @include md-up {
-    width: clamp(440px, 36vw, 560px);
-    padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 14px)
-      clamp(16px, 1.8vw, 24px) 14px;
+    width: clamp(460px, 38vw, 600px);
+    padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 18px)
+      clamp(20px, 2vw, 28px) 16px;
     gap: 12px;
   }
 }
@@ -1393,8 +1478,8 @@ $gutter: clamp(18px, 3.4vw, 40px);
 
   @include md-up {
     width: auto;
-    padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 14px)
-      clamp(16px, 1.8vw, 24px) 14px;
+    padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 18px)
+      clamp(20px, 2vw, 28px) 16px;
   }
 }
 
@@ -1493,8 +1578,8 @@ $gutter: clamp(18px, 3.4vw, 40px);
   align-items: center;
 
   @include md-up {
-    padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 14px)
-      clamp(18px, 2vw, 28px) 14px;
+    padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 18px)
+      clamp(20px, 2vw, 28px) 16px;
   }
 }
 
@@ -1585,8 +1670,8 @@ $gutter: clamp(18px, 3.4vw, 40px);
 
 .railColophonPanel {
   width: 86vw;
-  background-color: $light-paper;
-  color: $light-ink;
+  background-color: $stone-bg;
+  color: $stone-ink;
   padding: calc(74px + env(safe-area-inset-top, 0px)) clamp(22px, 3vw, 40px)
     28px;
   display: flex;
@@ -1611,7 +1696,7 @@ $gutter: clamp(18px, 3.4vw, 40px);
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: $light-ink-3;
+  color: $stone-ink-3;
 }
 
 .colophonTitle {
@@ -1620,7 +1705,7 @@ $gutter: clamp(18px, 3.4vw, 40px);
   font-size: clamp(1.85rem, 2.8vw, 2.45rem);
   font-weight: 700;
   line-height: 1.04;
-  color: $light-ink;
+  color: $stone-ink;
 }
 
 .colophonSpec {
@@ -1628,7 +1713,7 @@ $gutter: clamp(18px, 3.4vw, 40px);
   font-family: var(--font-kertas-sans);
   font-size: 0.875rem;
   line-height: 1.65;
-  color: $light-ink-2;
+  color: $stone-ink-2;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1638,7 +1723,7 @@ $gutter: clamp(18px, 3.4vw, 40px);
   align-items: flex-start;
   gap: 4px;
   padding-top: 16px;
-  border-top: 1px solid $light-rule;
+  border-top: 1px solid $stone-rule;
 }
 
 .colophonLink {
@@ -1648,12 +1733,12 @@ $gutter: clamp(18px, 3.4vw, 40px);
   min-height: var(--tap);
   font-family: var(--font-kertas-sans);
   font-size: 0.875rem;
-  color: $light-ink;
+  color: $stone-ink;
   touch-action: manipulation;
   transition: color 0.25s $ease;
 
   &:hover {
-    color: $accent-light;
+    color: $accent-dark;
   }
 }
 
@@ -1874,13 +1959,70 @@ $gutter: clamp(18px, 3.4vw, 40px);
   }
 }
 
+@keyframes nativePlateParallax {
+  from {
+    transform: translate3d(-14px, 0, 0);
+  }
+  to {
+    transform: translate3d(14px, 0, 0);
+  }
+}
+
+@keyframes nativeStackParallaxForward {
+  from {
+    transform: translate3d(-4%, 0, 0) scale(1.09);
+  }
+  to {
+    transform: translate3d(4%, 0, 0) scale(1.09);
+  }
+}
+
+@keyframes nativeStackParallaxReverse {
+  from {
+    transform: translate3d(4%, 0, 0) scale(1.09);
+  }
+  to {
+    transform: translate3d(-4%, 0, 0) scale(1.09);
+  }
+}
+
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bookScrollerNative {
+      .railPlatePanel .plateParallaxInner,
+      .pairItem .plateParallaxInner,
+      .friezeItem .plateParallaxInner {
+        animation: nativePlateParallax linear both;
+        animation-timeline: view(inline);
+        animation-range: entry 0% exit 100%;
+      }
+
+      .railStackItem:first-child .plateParallaxInner {
+        animation: nativeStackParallaxForward linear both;
+        animation-timeline: view(inline);
+        animation-range: entry 0% exit 100%;
+      }
+
+      .railStackItem:last-child .plateParallaxInner {
+        animation: nativeStackParallaxReverse linear both;
+        animation-timeline: view(inline);
+        animation-range: entry 0% exit 100%;
+      }
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .plateImg,
+  .plateParallaxInner,
+  .coverImageParallax,
+  .chapterDividerLabel,
   .navBackIcon,
   .navbar,
   .folioBar,
   .folioMobileChevron,
   .stickyChapterPanel {
     transition: none;
+    animation: none;
   }
 }

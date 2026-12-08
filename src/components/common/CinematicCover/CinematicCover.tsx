@@ -160,43 +160,45 @@ export default function CinematicCover({
     >
       <div className={styles.frame}>
         <div className={styles.media}>
-          <Image
-            src={poster}
-            alt=""
-            fill
-            // On portrait phones the 16:9 poster fills a 3:4 frame by height,
-            // so it renders at roughly 240vw wide.
-            sizes="(max-width: 768px) and (orientation: portrait) 240vw, 100vw"
-            loading={isCover ? "eager" : undefined}
-            fetchPriority={isCover ? "high" : undefined}
-            className={styles.poster}
-          />
-          <video
-            ref={videoRef}
-            className={`${styles.video} ${hasStarted ? styles.videoVisible : ""}`}
-            muted
-            loop
-            playsInline
-            preload="none"
-            disablePictureInPicture
-            disableRemotePlayback
-            aria-hidden="true"
-            tabIndex={-1}
-            onPlaying={() => {
-              setIsPlaying(true);
-              setHasStarted(true);
-            }}
-            onPause={() => setIsPlaying(false)}
-          >
-            {sources.map((source) => (
-              <source
-                key={source.src}
-                src={source.src}
-                type={source.type ?? "video/mp4"}
-                media={source.media}
-              />
-            ))}
-          </video>
+          <div className={styles.mediaInner}>
+            <Image
+              src={poster}
+              alt=""
+              fill
+              // On portrait phones the 16:9 poster fills a 3:4 frame by height,
+              // so it renders at roughly 240vw wide.
+              sizes="(max-width: 768px) and (orientation: portrait) 240vw, 100vw"
+              loading={isCover ? "eager" : undefined}
+              fetchPriority={isCover ? "high" : undefined}
+              className={styles.poster}
+            />
+            <video
+              ref={videoRef}
+              className={`${styles.video} ${hasStarted ? styles.videoVisible : ""}`}
+              muted
+              loop
+              playsInline
+              preload="none"
+              disablePictureInPicture
+              disableRemotePlayback
+              aria-hidden="true"
+              tabIndex={-1}
+              onPlaying={() => {
+                setIsPlaying(true);
+                setHasStarted(true);
+              }}
+              onPause={() => setIsPlaying(false)}
+            >
+              {sources.map((source) => (
+                <source
+                  key={source.src}
+                  src={source.src}
+                  type={source.type ?? "video/mp4"}
+                  media={source.media}
+                />
+              ))}
+            </video>
+          </div>
           {/* Scrims and bars belong to the picture, so they follow it when the
               phone layout stacks the text above a 3:4 frame. */}
           <div className={styles.vignette} aria-hidden="true" />
@@ -215,7 +217,9 @@ export default function CinematicCover({
                 headlineSize === "display" ? styles.headlineDisplay : ""
               }`}
             >
-              {headline}
+              <span className={styles.headlineMask}>
+                <span className={styles.headlineInner}>{headline}</span>
+              </span>
             </Heading>
             {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
             {action && (

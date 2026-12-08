@@ -10,6 +10,7 @@ import {
 import { ptTrack } from "@/utils/ga-events";
 import { PANTAI_TIMOR_COPY } from "../config";
 import { STORY_CHAPTERS, STORY_PLATES } from "../story";
+import styles from "../pantai-timor.module.scss";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -26,20 +27,49 @@ interface LightboxProps {
   onSyncPlateOnClose?: (finalIndex: number) => void;
 }
 
-const PANTAI_VIEWER_PLATES: ViewerPlate[] = STORY_PLATES.map((plate) => ({
-  index: plate.index,
-  id: plate.src,
-  src: plate.src,
-  thumb: plate.thumb,
-  alt: plate.alt,
-  ratio: plate.ratio,
-  frameCode: plate.frameCode,
-  caption: plate.caption,
-}));
+function RollLabel({ text }: { text: string }) {
+  return (
+    <span className={styles.rollClip}>
+      <span className={styles.rollText}>{text}</span>
+      <span className={styles.rollClone} aria-hidden="true">
+        {text}
+      </span>
+    </span>
+  );
+}
+
+const CHAPTER_BY_PLATE_INDEX = new Map(
+  STORY_CHAPTERS.flatMap((chapter) =>
+    chapter.rows.flat().map((plate) => [plate.index, chapter] as const),
+  ),
+);
+
+const PANTAI_VIEWER_PLATES: ViewerPlate[] = STORY_PLATES.map((plate) => {
+  const chapter = CHAPTER_BY_PLATE_INDEX.get(plate.index);
+  return {
+    index: plate.index,
+    id: plate.src,
+    src: plate.src,
+    thumb: plate.thumb,
+    alt: plate.alt,
+    ratio: plate.ratio,
+    frameCode: plate.frameCode,
+    location: chapter?.title,
+    caption: plate.caption,
+    meta: chapter
+      ? `${chapter.numeral} · ${chapter.region}`
+      : undefined,
+  };
+});
 
 const PANTAI_VIEWER_GROUPS: ViewerGroup[] = STORY_CHAPTERS.map((chapter) => ({
   id: chapter.id,
+  tag: chapter.numeral,
   title: chapter.title,
+  meta:
+    chapter.kmFromPrevious === null
+      ? chapter.region
+      : `${chapter.region} · ${chapter.kmFromPrevious} ${PANTAI_TIMOR_COPY.book.distanceSouthSuffix}`,
   plates: chapter.rows
     .flat()
     .map((plate) => PANTAI_VIEWER_PLATES[plate.index]),
@@ -139,6 +169,8 @@ export const Lightbox = ({
       showEdgeArrows={false}
       sheetCellStyle="minimal"
       sheetTitleClassName={cormorant.className}
+      actionButtonClassName={styles.rollTrigger}
+      renderActionLabel={(text) => <RollLabel text={text} />}
       themeVars={PANTAI_THEME_VARS}
       ariaLabels={{
         dialog: PANTAI_TIMOR_COPY.lightbox.aria.dialog,

@@ -174,7 +174,7 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
     order: 1,
     roman: "I",
     shortCode: "01",
-    surface: "light",
+    surface: "dark",
     siteNode: { x: 176, y: 356, labelX: 134, labelY: 359, align: "end" },
     segments: [
       { kind: "plate", frames: ["DSC05770-2"] },
@@ -189,7 +189,7 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
     order: 2,
     roman: "II",
     shortCode: "02",
-    surface: "light",
+    surface: "dark",
     siteNode: { x: 224, y: 382, labelX: 224, labelY: 416, align: "middle" },
     segments: [
       { kind: "plate", frames: ["DSC06002"] },
@@ -205,7 +205,7 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
     order: 3,
     roman: "III",
     shortCode: "03",
-    surface: "light",
+    surface: "dark",
     siteNode: { x: 244, y: 356, labelX: 322, labelY: 326, align: "start" },
     segments: [
       { kind: "plate", frames: ["DSC06102"] },
@@ -240,7 +240,7 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
     order: 5,
     roman: "V",
     shortCode: "05",
-    surface: "light",
+    surface: "dark",
     siteNode: { x: 266, y: 146, labelX: 314, labelY: 136, align: "start" },
     segments: [
       { kind: "plate", frames: ["DSC06439"] },
@@ -254,7 +254,7 @@ const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
     order: 6,
     roman: "VI",
     shortCode: "06",
-    surface: "light",
+    surface: "dark",
     siteNode: { x: 372, y: 78, labelX: 372, labelY: 50, align: "middle" },
     segments: [
       { kind: "pair", frames: ["DSC06800", "DSC06804"] },

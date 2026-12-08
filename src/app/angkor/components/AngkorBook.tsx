@@ -8,7 +8,9 @@ import {
   useScroll,
   useSpring,
   useTransform,
+  type MotionValue,
 } from "framer-motion";
+import { Noto_Serif_Khmer } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -17,6 +19,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
 } from "react";
 import { ArrowUpRight, ChevronDown, ChevronUp } from "lucide-react";
@@ -64,8 +67,74 @@ const DEFAULT_METRICS: RailMetrics = {
   panels: {},
 };
 
+const notoSerifKhmer = Noto_Serif_Khmer({
+  subsets: ["khmer"],
+  weight: ["400", "500", "600"],
+  variable: "--font-khmer",
+  display: "swap",
+});
+
 const RAIL_EASE: [number, number, number, number] = [0.2, 1, 0.2, 1];
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const emptySubscribe = () => () => {};
+function useHasMounted() {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+}
+
+function panelVisibilityRange(
+  metrics: RailMetrics,
+  key: string,
+  fallback: [number, number] = [0, 1],
+): [number, number] {
+  const panel = metrics.panels[key];
+  if (!panel || metrics.maxTranslate <= 1) return fallback;
+  const start = (panel.left - metrics.viewportWidth) / metrics.maxTranslate;
+  const end =
+    (panel.left + panel.width - metrics.chapterPanelWidth) /
+    metrics.maxTranslate;
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start + 0.001) {
+    return fallback;
+  }
+  return [start, end];
+}
+
+function panelStickyExitRange(
+  metrics: RailMetrics,
+  key: string,
+): [number, number] {
+  const panel = metrics.panels[key];
+  if (!panel || metrics.maxTranslate <= 1 || metrics.chapterPanelWidth <= 0) {
+    return [1, 1.01];
+  }
+  const fadeStart =
+    (panel.left - metrics.chapterPanelWidth + 24) / metrics.maxTranslate;
+  const fadeEnd =
+    (panel.left - metrics.chapterPanelWidth + 96) / metrics.maxTranslate;
+  if (
+    !Number.isFinite(fadeStart) ||
+    !Number.isFinite(fadeEnd) ||
+    fadeEnd <= fadeStart + 0.0005
+  ) {
+    return [1, 1.01];
+  }
+  return [fadeStart, fadeEnd];
+}
+
+function useStickyExitOpacity(
+  scrollYProgress: MotionValue<number>,
+  exitStart: number,
+  exitEnd: number,
+) {
+  return useTransform(scrollYProgress, (p) => {
+    if (exitEnd <= exitStart + 0.0005 || p <= exitStart) return 1;
+    if (p >= exitEnd) return 0;
+    return 1 - (p - exitStart) / (exitEnd - exitStart);
+  });
+}
 
 const PLATE_PANEL_KEYS: string[] = ANGKOR_CHAPTERS.flatMap((chapter) =>
   chapter.segments.flatMap((seg) => seg.plates.map(() => seg.id)),
@@ -126,10 +195,11 @@ function AngkorCursor({
   const mouseY = useMotionValue(-100);
   const springX = useSpring(mouseX, { stiffness: 460, damping: 42, mass: 0.45 });
   const springY = useSpring(mouseY, { stiffness: 460, damping: 42, mass: 0.45 });
+  const mounted = useHasMounted();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!mounted || !enabled) return;
     if (
       typeof window === "undefined" ||
       !window.matchMedia("(hover: hover) and (pointer: fine)").matches
@@ -160,9 +230,9 @@ function AngkorCursor({
       window.removeEventListener("mousemove", onMove);
       document.removeEventListener("mouseleave", onLeave);
     };
-  }, [enabled, mouseX, mouseY]);
+  }, [mounted, enabled, mouseX, mouseY]);
 
-  if (!enabled) return null;
+  if (!mounted || !enabled) return null;
 
   return (
     <motion.div
@@ -256,36 +326,19 @@ function StickyChapterPanel({
               <h2 className={styles.chapterTitle}>{chapter.title}</h2>
             </header>
 
-            <dl className={styles.chapterFieldList}>
-              <div
-                className={`${styles.chapterFieldItem} ${styles.chapterFieldDesktopOnly}`}
-              >
-                <dt className={styles.chapterFieldLabel}>
-                  {ANGKOR_COPY.ui.fieldLabels.sanctuary}
-                </dt>
-                <dd
-                  className={`${styles.chapterFieldValue} ${styles.chapterFieldValueStrong}`}
-                >
-                  {chapter.sanctuary}
-                </dd>
-              </div>
+            <div className={styles.chapterFieldList}>
               <div className={styles.chapterFieldItem}>
-                <dt className={styles.chapterFieldLabel}>
+                <span className={styles.chapterFieldLabel}>
                   {ANGKOR_COPY.ui.fieldLabels.architecture}
-                </dt>
-                <dd
+                </span>
+                <p
                   className={`${styles.chapterFieldValue} ${styles.chapterFieldValueStrong}`}
                 >
                   {chapter.architecture}
-                </dd>
+                </p>
               </div>
-              <div className={styles.chapterFieldItem}>
-                <dt className={styles.chapterFieldLabel}>
-                  {ANGKOR_COPY.ui.fieldLabels.notes}
-                </dt>
-                <dd className={styles.chapterFieldValue}>{chapter.summary}</dd>
-              </div>
-            </dl>
+              <p className={styles.chapterNote}>{chapter.summary}</p>
+            </div>
 
             <div
               className={styles.mobileDrawerChapters}
@@ -317,11 +370,46 @@ function StickyChapterPanel({
   );
 }
 
+function ChapterDivider({
+  chapter,
+  metrics,
+  scrollYProgress,
+  parallaxEnabled,
+}: {
+  chapter: AngkorChapter;
+  metrics: RailMetrics;
+  scrollYProgress: MotionValue<number>;
+  parallaxEnabled: boolean;
+}) {
+  const firstKey = chapter.segments[0]?.id ?? chapter.id;
+  const [start, end] = panelVisibilityRange(metrics, firstKey);
+  const labelY = useTransform(scrollYProgress, [start, end], [-26, 26]);
+
+  return (
+    <div
+      className={`${styles.chapterDivider} ${
+        chapter.surface === "dark" ? styles.chapterDividerDark : ""
+      }`}
+      aria-hidden="true"
+    >
+      <motion.span
+        className={styles.chapterDividerLabel}
+        style={parallaxEnabled ? { y: labelY } : undefined}
+      >
+        {chapter.roman}
+      </motion.span>
+    </div>
+  );
+}
+
 function RailPlatePanel({
   panelKey,
   plate,
   surface,
   isThreshold,
+  metrics,
+  scrollYProgress,
+  parallaxEnabled,
   onOpen,
   onFocusPanel,
 }: {
@@ -329,9 +417,18 @@ function RailPlatePanel({
   plate: AngkorPlate;
   surface: AngkorSurface;
   isThreshold?: boolean;
+  metrics: RailMetrics;
+  scrollYProgress: MotionValue<number>;
+  parallaxEnabled: boolean;
   onOpen: (index: number) => void;
   onFocusPanel: (key: string) => void;
 }) {
+  const [start, end] = panelVisibilityRange(metrics, panelKey);
+  const [exitStart, exitEnd] = panelStickyExitRange(metrics, panelKey);
+  const imgX = useTransform(scrollYProgress, [start, end], ["-4.5%", "4.5%"]);
+  const footX = useTransform(scrollYProgress, [start, end], [16, -12]);
+  const footOpacity = useStickyExitOpacity(scrollYProgress, exitStart, exitEnd);
+
   return (
     <figure
       data-rail-panel={panelKey}
@@ -356,18 +453,28 @@ function RailPlatePanel({
       >
         <span className={styles.plateFrameStage}>
           <span className={styles.plateMedia}>
-            <RevealImage
-              src={plate.src}
-              alt={plate.alt}
-              fill
-              loading="lazy"
-              sizes={ANGKOR_SEGMENT_SIZES.plate}
-              className={styles.plateImg}
-            />
+            <motion.span
+              className={styles.plateParallaxInner}
+              style={parallaxEnabled ? { x: imgX, scale: 1.1 } : undefined}
+            >
+              <RevealImage
+                src={plate.src}
+                alt={plate.alt}
+                fill
+                loading="lazy"
+                sizes={ANGKOR_SEGMENT_SIZES.plate}
+                className={styles.plateImg}
+              />
+            </motion.span>
           </span>
         </span>
 
-        <span className={styles.plateFoot}>
+        <motion.span
+          className={styles.plateFoot}
+          style={
+            parallaxEnabled ? { x: footX, opacity: footOpacity } : undefined
+          }
+        >
           <span className={styles.plateMeta}>
             <span className={styles.plateLocation}>{plate.location}</span>
             <span className={styles.plateSep} aria-hidden="true">
@@ -383,7 +490,7 @@ function RailPlatePanel({
               aria-hidden="true"
             />
           </span>
-        </span>
+        </motion.span>
       </button>
     </figure>
   );
@@ -392,16 +499,37 @@ function RailPlatePanel({
 function StackedDiptychPanel({
   segment,
   surface,
+  metrics,
+  scrollYProgress,
+  parallaxEnabled,
   onOpen,
   onFocusPanel,
 }: {
   segment: AngkorSegment;
   surface: AngkorSurface;
+  metrics: RailMetrics;
+  scrollYProgress: MotionValue<number>;
+  parallaxEnabled: boolean;
   onOpen: (index: number) => void;
   onFocusPanel: (key: string) => void;
 }) {
   const [topPlate, bottomPlate] = segment.plates;
+  const [start, end] = panelVisibilityRange(metrics, segment.id);
+  const [exitStart, exitEnd] = panelStickyExitRange(metrics, segment.id);
+  const topImgX = useTransform(scrollYProgress, [start, end], ["-5%", "5%"]);
+  const bottomImgX = useTransform(
+    scrollYProgress,
+    [start, end],
+    ["4.2%", "-4.2%"],
+  );
+  const footOpacity = useStickyExitOpacity(scrollYProgress, exitStart, exitEnd);
+
   if (!topPlate || !bottomPlate) return null;
+
+  const stackItems = [
+    { plate: topPlate, x: topImgX, scale: 1.11 },
+    { plate: bottomPlate, x: bottomImgX, scale: 1.1 },
+  ];
 
   return (
     <div
@@ -411,7 +539,7 @@ function StackedDiptychPanel({
         surface === "dark" ? styles.panelDark : styles.panelLight
       }`}
     >
-      {[topPlate, bottomPlate].map((plate) => (
+      {stackItems.map(({ plate, x, scale }) => (
         <figure key={plate.id} className={styles.railStackItem}>
           <button
             type="button"
@@ -429,20 +557,28 @@ function StackedDiptychPanel({
             }}
           >
             <span className={styles.stackMedia}>
-              <RevealImage
-                src={plate.src}
-                alt={plate.alt}
-                fill
-                loading="lazy"
-                sizes={ANGKOR_SEGMENT_SIZES.stack}
-                className={styles.plateImg}
-              />
+              <motion.span
+                className={styles.plateParallaxInner}
+                style={parallaxEnabled ? { x, scale } : undefined}
+              >
+                <RevealImage
+                  src={plate.src}
+                  alt={plate.alt}
+                  fill
+                  loading="lazy"
+                  sizes={ANGKOR_SEGMENT_SIZES.stack}
+                  className={styles.plateImg}
+                />
+              </motion.span>
             </span>
-            <span className={styles.stackFoot}>
+            <motion.span
+              className={styles.stackFoot}
+              style={parallaxEnabled ? { opacity: footOpacity } : undefined}
+            >
               <span className={styles.plateMeta}>
                 <span className={styles.stackLocation}>{plate.location}</span>
               </span>
-            </span>
+            </motion.span>
           </button>
         </figure>
       ))}
@@ -453,17 +589,33 @@ function StackedDiptychPanel({
 function PortraitPairPanel({
   segment,
   surface,
+  metrics,
+  scrollYProgress,
+  parallaxEnabled,
   onOpen,
   onFocusPanel,
 }: {
   segment: AngkorSegment;
   surface: AngkorSurface;
+  metrics: RailMetrics;
+  scrollYProgress: MotionValue<number>;
+  parallaxEnabled: boolean;
   onOpen: (index: number) => void;
   onFocusPanel: (key: string) => void;
 }) {
   const [left, right] = segment.plates;
+  const [start, end] = panelVisibilityRange(metrics, segment.id);
+  const [exitStart, exitEnd] = panelStickyExitRange(metrics, segment.id);
+  const leftImgX = useTransform(scrollYProgress, [start, end], ["-3.8%", "3.8%"]);
+  const rightImgX = useTransform(scrollYProgress, [start, end], ["-5.2%", "5.2%"]);
+  const footOpacity = useStickyExitOpacity(scrollYProgress, exitStart, exitEnd);
+
   if (!left || !right) return null;
   const pairRatio = Number((left.ratio + right.ratio).toFixed(4));
+  const pairItems = [
+    { plate: left, x: leftImgX, scale: 1.09 },
+    { plate: right, x: rightImgX, scale: 1.11 },
+  ];
 
   return (
     <div
@@ -475,7 +627,7 @@ function PortraitPairPanel({
       style={{ "--pair-ratio": pairRatio } as CSSProperties}
     >
       <div className={styles.pairGrid}>
-        {[left, right].map((plate) => (
+        {pairItems.map(({ plate, x, scale }) => (
           <figure
             key={plate.id}
             className={styles.pairItem}
@@ -497,20 +649,28 @@ function PortraitPairPanel({
               }}
             >
               <span className={styles.pairMedia}>
-                <RevealImage
-                  src={plate.src}
-                  alt={plate.alt}
-                  fill
-                  loading="lazy"
-                  sizes={ANGKOR_SEGMENT_SIZES.pair}
-                  className={styles.plateImg}
-                />
+                <motion.span
+                  className={styles.plateParallaxInner}
+                  style={parallaxEnabled ? { x, scale } : undefined}
+                >
+                  <RevealImage
+                    src={plate.src}
+                    alt={plate.alt}
+                    fill
+                    loading="lazy"
+                    sizes={ANGKOR_SEGMENT_SIZES.pair}
+                    className={styles.plateImg}
+                  />
+                </motion.span>
               </span>
-              <span className={styles.pairFoot}>
+              <motion.span
+                className={styles.pairFoot}
+                style={parallaxEnabled ? { opacity: footOpacity } : undefined}
+              >
                 <span className={styles.plateMeta}>
                   <span className={styles.stackLocation}>{plate.location}</span>
                 </span>
-              </span>
+              </motion.span>
             </button>
           </figure>
         ))}
@@ -522,14 +682,25 @@ function PortraitPairPanel({
 function FriezeTriptychPanel({
   segment,
   surface,
+  metrics,
+  scrollYProgress,
+  parallaxEnabled,
   onOpen,
   onFocusPanel,
 }: {
   segment: AngkorSegment;
   surface: AngkorSurface;
+  metrics: RailMetrics;
+  scrollYProgress: MotionValue<number>;
+  parallaxEnabled: boolean;
   onOpen: (index: number) => void;
   onFocusPanel: (key: string) => void;
 }) {
+  const [start, end] = panelVisibilityRange(metrics, segment.id);
+  const [exitStart, exitEnd] = panelStickyExitRange(metrics, segment.id);
+  const imgX = useTransform(scrollYProgress, [start, end], ["-3.5%", "3.5%"]);
+  const footOpacity = useStickyExitOpacity(scrollYProgress, exitStart, exitEnd);
+
   if (segment.plates.length !== 3) return null;
   const totalRatio = Number(
     segment.plates.reduce((sum, p) => sum + p.ratio, 0).toFixed(4),
@@ -568,24 +739,39 @@ function FriezeTriptychPanel({
                 }}
               >
                 <span className={styles.friezeMedia}>
-                  <RevealImage
-                    src={plate.src}
-                    alt={plate.alt}
-                    fill
-                    loading="lazy"
-                    sizes={ANGKOR_SEGMENT_SIZES.frieze}
-                    className={styles.plateImg}
-                  />
+                  <motion.span
+                    className={styles.plateParallaxInner}
+                    style={parallaxEnabled ? { x: imgX, scale: 1.08 } : undefined}
+                  >
+                    <RevealImage
+                      src={plate.src}
+                      alt={plate.alt}
+                      fill
+                      loading="lazy"
+                      sizes={ANGKOR_SEGMENT_SIZES.frieze}
+                      className={styles.plateImg}
+                    />
+                  </motion.span>
                 </span>
-                <span className={styles.friezeMeta}>
+                <motion.span
+                  className={styles.friezeMeta}
+                  style={parallaxEnabled ? { opacity: footOpacity } : undefined}
+                >
                   <span className={styles.stackLocation}>{plate.caption}</span>
-                </span>
+                </motion.span>
               </button>
             </figure>
           ))}
         </div>
 
-        {segment.note && <p className={styles.friezeNote}>{segment.note}</p>}
+        {segment.note && (
+          <motion.p
+            className={styles.friezeNote}
+            style={parallaxEnabled ? { opacity: footOpacity } : undefined}
+          >
+            {segment.note}
+          </motion.p>
+        )}
       </div>
     </div>
   );
@@ -593,7 +779,9 @@ function FriezeTriptychPanel({
 
 export function AngkorBook() {
   const { lenis } = useLenis();
-  const reduceMotion = Boolean(useReducedMotion());
+  const prefersReducedMotion = Boolean(useReducedMotion());
+  const hasMounted = useHasMounted();
+  const reduceMotion = hasMounted && prefersReducedMotion;
   const sectionRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -609,7 +797,6 @@ export function AngkorBook() {
   const [activePlateNum, setActivePlateNum] = useState(1);
   const [pastCover, setPastCover] = useState(false);
   const [inChapters, setInChapters] = useState(false);
-  const [inColophon, setInColophon] = useState(false);
   const [mobileNotesOpen, setMobileNotesOpen] = useState(false);
   const [activeLightboxIndex, setActiveLightboxIndex] = useState<number | null>(
     null,
@@ -627,24 +814,16 @@ export function AngkorBook() {
 
   const activeChapter =
     CHAPTER_BY_ID[activeChapterId] ?? ANGKOR_CHAPTERS[0];
-  const activeSurface: AngkorSurface = !pastCover
-    ? "dark"
-    : inColophon || !inChapters
-      ? "light"
-      : activeChapter.surface;
+  const activeSurface: AngkorSurface = "dark";
 
   useEffect(() => {
     document.documentElement.classList.add("angkor-scroll");
+    document.body.style.backgroundColor = "#0b0a09";
     return () => {
       document.body.style.backgroundColor = "";
       document.documentElement.classList.remove("angkor-scroll");
     };
   }, []);
-
-  useEffect(() => {
-    document.body.style.backgroundColor =
-      activeSurface === "dark" ? "#0b0a09" : "#faf8f5";
-  }, [activeSurface]);
 
   useLayoutEffect(() => {
     if ("scrollRestoration" in window.history) {
@@ -653,7 +832,7 @@ export function AngkorBook() {
     window.scrollTo(0, 0);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const measure = () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
@@ -715,13 +894,50 @@ export function AngkorBook() {
     offset: ["start start", "end end"],
   });
 
-  // Strictly linear 1:1 horizontal translation — zero parallax.
+  // Horizontal rail translation paired with layered inner-frame & typographic parallax.
   const trackX = useTransform(
     scrollYProgress,
     [0, 1],
     [0, -metrics.maxTranslate],
   );
   const progressScaleX = useTransform(scrollYProgress, [0, 1], [0.02, 1]);
+
+  const coverEnd = Math.max(
+    0.01,
+    (metrics.panels["cover"]?.width ?? metrics.viewportWidth) /
+      Math.max(1, metrics.maxTranslate),
+  );
+  const coverImgX = useTransform(scrollYProgress, [0, coverEnd], ["0%", "8%"]);
+  const coverImgScale = useTransform(
+    scrollYProgress,
+    [0, coverEnd],
+    [1.06, 1.0],
+  );
+  const coverKickerX = useTransform(scrollYProgress, [0, coverEnd], [0, -24]);
+  const coverTitleX = useTransform(scrollYProgress, [0, coverEnd], [0, -56]);
+  const coverSubtitleX = useTransform(scrollYProgress, [0, coverEnd], [0, -18]);
+  const coverBtnX = useTransform(scrollYProgress, [0, coverEnd], [0, 32]);
+
+  const prologueRange = panelVisibilityRange(metrics, "prologue", [0, 0.16]);
+
+  const colophonPanel = metrics.panels["colophon"];
+  const colophonStart = colophonPanel
+    ? clamp01(
+        (colophonPanel.left - metrics.viewportWidth) /
+          Math.max(1, metrics.maxTranslate),
+      )
+    : 0.9;
+  const colophonEnd = Math.max(colophonStart + 0.01, 1);
+  const colophonTopX = useTransform(
+    scrollYProgress,
+    [colophonStart, colophonEnd],
+    [36, 0],
+  );
+  const colophonLinksX = useTransform(
+    scrollYProgress,
+    [colophonStart, colophonEnd],
+    [56, 0],
+  );
 
   const updateActiveFromX = useCallback(
     (scrollX: number) => {
@@ -750,11 +966,6 @@ export function AngkorBook() {
         scrollX >= chapterEntryThreshold && scrollX < colophonHideThreshold;
       setInChapters((prev) =>
         prev === showChapterPanel ? prev : showChapterPanel,
-      );
-
-      const reachedColophon = scrollX >= colophonHideThreshold;
-      setInColophon((prev) =>
-        prev === reachedColophon ? prev : reachedColophon,
       );
 
       const readingEdgeX =
@@ -967,7 +1178,10 @@ export function AngkorBook() {
   );
 
   return (
-    <main className={styles.page} data-polarity={activeSurface}>
+    <main
+      className={`${styles.page} ${notoSerifKhmer.variable}`}
+      data-polarity={activeSurface}
+    >
       <AngkorCursor
         enabled={!reduceMotion && activeLightboxIndex === null}
         darkSurface={activeSurface === "dark"}
@@ -994,7 +1208,6 @@ export function AngkorBook() {
           className={`${styles.bookViewportShell} ${
             activeSurface === "dark" ? styles.shellDark : styles.shellLight
           }`}
-          style={{ "--vp-w": `${metrics.viewportWidth}px` } as CSSProperties}
         >
           {showMobileDrawer && (
             <button
@@ -1040,15 +1253,24 @@ export function AngkorBook() {
                 className={`${styles.railPanel} ${styles.railHeroPanel}`}
               >
                 <div className={styles.coverMedia} aria-hidden="true">
-                  <Image
-                    src={ANGKOR_COVER_PLATE.src}
-                    alt={ANGKOR_COVER_PLATE.alt}
-                    fill
-                    loading="eager"
-                    fetchPriority="high"
-                    sizes="100vw"
-                    className={styles.coverImg}
-                  />
+                  <motion.div
+                    className={styles.coverImageParallax}
+                    style={
+                      isDesktopHorizontal
+                        ? { x: coverImgX, scale: coverImgScale }
+                        : undefined
+                    }
+                  >
+                    <Image
+                      src={ANGKOR_COVER_PLATE.src}
+                      alt={ANGKOR_COVER_PLATE.alt}
+                      fill
+                      loading="eager"
+                      fetchPriority="high"
+                      sizes="100vw"
+                      className={styles.coverImg}
+                    />
+                  </motion.div>
                   <div className={styles.coverScrimTop} />
                   <div className={styles.coverScrimBottom} />
                 </div>
@@ -1058,6 +1280,9 @@ export function AngkorBook() {
                     <div className={styles.coverTitleGroup}>
                       <motion.p
                         className={styles.coverKicker}
+                        style={
+                          isDesktopHorizontal ? { x: coverKickerX } : undefined
+                        }
                         initial={reduceMotion ? false : { opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{
@@ -1070,6 +1295,9 @@ export function AngkorBook() {
                       </motion.p>
                       <motion.h1
                         className={styles.coverTitle}
+                        style={
+                          isDesktopHorizontal ? { x: coverTitleX } : undefined
+                        }
                         initial={reduceMotion ? false : { opacity: 0, y: 18 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{
@@ -1078,10 +1306,18 @@ export function AngkorBook() {
                           ease: RAIL_EASE,
                         }}
                       >
-                        {ANGKOR_COPY.cover.title}
+                        <span className={styles.coverNativeTitle} lang="km">
+                          {ANGKOR_COPY.cover.nativeTitle}
+                        </span>
+                        <span>{ANGKOR_COPY.cover.title}</span>
                       </motion.h1>
                       <motion.p
                         className={styles.coverSubtitle}
+                        style={
+                          isDesktopHorizontal
+                            ? { x: coverSubtitleX }
+                            : undefined
+                        }
                         initial={reduceMotion ? false : { opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{
@@ -1095,9 +1331,10 @@ export function AngkorBook() {
                       </motion.p>
                     </div>
 
-                    <button
+                    <motion.button
                       type="button"
                       className={styles.heroCircleBtn}
+                      style={isDesktopHorizontal ? { x: coverBtnX } : undefined}
                       aria-label={ANGKOR_COPY.cover.enterAriaLabel}
                       onClick={() => scrollToPanel("prologue")}
                     >
@@ -1140,7 +1377,7 @@ export function AngkorBook() {
                           />
                         </svg>
                       </span>
-                    </button>
+                    </motion.button>
                   </div>
                 </div>
               </section>
@@ -1157,6 +1394,9 @@ export function AngkorBook() {
                   activeChapterId={activeChapterId}
                   onSelectChapter={(id) => scrollToPanel(id)}
                   onFocusPrologue={() => scrollToPanel("prologue")}
+                  scrollYProgress={scrollYProgress}
+                  visibilityRange={prologueRange}
+                  parallaxEnabled={isDesktopHorizontal}
                 />
               </section>
 
@@ -1168,13 +1408,11 @@ export function AngkorBook() {
                   className={styles.chapterGroup}
                 >
                   {chIdx > 0 && (
-                    <div
-                      className={`${styles.chapterDivider} ${
-                        chapter.surface === "dark"
-                          ? styles.chapterDividerDark
-                          : ""
-                      }`}
-                      aria-hidden="true"
+                    <ChapterDivider
+                      chapter={chapter}
+                      metrics={metrics}
+                      scrollYProgress={scrollYProgress}
+                      parallaxEnabled={isDesktopHorizontal}
                     />
                   )}
 
@@ -1185,6 +1423,9 @@ export function AngkorBook() {
                           key={segment.id}
                           segment={segment}
                           surface={chapter.surface}
+                          metrics={metrics}
+                          scrollYProgress={scrollYProgress}
+                          parallaxEnabled={isDesktopHorizontal}
                           onOpen={openPlate}
                           onFocusPanel={scrollToPanel}
                         />
@@ -1197,6 +1438,9 @@ export function AngkorBook() {
                           key={segment.id}
                           segment={segment}
                           surface={chapter.surface}
+                          metrics={metrics}
+                          scrollYProgress={scrollYProgress}
+                          parallaxEnabled={isDesktopHorizontal}
                           onOpen={openPlate}
                           onFocusPanel={scrollToPanel}
                         />
@@ -1209,6 +1453,9 @@ export function AngkorBook() {
                           key={segment.id}
                           segment={segment}
                           surface={chapter.surface}
+                          metrics={metrics}
+                          scrollYProgress={scrollYProgress}
+                          parallaxEnabled={isDesktopHorizontal}
                           onOpen={openPlate}
                           onFocusPanel={scrollToPanel}
                         />
@@ -1224,6 +1471,9 @@ export function AngkorBook() {
                         plate={plate}
                         surface={chapter.surface}
                         isThreshold={chapter.id === "threshold"}
+                        metrics={metrics}
+                        scrollYProgress={scrollYProgress}
+                        parallaxEnabled={isDesktopHorizontal}
                         onOpen={openPlate}
                         onFocusPanel={scrollToPanel}
                       />
@@ -1238,7 +1488,10 @@ export function AngkorBook() {
                 data-rail-panel="colophon"
                 className={`${styles.railPanel} ${styles.railColophonPanel}`}
               >
-                <div className={styles.colophonTop}>
+                <motion.div
+                  className={styles.colophonTop}
+                  style={isDesktopHorizontal ? { x: colophonTopX } : undefined}
+                >
                   <span className={styles.colophonEyebrow}>
                     {ANGKOR_COPY.colophon.eyebrow}
                   </span>
@@ -1255,11 +1508,14 @@ export function AngkorBook() {
                     {ANGKOR_COPY.colophon.cameraSpecPrefix} ·{" "}
                     {ANGKOR_PLATES.length} {ANGKOR_COPY.colophon.platesUnit}
                   </p>
-                </div>
+                </motion.div>
 
-                <nav
+                <motion.nav
                   aria-label={ANGKOR_COPY.colophon.navAriaLabel}
                   className={styles.colophonLinks}
+                  style={
+                    isDesktopHorizontal ? { x: colophonLinksX } : undefined
+                  }
                 >
                   <Link href="/gallery" className={styles.colophonLink}>
                     <span aria-hidden="true">←</span>
@@ -1287,7 +1543,7 @@ export function AngkorBook() {
                     <span>{ANGKOR_COPY.colophon.backToCoverLabel}</span>
                     <span aria-hidden="true">↑</span>
                   </button>
-                </nav>
+                </motion.nav>
               </footer>
             </motion.div>
           </div>

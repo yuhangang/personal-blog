@@ -3,8 +3,10 @@
 import {
   motion,
   useMotionTemplate,
+  useMotionValue,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
   type MotionValue,
 } from "framer-motion";
@@ -17,6 +19,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type RefObject,
 } from "react";
@@ -40,13 +43,22 @@ const cormorant = Cormorant_Garamond({
 });
 
 const CDN = "https://cdn.yuhangang.com/pantai-timor/";
+const HYOGEN_EASE: [number, number, number, number] = [0.2, 1, 0.2, 1];
+const emptySubscribe = () => () => {};
+function useHasMounted() {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+}
 
 interface EditorialBookProps {
   onOpenPlate: (index: number) => void;
   isLightboxOpen: boolean;
   heroProgressMV: MotionValue<number>;
   spacerRef: RefObject<HTMLDivElement | null>;
-  onVideoReady: () => void;
+  onPastCoverChange?: (past: boolean) => void;
   scrollToPlateRef?: RefObject<((plateIndex: number) => void) | null>;
 }
 
@@ -308,6 +320,115 @@ const AlmanacRipples = () => (
   </div>
 );
 
+function RollLabel({ text }: { text: string }) {
+  return (
+    <span className={styles.rollClip}>
+      <span className={styles.rollText}>{text}</span>
+      <span className={styles.rollClone} aria-hidden="true">
+        {text}
+      </span>
+    </span>
+  );
+}
+
+function DiagonalArrow() {
+  return (
+    <span className={styles.diagArrow} aria-hidden="true">
+      <svg
+        className={styles.diagArrowPrimary}
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="none"
+      >
+        <path
+          d="M3.5 12.5L12.5 3.5M12.5 3.5H5.5M12.5 3.5V10.5"
+          stroke="currentColor"
+          strokeWidth="1.2"
+        />
+      </svg>
+      <svg
+        className={styles.diagArrowClone}
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="none"
+      >
+        <path
+          d="M3.5 12.5L12.5 3.5M12.5 3.5H5.5M12.5 3.5V10.5"
+          stroke="currentColor"
+          strokeWidth="1.2"
+        />
+      </svg>
+    </span>
+  );
+}
+
+function PantaiCursor({ enabled }: { enabled: boolean }) {
+  const mouseX = useMotionValue(-100);
+  const mouseY = useMotionValue(-100);
+  const springX = useSpring(mouseX, { stiffness: 460, damping: 42, mass: 0.45 });
+  const springY = useSpring(mouseY, { stiffness: 460, damping: 42, mass: 0.45 });
+  const mounted = useHasMounted();
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (!mounted || !enabled) return;
+    if (
+      typeof window === "undefined" ||
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return;
+    }
+
+    let active = false;
+    const onMove = (e: MouseEvent) => {
+      mouseX.set(e.clientX);
+      mouseY.set(e.clientY);
+      const target = e.target as HTMLElement | null;
+      const next = Boolean(target?.closest('[data-cursor="view"]'));
+      if (next !== active) {
+        active = next;
+        setVisible(next);
+      }
+    };
+
+    const onLeave = () => {
+      active = false;
+      setVisible(false);
+    };
+
+    window.addEventListener("mousemove", onMove, { passive: true });
+    document.addEventListener("mouseleave", onLeave);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      document.removeEventListener("mouseleave", onLeave);
+    };
+  }, [mounted, enabled, mouseX, mouseY]);
+
+  if (!mounted || !enabled) return null;
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      className={styles.customCursor}
+      style={{
+        x: springX,
+        y: springY,
+      }}
+      animate={{
+        scale: visible ? 1 : 0,
+        opacity: visible ? 1 : 0,
+      }}
+      transition={{ duration: 0.24, ease: HYOGEN_EASE }}
+    >
+      <span className={styles.customCursorLabel}>
+        {PANTAI_TIMOR_COPY.book.cursorLabel}
+      </span>
+    </motion.div>
+  );
+}
+
 interface RailPlateProps {
   panelKey: RailKey;
   plate: StoryPlate;
@@ -320,7 +441,7 @@ interface RailPlateProps {
   onFocusPanel: (key: RailKey) => void;
 }
 
-/** True-aspect-ratio clickable plate on the horizontal rail. */
+/** True-aspect-ratio matted clickable plate on the horizontal rail (matching Manaslu). */
 const RailPlate = ({
   panelKey,
   plate,
@@ -333,7 +454,8 @@ const RailPlate = ({
   onFocusPanel,
 }: RailPlateProps) => {
   const [start, end] = panelVisibilityRange(timeline, panelKey, fallbackRange);
-  const x = useTransform(scrollYProgress, [start, end], ["-1.6%", "1.6%"]);
+  const imgX = useTransform(scrollYProgress, [start, end], ["-4.5%", "4.5%"]);
+  const footX = useTransform(scrollYProgress, [start, end], [16, -12]);
 
   return (
     <figure
@@ -343,7 +465,9 @@ const RailPlate = ({
     >
       <button
         type="button"
+        data-cursor="view"
         aria-haspopup="dialog"
+        aria-label={`Open plate ${plate.frameCode}: ${plate.caption}`}
         className={styles["book-plate-btn"]}
         onClick={() => onOpen(plate.index)}
         onPointerEnter={() => warmImage(plate.src, "100vw", { priority: "low" })}
@@ -352,26 +476,38 @@ const RailPlate = ({
           onFocusPanel(panelKey);
         }}
       >
-        <span className={styles["book-plate-media"]}>
-          <motion.span
-            className={styles["book-parallax-inner"]}
-            style={parallaxEnabled ? { x, scale: 1.035 } : undefined}
-          >
-            <RevealImage
-              src={plate.src}
-              alt={plate.alt}
-              fill
-              sizes={sizes}
-              className={styles["book-plate-img"]}
-            />
-          </motion.span>
-          <span className={styles["book-plate-scrim"]} aria-hidden="true" />
+        <span className={styles["plate-frame-stage"]}>
+          <span className={styles["book-plate-media"]}>
+            <motion.span
+              className={styles["book-parallax-inner"]}
+              style={parallaxEnabled ? { x: imgX, scale: 1.1 } : undefined}
+            >
+              <RevealImage
+                src={plate.src}
+                alt={plate.alt}
+                fill
+                loading="lazy"
+                sizes={sizes}
+                className={styles["book-plate-img"]}
+              />
+            </motion.span>
+          </span>
         </span>
+
+        <motion.span
+          className={styles["plate-foot"]}
+          style={parallaxEnabled ? { x: footX } : undefined}
+        >
+          <span className={styles["plate-meta"]}>
+            <span className={styles["book-caption-code"]}>{plate.frameCode}</span>
+            <span className={styles["plate-sep"]} aria-hidden="true">
+              —
+            </span>
+            <span className={styles["plate-location"]}>{plate.caption}</span>
+          </span>
+          <DiagonalArrow />
+        </motion.span>
       </button>
-      <figcaption className={styles["book-caption"]}>
-        <span className={styles["book-caption-code"]}>{plate.frameCode}</span>
-        <span>{plate.caption}</span>
-      </figcaption>
     </figure>
   );
 };
@@ -429,10 +565,10 @@ const ChapterDivider = ({
 
       {insetSrc && (
         <figure className={styles["rail-chapter-inset"]}>
-          <div className={styles["book-static-media"]}>
+          <div className={styles["rail-chapter-inset-media"]}>
             <motion.div
               className={styles["book-parallax-inner"]}
-              style={parallaxEnabled ? { x: insetX, scale: 1.045 } : undefined}
+              style={parallaxEnabled ? { x: insetX, scale: 1.06 } : undefined}
             >
               <RevealImage
                 src={insetSrc}
@@ -442,10 +578,9 @@ const ChapterDivider = ({
                 className={styles["book-plate-img"]}
               />
             </motion.div>
-            {insetCaption && <span className={styles["book-plate-scrim"]} aria-hidden="true" />}
           </div>
           {insetCaption && (
-            <figcaption className={styles["book-caption"]}>
+            <figcaption className={styles["rail-chapter-inset-foot"]}>
               <span>{insetCaption}</span>
             </figcaption>
           )}
@@ -492,11 +627,13 @@ export const EditorialBook = ({
   isLightboxOpen,
   heroProgressMV,
   spacerRef,
-  onVideoReady,
+  onPastCoverChange,
   scrollToPlateRef,
 }: EditorialBookProps) => {
   const { lenis } = useLenis();
-  const reduceMotion = useReducedMotion();
+  const prefersReducedMotion = Boolean(useReducedMotion());
+  const hasMounted = useHasMounted();
+  const reduceMotion = hasMounted && prefersReducedMotion;
   const sectionRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -508,6 +645,11 @@ export const EditorialBook = ({
   const [activeChapter, setActiveChapter] = useState<StoryChapterId | "prologue">("prologue");
   const [activePlateNumber, setActivePlateNumber] = useState(1);
   const [pastCover, setPastCover] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
+
+  useEffect(() => {
+    onPastCoverChange?.(pastCover);
+  }, [onPastCoverChange, pastCover]);
 
   const railPreloadItems = useMemo<RailPreloadItem[]>(
     () =>
@@ -549,15 +691,12 @@ export const EditorialBook = ({
     return () => globalThis.clearTimeout(timer);
   }, []);
 
-  // Fallback readiness in case cover video takes too long or is already cached
+  // Mark cover video ready if already cached
   useEffect(() => {
-    const timer = window.setTimeout(() => onVideoReady(), 5000);
-    if (videoRef.current && videoRef.current.readyState >= 3) {
-      onVideoReady();
-      window.clearTimeout(timer);
+    if (videoRef.current && videoRef.current.readyState >= 2) {
+      setVideoReady(true);
     }
-    return () => window.clearTimeout(timer);
-  }, [onVideoReady]);
+  }, []);
 
   const chapters = useMemo(
     () => ({
@@ -663,12 +802,17 @@ export const EditorialBook = ({
     ([dwell, exit]: number[]) => 1.3 + dwell * 0.14 + exit * 0.04
   );
   const heroImageOpacity = useTransform(heroExitProgress, [0, 1], [1, 0.62]);
-  const heroScrollCueOpacity = useTransform(heroProgressMV, [0, 0.4], [1, 0]);
-  const heroScrollCueX = useTransform(heroProgressMV, [0, 0.4], [0, -32]);
+  const heroBtnX = useTransform(heroProgressMV, [0, 0.5], [0, 32]);
+  const heroBtnOpacity = useTransform(heroProgressMV, [0, 0.45], [1, 0]);
 
-  // Bottom running folio bar slides cleanly into view once you leave the Hero cover
-  const folioOpacity = useTransform(scrollYProgress, timeline.folioRevealRange, [0, 1]);
-  const folioY = useTransform(scrollYProgress, timeline.folioRevealRange, [48, 0]);
+  // Prologue & Colophon layered parallax (matching Manaslu)
+  const [prologueStart, prologueEnd] = panelVisibilityRange(timeline, "prologue", [0.18, 0.34]);
+  const prologueHeadingX = useTransform(scrollYProgress, [prologueStart, prologueEnd], [24, -18]);
+  const prologueListX = useTransform(scrollYProgress, [prologueStart, prologueEnd], [30, -10]);
+
+  const [colophonStart, colophonEnd] = panelVisibilityRange(timeline, "epilogue", [0.92, 1]);
+  const colophonTopX = useTransform(scrollYProgress, [colophonStart, colophonEnd], [32, 0]);
+  const colophonLinksX = useTransform(scrollYProgress, [colophonStart, colophonEnd], [48, 0]);
 
   // ── SESSION 1: CoastalAlmanac sticky horizontal pan + cross-fade + ripples ──
   const [almStart, almEnd] = timeline.almanacRange;
@@ -877,103 +1021,143 @@ export const EditorialBook = ({
   const heroBgDim = useMotionTemplate`rgba(16, 17, 15, ${useTransform(heroProgressMV, [0, 1], [0, 0.35])})`;
 
   return (
-    <section
-      ref={sectionRef}
-      id="editorial-book"
-      aria-label={PANTAI_TIMOR_COPY.book.ariaLabel}
-      className={`${styles["book-section"]} ${
-        isDesktopHorizontal ? styles["book-section-desktop"] : styles["book-section-native"]
-      }`}
-      style={sectionHeight ? { height: `${sectionHeight}px` } : undefined}
-    >
-      <div
-        className={styles["book-viewport-shell"]}
-        style={{ "--vp-w": `${timeline.viewportWidth}px` } as CSSProperties}
+    <>
+      <PantaiCursor enabled={!reduceMotion && !isLightboxOpen} />
+
+      <section
+        ref={sectionRef}
+        id="editorial-book"
+        aria-label={PANTAI_TIMOR_COPY.book.ariaLabel}
+        className={`${styles["book-section"]} ${
+          isDesktopHorizontal ? styles["book-section-desktop"] : styles["book-section-native"]
+        }`}
+        style={sectionHeight ? { height: `${sectionHeight}px` } : undefined}
       >
         <div
-          ref={viewportRef}
-          className={`${styles["book-scroller"]} ${
-            isDesktopHorizontal ? styles["book-scroller-sticky"] : styles["book-scroller-native"]
-          }`}
+          className={styles["book-viewport-shell"]}
+          style={{ "--vp-w": `${timeline.viewportWidth}px` } as CSSProperties}
         >
-          <motion.div
-            ref={trackRef}
-            className={styles["rail-track"]}
-            style={isDesktopHorizontal ? { x: trackX } : undefined}
+          <div
+            ref={viewportRef}
+            className={`${styles["book-scroller"]} ${
+              isDesktopHorizontal ? styles["book-scroller-sticky"] : styles["book-scroller-native"]
+            }`}
           >
-            {/* ── SESSION 0: Cover (Hero) inline on the same horizontal rail ── */}
-            <section
-              id="cover"
-              data-rail-panel="cover"
-              aria-label={PANTAI_TIMOR_COPY.book.coverAriaLabel}
-              className={`${styles["rail-panel"]} ${styles["rail-hero-panel"]}`}
+            <motion.div
+              ref={trackRef}
+              className={styles["rail-track"]}
+              style={isDesktopHorizontal ? { x: trackX } : undefined}
             >
-              <div
-                style={{ paddingTop: "calc(140px + env(safe-area-inset-top, 0px))" }}
-                className={styles["rail-hero-content"]}
+              {/* ── SESSION 0: Cover (Hero) inline on the same horizontal rail ── */}
+              <section
+                id="cover"
+                data-rail-panel="cover"
+                aria-label={PANTAI_TIMOR_COPY.book.coverAriaLabel}
+                className={`${styles["rail-panel"]} ${styles["rail-hero-panel"]}`}
               >
-                <div className={styles["rail-hero-stage"]}>
-                  <motion.div
-                    style={
-                      isDesktopHorizontal
-                        ? {
-                            clipPath: heroClipPath,
-                            opacity: heroImageOpacity,
-                          }
-                        : undefined
-                    }
-                    className={styles["rail-hero-clip"]}
-                  >
+                <div
+                  style={{ paddingTop: "calc(120px + env(safe-area-inset-top, 0px))" }}
+                  className={styles["rail-hero-content"]}
+                >
+                  <div className={styles["rail-hero-stage"]}>
                     <motion.div
-                      className={styles["rail-hero-video-parallax"]}
                       style={
                         isDesktopHorizontal
-                          ? { x: heroVideoX, scale: heroVideoScale }
-                          : { scale: 1.24 }
+                          ? {
+                              clipPath: heroClipPath,
+                              opacity: heroImageOpacity,
+                            }
+                          : undefined
                       }
+                      className={styles["rail-hero-clip"]}
                     >
-                      <video
-                        ref={videoRef}
-                        src="https://cdn.yuhangang.com/pantai-timor/cover.mp4"
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        onCanPlay={onVideoReady}
-                        className={styles["hero-video"]}
+                      <motion.div
+                        className={styles["rail-hero-video-parallax"]}
+                        style={
+                          isDesktopHorizontal
+                            ? { x: heroVideoX, scale: heroVideoScale }
+                            : { scale: 1.24 }
+                        }
+                      >
+                        <video
+                          ref={videoRef}
+                          src="https://cdn.yuhangang.com/pantai-timor/cover.mp4"
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                          onCanPlay={() => setVideoReady(true)}
+                          className={`${styles["hero-video"]} ${
+                            videoReady ? styles["hero-video-ready"] : ""
+                          }`}
+                        />
+                      </motion.div>
+                      <motion.div
+                        className={styles["rail-hero-dim"]}
+                        style={{ backgroundColor: heroBgDim }}
+                        aria-hidden="true"
                       />
                     </motion.div>
-                    <motion.div
-                      className={styles["rail-hero-dim"]}
-                      style={{ backgroundColor: heroBgDim }}
+                  </div>
+
+                  <div className={styles["hero-title-wrapper"]}>
+                    <div ref={spacerRef} className={styles["hero-spacer"]}>
+                      <h1 className={`${cormorant.className} ${styles["hero-title"]}`}>
+                        {PANTAI_TIMOR_COPY.hero.title}
+                      </h1>
+                    </div>
+                  </div>
+
+                  <motion.button
+                    type="button"
+                    className={styles.heroCircleBtn}
+                    style={
+                      isDesktopHorizontal
+                        ? { x: heroBtnX, opacity: heroBtnOpacity }
+                        : undefined
+                    }
+                    aria-label={PANTAI_TIMOR_COPY.hero.enterAriaLabel}
+                    onClick={() => scrollToPanel("almanac")}
+                  >
+                    <svg
+                      className={styles.heroCircleSvg}
+                      viewBox="0 0 72 72"
+                      fill="none"
                       aria-hidden="true"
-                    />
-                  </motion.div>
+                    >
+                      <circle
+                        cx="36"
+                        cy="36"
+                        r="34"
+                        stroke="rgba(227, 225, 218, 0.24)"
+                        strokeWidth="1"
+                      />
+                      <circle
+                        className={styles.heroCircleStroke}
+                        cx="36"
+                        cy="36"
+                        r="34"
+                        stroke="#f2f0ea"
+                        strokeWidth="1"
+                      />
+                    </svg>
+                    <span className={styles.heroCircleArrow} aria-hidden="true">
+                      <svg
+                        width="20"
+                        height="12"
+                        viewBox="0 0 20 12"
+                        fill="none"
+                      >
+                        <path
+                          d="M1 6H18.5M18.5 6L13.5 1M18.5 6L13.5 11"
+                          stroke="currentColor"
+                          strokeWidth="1.1"
+                        />
+                      </svg>
+                    </span>
+                  </motion.button>
                 </div>
-
-                <div className={styles["hero-title-wrapper"]}>
-                  <div ref={spacerRef} className={styles["hero-spacer"]}>
-                    <h1 className={`${cormorant.className} ${styles["hero-title"]}`}>
-                      {PANTAI_TIMOR_COPY.hero.title}
-                    </h1>
-                  </div>
-                </div>
-
-                <motion.div
-                  style={
-                    isDesktopHorizontal
-                      ? { opacity: heroScrollCueOpacity, x: heroScrollCueX }
-                      : undefined
-                  }
-                  className={styles["rail-scroll-indicator"]}
-                >
-                  <span className={styles["scroll-text"]}>{PANTAI_TIMOR_COPY.hero.scroll}</span>
-                  <div className={styles["rail-scroll-line"]}>
-                    <div className={styles["rail-scroll-line-animated"]} />
-                  </div>
-                </motion.div>
-              </div>
-            </section>
+              </section>
 
             {/* ── SESSION 1: Original Sticky CoastalAlmanac (Prologue) ──────── */}
             <section
@@ -1050,35 +1234,49 @@ export const EditorialBook = ({
               </div>
 
               <div className={styles["book-toc-block"]}>
-                <h2 className={`${cormorant.className} ${styles["book-toc-heading"]}`}>
+                <motion.h2
+                  className={`${cormorant.className} ${styles["book-toc-heading"]}`}
+                  style={isDesktopHorizontal ? { x: prologueHeadingX } : undefined}
+                >
                   {PANTAI_TIMOR_COPY.prologue.heading}
-                </h2>
-                <ol className={styles["book-toc-list"]}>
-                  {STORY_CHAPTERS.map((chapter) => (
-                    <li key={chapter.id} className={styles["book-toc-item"]}>
-                      <button
-                        type="button"
-                        className={styles["book-toc-btn"]}
-                        onPointerEnter={() => {
-                          const first = chapter.rows[0]?.[0];
-                          if (first) warmImage(first.src, "(min-width: 768px) 140vh, 100vw", { priority: "low" });
-                        }}
-                        onClick={() => scrollToPanel(chapter.id)}
-                        onFocus={() => scrollToPanel("prologue")}
-                      >
-                        <span className={`${cormorant.className} ${styles["book-toc-numeral"]}`}>
-                          {chapter.numeral}
-                        </span>
-                        <span className={styles["book-toc-name"]}>{chapter.title}</span>
-                        <span className={styles["book-toc-meta"]}>
-                          {chapter.kmFromPrevious === null
-                            ? chapter.region
-                            : `${chapter.kmFromPrevious} ${PANTAI_TIMOR_COPY.book.distanceUnit}`}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ol>
+                </motion.h2>
+                <motion.ol
+                  className={styles["book-toc-list"]}
+                  style={isDesktopHorizontal ? { x: prologueListX } : undefined}
+                >
+                  {STORY_CHAPTERS.map((chapter) => {
+                    const isActive = activeChapter === chapter.id;
+                    return (
+                      <li key={chapter.id} className={styles["book-toc-item"]}>
+                        <button
+                          type="button"
+                          className={`${styles["book-toc-btn"]} ${
+                            isActive ? styles["book-toc-btn-active"] : ""
+                          }`}
+                          onPointerEnter={() => {
+                            const first = chapter.rows[0]?.[0];
+                            if (first) warmImage(first.src, "(min-width: 768px) 140vh, 100vw", { priority: "low" });
+                          }}
+                          onClick={() => scrollToPanel(chapter.id)}
+                          onFocus={() => scrollToPanel("prologue")}
+                        >
+                          <span className={`${cormorant.className} ${styles["book-toc-numeral"]}`}>
+                            {chapter.numeral}
+                          </span>
+                          <span className={styles["book-toc-name"]}>{chapter.title}</span>
+                          <span className={styles["book-toc-meta"]}>
+                            {chapter.kmFromPrevious === null
+                              ? chapter.region
+                              : `${chapter.kmFromPrevious} ${PANTAI_TIMOR_COPY.book.distanceUnit}`}
+                          </span>
+                          <span className={styles["book-toc-arrow"]} aria-hidden="true">
+                            ↗
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </motion.ol>
               </div>
 
               <p className={styles["book-page-footnote"]}>
@@ -1192,47 +1390,55 @@ export const EditorialBook = ({
               onFocusPanel={scrollToPanel}
             />
 
-            {/* ── CHAPTER I: VillageRhythms (Two stacked true-3:2 frames, counter-parallax) */}
+            {/* ── CHAPTER I: VillageRhythms (Two stacked matted 3:2 frames, counter-parallax) */}
             <div
               data-rail-panel="village"
               className={`${styles["rail-panel"]} ${styles["rail-stack-panel"]}`}
             >
               <figure className={styles["rail-stack-item"]}>
-                <div className={styles["book-static-media"]}>
+                <div className={styles["stack-media"]}>
                   <motion.div
                     className={styles["book-parallax-inner"]}
-                    style={isDesktopHorizontal ? { x: villageTopX, scale: 1.08 } : undefined}
+                    style={isDesktopHorizontal ? { x: villageTopX, scale: 1.1 } : undefined}
                   >
                     <RevealImage
                       src={`${CDN}DSC00645.JPG`}
                       alt={PANTAI_TIMOR_COPY.editorialPanels.villageTopAlt}
                       fill
-                      sizes="(min-width: 768px) 75vh, 100vw"
+                      loading="lazy"
+                      sizes="(min-width: 768px) 44vw, 100vw"
                       className={styles["book-plate-img"]}
                     />
                   </motion.div>
-                  <span className={styles["book-plate-scrim"]} aria-hidden="true" />
                 </div>
-                <figcaption className={styles["book-caption"]}>
-                  <span>{PANTAI_TIMOR_COPY.editorialPanels.villageTopCaption}</span>
+                <figcaption className={styles["stack-foot"]}>
+                  <span className={styles["stack-location"]}>
+                    {PANTAI_TIMOR_COPY.editorialPanels.villageTopCaption}
+                  </span>
                 </figcaption>
               </figure>
 
               <figure className={styles["rail-stack-item"]}>
-                <div className={styles["book-static-media"]}>
+                <div className={styles["stack-media"]}>
                   <motion.div
                     className={styles["book-parallax-inner"]}
-                    style={isDesktopHorizontal ? { x: villageBottomX, scale: 1.08 } : undefined}
+                    style={isDesktopHorizontal ? { x: villageBottomX, scale: 1.1 } : undefined}
                   >
                     <RevealImage
                       src={`${CDN}DSC00788.JPG`}
                       alt={PANTAI_TIMOR_COPY.editorialPanels.villageBottomAlt}
                       fill
-                      sizes="(min-width: 768px) 75vh, 100vw"
+                      loading="lazy"
+                      sizes="(min-width: 768px) 44vw, 100vw"
                       className={styles["book-plate-img"]}
                     />
                   </motion.div>
                 </div>
+                <figcaption className={styles["stack-foot"]}>
+                  <span className={styles["stack-location"]}>
+                    {PANTAI_TIMOR_COPY.chapters.bachok.title}, {PANTAI_TIMOR_COPY.chapters.bachok.region}
+                  </span>
+                </figcaption>
               </figure>
             </div>
 
@@ -1291,24 +1497,32 @@ export const EditorialBook = ({
               className={`${styles["rail-panel"]} ${styles["rail-plate-panel"]}`}
               style={{ "--plate-ratio": 3 / 2 } as CSSProperties}
             >
-              <div className={styles["book-static-media"]}>
-                <motion.div
-                  className={styles["book-parallax-inner"]}
-                  style={isDesktopHorizontal ? { x: roadX, scale: roadScale } : undefined}
-                >
-                  <RevealImage
-                    src={`${CDN}DSC01024.jpg`}
-                    alt={PANTAI_TIMOR_COPY.editorialPanels.besutRoadAlt}
-                    fill
-                    sizes="(min-width: 768px) 140vh, 100vw"
-                    className={styles["book-plate-img"]}
-                  />
-                </motion.div>
-                <span className={styles["book-plate-scrim"]} aria-hidden="true" />
+              <div className={styles["book-static-plate"]}>
+                <div className={styles["plate-frame-stage"]}>
+                  <div className={styles["book-plate-media"]}>
+                    <motion.div
+                      className={styles["book-parallax-inner"]}
+                      style={isDesktopHorizontal ? { x: roadX, scale: roadScale } : undefined}
+                    >
+                      <RevealImage
+                        src={`${CDN}DSC01024.jpg`}
+                        alt={PANTAI_TIMOR_COPY.editorialPanels.besutRoadAlt}
+                        fill
+                        loading="lazy"
+                        sizes="(min-width: 768px) 78vw, 100vw"
+                        className={styles["book-plate-img"]}
+                      />
+                    </motion.div>
+                  </div>
+                </div>
+                <figcaption className={styles["plate-foot"]}>
+                  <span className={styles["plate-meta"]}>
+                    <span className={styles["plate-location"]}>
+                      {PANTAI_TIMOR_COPY.editorialPanels.besutRoadCaption}
+                    </span>
+                  </span>
+                </figcaption>
               </div>
-              <figcaption className={styles["book-caption"]}>
-                <span>{PANTAI_TIMOR_COPY.editorialPanels.besutRoadCaption}</span>
-              </figcaption>
             </figure>
 
             <RailPlate
@@ -1442,60 +1656,97 @@ export const EditorialBook = ({
               onFocusPanel={scrollToPanel}
             />
 
-            {/* ── EPILOGUE: Clean Editorial Colophon Column ─────────────────── */}
-            <nav
+            {/* ── EPILOGUE: Editorial Colophon Column (matching Manaslu) ────── */}
+            <footer
               id="epilogue"
               data-rail-panel="epilogue"
               aria-label={PANTAI_TIMOR_COPY.epilogue.ariaLabel}
               className={`${styles["rail-panel"]} ${styles["rail-epilogue-panel"]}`}
             >
-              <div className={styles["book-page-top"]}>
-                <span className={styles["book-folio-num"]}>
-                  {PANTAI_TIMOR_COPY.epilogue.folioNum}
+              <motion.div
+                className={styles["colophon-top"]}
+                style={isDesktopHorizontal ? { x: colophonTopX } : undefined}
+              >
+                <span className={styles["colophon-eyebrow"]}>
+                  {PANTAI_TIMOR_COPY.epilogue.eyebrow}
                 </span>
-                <span className={styles["book-running-place"]}>
+                <h2 className={`${cormorant.className} ${styles["colophon-title"]}`}>
+                  {PANTAI_TIMOR_COPY.epilogue.title}
+                </h2>
+                <p className={styles["colophon-spec"]}>
+                  {PANTAI_TIMOR_COPY.epilogue.specLines.map((line) => (
+                    <span key={line}>
+                      {line}
+                      <br />
+                    </span>
+                  ))}
+                  {STORY_PLATES.length} {PANTAI_TIMOR_COPY.epilogue.platesUnit} ·{" "}
                   {PANTAI_TIMOR_COPY.epilogue.runningPlace}
-                </span>
-              </div>
+                </p>
+              </motion.div>
 
-              <div className={styles["rail-epilogue-links"]}>
+              <motion.div
+                className={styles["rail-epilogue-links"]}
+                style={isDesktopHorizontal ? { x: colophonLinksX } : undefined}
+              >
                 <Link
                   href="/gallery"
-                  className={styles["rail-epilogue-link"]}
+                  className={`${styles["rail-epilogue-link"]} ${styles.rollTrigger}`}
                   onClick={() => ptTrack.navClick("gallery")}
                   onFocus={() => scrollToPanel("epilogue")}
                 >
-                  {PANTAI_TIMOR_COPY.epilogue.backToGalleryLabel}
+                  <span aria-hidden="true">←</span>
+                  <RollLabel text={PANTAI_TIMOR_COPY.epilogue.backToGalleryLabel} />
                 </Link>
+                {PANTAI_TIMOR_COPY.epilogue.relatedLinks.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`${styles["rail-epilogue-link"]} ${styles.rollTrigger}`}
+                    onFocus={() => scrollToPanel("epilogue")}
+                  >
+                    <RollLabel text={item.label} />
+                    <DiagonalArrow />
+                  </Link>
+                ))}
                 <button
                   type="button"
-                  className={styles["rail-epilogue-link"]}
+                  className={`${styles["rail-epilogue-link"]} ${styles.rollTrigger}`}
                   onClick={backToCover}
                   onFocus={() => scrollToPanel("epilogue")}
                 >
-                  {PANTAI_TIMOR_COPY.epilogue.backToCoverLabel}
+                  <RollLabel text={PANTAI_TIMOR_COPY.epilogue.backToCoverLabel} />
+                  <span aria-hidden="true">↑</span>
                 </button>
-              </div>
-            </nav>
+              </motion.div>
+            </footer>
           </motion.div>
         </div>
 
-        {/* ── 1960s Running Folio Bar (fades in once you leave the Cover) ──── */}
-        <motion.footer
-          className={styles["book-folio-bar"]}
+        {/* ── Running Folio Bar (slides in cleanly once past Cover) ────────── */}
+        <nav
+          className={`${styles["book-folio-bar"]} ${
+            pastCover ? styles["book-folio-bar-visible"] : ""
+          }`}
           aria-label={PANTAI_TIMOR_COPY.book.folioNavAriaLabel}
-          style={
-            isDesktopHorizontal
-              ? { opacity: folioOpacity, y: folioY, pointerEvents: pastCover ? "auto" : "none" }
-              : { opacity: pastCover ? 1 : 0, pointerEvents: pastCover ? "auto" : "none" }
-          }
         >
+          <div className={styles["book-progress-track"]} aria-hidden="true">
+            <motion.span
+              className={styles["book-progress-fill"]}
+              style={
+                isDesktopHorizontal
+                  ? { scaleX: progressScaleX }
+                  : { scaleX: activePlateNumber / STORY_PLATES.length }
+              }
+            />
+          </div>
+
           <div className={styles["book-folio-chapters"]}>
             {STORY_CHAPTERS.map((chapter) => {
               const isActive = activeChapter === chapter.id;
               const warmChapterLead = () => {
                 const first = chapter.rows[0]?.[0];
-                if (first) warmImage(first.src, "(min-width: 768px) 140vh, 100vw", { priority: "low" });
+                if (first) warmImage(first.src, "(min-width: 768px) 78vw, 100vw", { priority: "low" });
               };
               return (
                 <button
@@ -1541,22 +1792,9 @@ export const EditorialBook = ({
               </button>
             </div>
           </div>
-
-          <div className={styles["book-progress-track"]} aria-hidden="true">
-            {isDesktopHorizontal ? (
-              <motion.span
-                className={styles["book-progress-fill"]}
-                style={{ scaleX: progressScaleX }}
-              />
-            ) : (
-              <span
-                className={styles["book-progress-fill"]}
-                style={{ transform: `scaleX(${activePlateNumber / STORY_PLATES.length})` }}
-              />
-            )}
-          </div>
-        </motion.footer>
+        </nav>
       </div>
     </section>
+    </>
   );
 };

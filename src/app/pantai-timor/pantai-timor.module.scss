@@ -1,6 +1,19 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
+// Coastal darkroom exhibition tokens (Pantai Timor palette × Manaslu/Hyogen cadence)
+$pt-bg: #10110F;
+$pt-paper: #121311;
+$pt-surface: #181917;
+$pt-ink: #f2f0ea;
+$pt-ink-2: rgba(227, 225, 218, 0.72);
+$pt-ink-3: rgba(227, 225, 218, 0.46);
+$pt-rule: rgba(227, 225, 218, 0.14);
+$pt-rule-soft: rgba(227, 225, 218, 0.08);
+
+$hyogen-ease: cubic-bezier(0.2, 1, 0.2, 1);
+$gutter: clamp(18px, 3.4vw, 40px);
+
 @mixin pantai-sm-up {
   @media (min-width: $breakpoint-small-mobile) {
     @content;
@@ -35,6 +48,93 @@
 :global(html.pantai-timor-scroll) :where(a, button, summary, [tabindex]):focus-visible {
   outline: 2px solid #e3e1da;
   outline-offset: 3px;
+}
+
+/* ==========================================================================
+   HYOGEN SHARED MICRO-TRANSITIONS (ROLL TEXT · DIAGONAL ARROW · CURSOR)
+   ========================================================================== */
+
+.rollClip {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  height: 1.25em;
+  line-height: 1.25em;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.rollText,
+.rollClone {
+  display: block;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.65s $hyogen-ease;
+}
+
+.rollTrigger:hover:not(:disabled) .rollText,
+.rollTrigger:hover:not(:disabled) .rollClone,
+.rollTrigger:focus-visible:not(:disabled) .rollText,
+.rollTrigger:focus-visible:not(:disabled) .rollClone {
+  transform: translate3d(0, -100%, 0);
+}
+
+.diagArrow {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  overflow: hidden;
+  color: $pt-ink-2;
+}
+
+.diagArrowPrimary,
+.diagArrowClone {
+  position: absolute;
+  inset: 1px;
+  transition: transform 0.65s $hyogen-ease;
+}
+
+.diagArrowPrimary {
+  transform: translate3d(0, 0, 0);
+}
+
+.diagArrowClone {
+  transform: translate3d(-115%, 115%, 0);
+}
+
+.customCursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  width: 66px;
+  height: 66px;
+  margin-left: -33px;
+  margin-top: -33px;
+  border-radius: 50%;
+  background: $pt-ink;
+  color: $pt-bg;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  will-change: transform;
+
+  @media (hover: hover) and (pointer: fine) {
+    display: flex;
+  }
+}
+
+.customCursorLabel {
+  font-family: var(--font-kertas-sans, $font-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  user-select: none;
 }
 
 .pantai-main {
@@ -1401,7 +1501,7 @@
 
 .main-hero-title {
   margin-bottom: 0 !important;
-  font-size: clamp(2.1rem, 13vw, 11rem) !important;
+  font-size: clamp(2rem, 10.5vw, 11rem) !important;
   line-height: 1 !important;
   letter-spacing: normal !important;
   text-align: center;
@@ -1790,6 +1890,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.85s $hyogen-ease;
+}
+
+.hero-video-ready {
+  opacity: 1;
 }
 
 .hero-title-wrapper {
@@ -1807,7 +1913,7 @@
 }
 
 .hero-title {
-  font-size: clamp(2.1rem, 13vw, 11rem) !important;
+  font-size: clamp(2rem, 10.5vw, 11rem) !important;
   line-height: 1 !important;
   letter-spacing: -0.02em !important;
   font-weight: 400;
@@ -1865,36 +1971,49 @@
   }
 }
 
-// Navbar
+// Navbar (matches Manaslu architectural bar height & hairline divider)
 .navbar {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
+  right: 0;
   z-index: 60;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  align-items: center;
-  padding: 0 1rem !important;
-  height: calc(72px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  pointer-events: none;
   background-color: transparent;
-  transition: none;
+  border-bottom: 1px solid transparent;
+  color: $pt-ink;
+  transition:
+    background-color 0.55s $hyogen-ease,
+    border-color 0.55s $hyogen-ease,
+    color 0.55s $hyogen-ease;
+}
+
+.navbarScrolled {
+  background-color: rgba(16, 17, 15, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom-color: $pt-rule;
+}
+
+.navbar-inner {
+  height: 48px;
+  padding-inline: $gutter;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
 
   @include pantai-md-up {
-    grid-template-columns: 1fr auto 1fr;
-    padding: 0 2.5rem !important;
-    height: calc(80px + env(safe-area-inset-top, 0px));
+    height: 56px;
   }
 }
 
 .nav-left {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
-
-  @include pantai-md-up {
-    gap: 2.5rem;
-  }
+  justify-content: flex-start;
+  pointer-events: auto;
 }
 
 // Back to /gallery. Arrow only on phones, where the centred title needs the
@@ -1904,37 +2023,36 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.625rem;
+  gap: 8px;
   min-width: var(--tap);
   min-height: var(--tap);
-  margin-left: -0.75rem;
-  padding: 0 0.75rem;
-  color: rgba(227, 225, 218, 0.72);
+  margin-inline: -4px;
+  padding-inline: 4px;
+  font-family: var(--font-kertas-sans, $font-sans);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: $pt-ink-2;
   text-decoration: none;
-  transition: color 0.2s ease;
-
-  svg {
-    flex-shrink: 0;
-    transition: transform 0.2s ease;
-  }
+  touch-action: manipulation;
+  transition: color 0.3s $hyogen-ease;
 
   &:hover {
-    color: #e3e1da;
+    color: $pt-ink;
 
-    svg {
-      transform: translateX(-2px);
+    .nav-back-icon {
+      transform: translateX(-3px);
     }
   }
 }
 
+.nav-back-icon {
+  flex-shrink: 0;
+  transition: transform 0.5s $hyogen-ease;
+}
+
 .nav-back-label {
   display: none;
-  font-family: $font-sans;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
-  text-transform: uppercase;
-  letter-spacing: 0.25em;
 
   @include pantai-md-up {
     display: inline;
@@ -1947,22 +2065,20 @@
   justify-content: center;
   pointer-events: none;
   min-width: 0;
-
-  @include pantai-md-up {
-    min-width: 20rem;
-  }
+  text-align: center;
 }
 
 .nav-title {
-  font-size: 1.85rem;
+  font-size: 1.05rem;
   line-height: 1;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  color: #f2f0ea;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: $pt-ink;
   white-space: nowrap;
 
   @include pantai-md-up {
-    font-size: 2rem;
+    font-size: 1.15rem;
   }
 }
 
@@ -1970,6 +2086,7 @@
   display: flex;
   justify-content: flex-end;
   align-items: center;
+  pointer-events: auto;
 }
 
 // Coastal Almanac
@@ -2179,6 +2296,7 @@
 }
 
 .book-viewport-shell {
+  --nav-h: 48px;
   --folio-h: calc(48px + env(safe-area-inset-bottom, 0px));
   --rail-h: calc(100svh - var(--folio-h));
   position: sticky;
@@ -2187,6 +2305,11 @@
   width: 100%;
   overflow: clip;
   background-color: #0e0f0d;
+
+  @include pantai-md-up {
+    --nav-h: 56px;
+    --folio-h: calc(46px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .book-scroller {
@@ -2214,10 +2337,10 @@
 .rail-track {
   display: flex;
   align-items: flex-start;
-  gap: 3px;
+  gap: 0;
   width: max-content;
   height: 100%;
-  background-color: #0b0c0a;
+  background-color: $pt-bg;
   will-change: transform;
 }
 
@@ -2283,6 +2406,88 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+
+.heroCircleBtn {
+  position: absolute;
+  bottom: clamp(2rem, 6vh, 3.75rem);
+  left: 50%;
+  margin-left: -29px;
+  z-index: 12;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: $pt-ink;
+  background: rgba(16, 17, 15, 0.56);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform 0.5s $hyogen-ease,
+    background-color 0.35s $hyogen-ease;
+
+  @include pantai-md-up {
+    margin-left: -35px;
+    width: 70px;
+    height: 70px;
+  }
+
+  &:hover {
+    transform: scale(1.06);
+    background: rgba(16, 17, 15, 0.84);
+
+    .heroCircleArrow {
+      transform: translateX(4px);
+    }
+
+    .heroCircleStroke {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+.heroCircleSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.heroCircleStroke {
+  stroke-dasharray: 214;
+  stroke-dashoffset: 214;
+  transition: stroke-dashoffset 0.85s $hyogen-ease;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: pantaiCircleDraw 1.15s $hyogen-ease 0.35s forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    stroke-dashoffset: 0;
+  }
+}
+
+.heroCircleArrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.45s $hyogen-ease;
+}
+
+@keyframes pantaiCircleDraw {
+  from {
+    stroke-dashoffset: 214;
+  }
+  to {
+    stroke-dashoffset: 48;
+  }
 }
 
 .rail-scroll-indicator {
@@ -2389,25 +2594,30 @@
   }
 }
 
-// True-aspect-ratio photograph panel:
-// - Desktop: fills 100% rail height; width = railHeight * original ratio (zero crop)
-// - Mobile: full-width (100vw) centered vertically at exact original aspect ratio
+// True-aspect-ratio matted photograph panel (matching Manaslu & Angkor):
 .rail-plate-panel {
+  --plate-max-w: calc(var(--vp-w, 100vw) - 96px);
+  --plate-frame-h: min(
+    calc(var(--rail-h) - 132px),
+    calc(var(--plate-max-w) / var(--plate-ratio))
+  );
   width: 100vw;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
-  background-color: #0e0f0d;
+  background-color: $pt-bg;
+  border-right: 1px solid $pt-rule;
 
   @include pantai-md-up {
-    display: block;
-    width: calc(var(--rail-h) * var(--plate-ratio));
+    width: auto;
+    min-width: 380px;
   }
 }
 
 // Session 2: Original Sticky ParallaxZoom stage (full viewport width)
 .rail-pz-panel {
   width: var(--vp-w, 100vw);
+  border-right: 1px solid $pt-rule;
 }
 
 // Original Sticky Memory Focus-Pull stage (full viewport width, photo at exact 3:2 ratio)
@@ -2416,7 +2626,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #10110F;
+  background-color: $pt-bg;
+  border-right: 1px solid $pt-rule;
 }
 
 .rail-memory-frame {
@@ -2464,12 +2675,13 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 1.5rem;
-  background-color: #111210;
-  padding: calc(74px + env(safe-area-inset-top, 0px)) 1.5rem 1.5rem;
+  background-color: $pt-paper;
+  border-right: 1px solid $pt-rule;
+  padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 18px) 1.5rem 1.5rem;
 
   @include pantai-md-up {
     width: clamp(320px, 34vw, 460px);
-    padding: calc(88px + env(safe-area-inset-top, 0px)) clamp(1.75rem, 3vw, 3rem) 2.25rem;
+    padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 24px) clamp(1.75rem, 3vw, 3rem) 2.25rem;
   }
 }
 
@@ -2479,7 +2691,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background-color: #111210;
+  background-color: $pt-paper;
+  border-right: 1px solid $pt-rule;
 
   @include pantai-md-up {
     width: clamp(290px, 30vw, 430px);
@@ -2491,11 +2704,31 @@
   position: relative;
   margin: 0;
   width: 100%;
-  aspect-ratio: 3 / 2;
   flex-shrink: 0;
+  padding: 0 1.5rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+
+  @include pantai-md-up {
+    padding: 0 clamp(1.75rem, 3vw, 3rem) 1.5rem;
+  }
+}
+
+.rail-chapter-inset-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
   overflow: clip;
-  border-top: 3px solid #0b0c0a;
-  background-color: #141513;
+  background-color: $pt-surface;
+}
+
+.rail-chapter-inset-foot {
+  padding-top: 0.45rem;
+  border-top: 1px solid $pt-rule-soft;
+  font-family: $font-sans;
+  font-size: 0.75rem;
+  color: $pt-ink-3;
 }
 
 // End-of-rail Colophon Column
@@ -2508,9 +2741,43 @@
   padding: calc(74px + env(safe-area-inset-top, 0px)) 1.5rem 2rem;
 
   @include pantai-md-up {
-    width: clamp(260px, 26vw, 360px);
+    width: clamp(320px, 30vw, 420px);
     padding: calc(88px + env(safe-area-inset-top, 0px)) clamp(1.75rem, 3vw, 3rem) 2.5rem;
   }
+}
+
+.colophon-top {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.colophon-eyebrow {
+  font-family: $font-sans;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: $pt-ink-3;
+}
+
+.colophon-title {
+  margin: 0;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: $pt-ink;
+}
+
+.colophon-spec {
+  margin: 0.35rem 0 0;
+  padding-top: 0.85rem;
+  border-top: 1px solid $pt-rule;
+  font-family: $font-sans;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: $pt-ink-2;
 }
 
 .rail-epilogue-links {
@@ -2525,21 +2792,27 @@
 .rail-epilogue-link {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   min-height: var(--tap);
   padding: 0;
   border: 0;
   background: none;
   font-family: $font-sans;
   font-size: 0.875rem;
-  color: rgba(242, 240, 234, 0.72);
+  color: $pt-ink;
   text-decoration: none;
   cursor: pointer;
-  transition: color 0.2s ease;
+  touch-action: manipulation;
 
-  &:hover {
-    color: #ffffff;
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
+  &:hover,
+  &:focus-visible {
+    .diagArrowPrimary {
+      transform: translate3d(115%, -115%, 0);
+    }
+
+    .diagArrowClone {
+      transform: translate3d(0, 0, 0);
+    }
   }
 }
 
@@ -2704,7 +2977,7 @@
   width: 100%;
   min-height: 44px;
   display: grid;
-  grid-template-columns: 2.2rem 1fr auto;
+  grid-template-columns: 2.2rem 1fr auto auto;
   align-items: baseline;
   gap: 0.75rem;
   padding: 0.65rem 0;
@@ -2715,13 +2988,28 @@
   cursor: pointer;
   transition: color 0.2s ease, opacity 0.2s ease;
 
-  &:hover {
+  &:hover,
+  &.book-toc-btn-active {
     color: #ffffff;
 
     .book-toc-meta {
       color: rgba(242, 240, 234, 0.8);
     }
+
+    .book-toc-arrow {
+      opacity: 1;
+      transform: translate3d(2px, -2px, 0);
+    }
   }
+}
+
+.book-toc-arrow {
+  font-size: 0.75rem;
+  color: $pt-ink-2;
+  opacity: 0.4;
+  transition:
+    opacity 0.25s $hyogen-ease,
+    transform 0.35s $hyogen-ease;
 }
 
 .book-toc-numeral {
@@ -2793,18 +3081,24 @@
 
 .book-plate-btn {
   position: relative;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
   width: 100%;
-  aspect-ratio: var(--plate-ratio);
-  max-height: 100%;
-  padding: 0;
+  height: 100%;
+  padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 8px) 0 10px;
   border: 0;
   background: none;
-  cursor: zoom-in;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
 
   @include pantai-md-up {
-    aspect-ratio: auto;
-    height: 100%;
+    width: auto;
+    padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 18px)
+      clamp(20px, 2vw, 28px) 16px;
+    gap: 10px;
   }
 
   &:focus-visible {
@@ -2816,7 +3110,125 @@
     .book-plate-img {
       transform: scale(1.024);
     }
+
+    .plate-location {
+      color: #ffffff;
+    }
+
+    .diagArrowPrimary {
+      transform: translate3d(115%, -115%, 0);
+    }
+
+    .diagArrowClone {
+      transform: translate3d(0, 0, 0);
+    }
   }
+}
+
+.plate-frame-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.book-static-plate {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 8px) 0 10px;
+
+  @include pantai-md-up {
+    padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 18px)
+      clamp(20px, 2vw, 28px) 16px;
+    gap: 10px;
+  }
+}
+
+.plate-foot {
+  flex-shrink: 0;
+  width: 100%;
+  padding: 6px 16px 2px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  will-change: transform;
+
+  .diagArrow {
+    @media (max-width: #{$breakpoint-mobile - 1px}) {
+      display: none;
+    }
+  }
+
+  @include pantai-md-up {
+    padding: 10px 0 0;
+    border-top: 1px solid $pt-rule-soft;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.plate-meta {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plate-sep {
+  font-size: 0.75rem;
+  color: $pt-ink-3;
+  flex-shrink: 0;
+}
+
+.plate-location {
+  font-family: $font-sans;
+  font-size: 0.8125rem;
+  color: $pt-ink-2;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.25s $hyogen-ease;
+
+  @include pantai-md-up {
+    font-size: 0.875rem;
+    color: $pt-ink;
+  }
+}
+
+.stack-media {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  background-color: $pt-surface;
+}
+
+.stack-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  padding: 0.65rem 1rem;
+  background: linear-gradient(to top, rgba(16, 17, 15, 0.72), transparent);
+  pointer-events: none;
+}
+
+.stack-location {
+  font-family: $font-sans;
+  font-size: 0.78rem;
+  color: $pt-ink;
 }
 
 .book-plate-media,
@@ -2826,25 +3238,25 @@
   width: 100%;
   height: 100%;
   overflow: clip;
+  background: transparent;
 
-  .rail-plate-panel > & {
-    aspect-ratio: var(--plate-ratio);
-    height: auto;
-    max-height: 100%;
-
-    @include pantai-md-up {
-      aspect-ratio: auto;
-      height: 100%;
-    }
+  @include pantai-md-up {
+    height: var(--plate-frame-h);
+    width: calc(var(--plate-frame-h) * var(--plate-ratio));
+    background: $pt-surface;
   }
 }
 
 .book-plate-img {
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
   transition:
-    transform 1.25s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.42s cubic-bezier(0.2, 1, 0.2, 1);
+    transform 0.85s $hyogen-ease,
+    opacity 0.42s $hyogen-ease;
+
+  @include pantai-md-up {
+    object-fit: cover;
+  }
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -2904,22 +3316,35 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem;
   min-height: var(--folio-h);
-  padding: 0 1rem env(safe-area-inset-bottom, 0px);
+  padding: 0 0.5rem env(safe-area-inset-bottom, 0px);
   background-color: #0e0f0d;
   border-top: 1px solid rgba(227, 225, 218, 0.12);
+  opacity: 0;
+  transform: translateY(100%);
+  pointer-events: none;
   will-change: transform, opacity;
+  transition:
+    opacity 0.45s $hyogen-ease,
+    transform 0.5s $hyogen-ease;
 
   @include pantai-md-up {
+    gap: 1rem;
     padding: 0 1.5rem env(safe-area-inset-bottom, 0px);
+  }
+
+  &.book-folio-bar-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
   }
 }
 
 .book-folio-chapters {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0;
   min-width: 0;
 
   @include pantai-md-up {
@@ -2930,9 +3355,11 @@
 .book-folio-tab {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.45rem;
+  min-width: 44px;
   min-height: 44px;
-  padding: 0 0.4rem;
+  padding: 0 0.25rem;
   border: 0;
   background: none;
   font-family: $font-sans;
@@ -2943,6 +3370,7 @@
   transition: color 0.2s ease;
 
   @include pantai-md-up {
+    min-width: auto;
     padding: 0;
     font-size: 0.8125rem;
   }
@@ -2973,14 +3401,18 @@
 .book-folio-controls {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0;
+
+  @include pantai-md-up {
+    gap: 0.5rem;
+  }
 }
 
 .book-folio-step {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 36px;
+  min-width: 44px;
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -3005,8 +3437,12 @@
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   color: rgba(227, 225, 218, 0.62);
-  min-width: 4.5rem;
+  min-width: 3.6rem;
   text-align: center;
+
+  @include pantai-md-up {
+    min-width: 4.5rem;
+  }
 }
 
 .book-progress-track {
@@ -3014,7 +3450,7 @@
   top: -1px;
   left: 0;
   right: 0;
-  height: 1px;
+  height: 1.5px;
   pointer-events: none;
 }
 
@@ -3022,6 +3458,69 @@
   display: block;
   width: 100%;
   height: 100%;
-  background-color: rgba(242, 240, 234, 0.58);
+  background-color: $pt-ink;
   transform-origin: left center;
+}
+
+@keyframes pantaiNativePlateParallax {
+  from {
+    transform: translate3d(-14px, 0, 0) scale(1.06);
+  }
+  to {
+    transform: translate3d(14px, 0, 0) scale(1.06);
+  }
+}
+
+@keyframes pantaiNativeStackForward {
+  from {
+    transform: translate3d(-4%, 0, 0) scale(1.09);
+  }
+  to {
+    transform: translate3d(4%, 0, 0) scale(1.09);
+  }
+}
+
+@keyframes pantaiNativeStackReverse {
+  from {
+    transform: translate3d(4%, 0, 0) scale(1.09);
+  }
+  to {
+    transform: translate3d(-4%, 0, 0) scale(1.09);
+  }
+}
+
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .book-scroller-native {
+      .rail-plate-panel .book-parallax-inner {
+        animation: pantaiNativePlateParallax linear both;
+        animation-timeline: view(inline);
+        animation-range: entry 0% exit 100%;
+      }
+
+      .rail-stack-item:first-child .book-parallax-inner {
+        animation: pantaiNativeStackForward linear both;
+        animation-timeline: view(inline);
+        animation-range: entry 0% exit 100%;
+      }
+
+      .rail-stack-item:last-child .book-parallax-inner {
+        animation: pantaiNativeStackReverse linear both;
+        animation-timeline: view(inline);
+        animation-range: entry 0% exit 100%;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-parallax-inner,
+  .book-plate-img,
+  .rollText,
+  .rollClone,
+  .diagArrowPrimary,
+  .diagArrowClone {
+    transition: none;
+    animation: none;
+  }
 }

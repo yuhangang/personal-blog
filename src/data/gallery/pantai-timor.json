@@ -5,7 +5,8 @@
   },
   "hero": {
     "title": "PANTAI TIMOR",
-    "scroll": "SCROLL"
+    "scroll": "SCROLL",
+    "enterAriaLabel": "Begin Pantai Timor photobook"
   },
   "animatedTitle": {
     "title": "PANTAI TIMOR",
@@ -31,6 +32,7 @@
     "folioNavAriaLabel": "Gallery navigation",
     "previousPlateAriaLabel": "Previous photo",
     "nextPlateAriaLabel": "Next photo",
+    "cursorLabel": "View",
     "distanceUnit": "km",
     "distanceSouthSuffix": "km south"
   },
@@ -87,10 +89,27 @@
   },
   "epilogue": {
     "ariaLabel": "End of Pantai Timor",
+    "eyebrow": "Colophon",
+    "title": "Pantai Timor",
     "folioNum": "Fin",
     "runningPlace": "Kuala Dungun",
-    "backToGalleryLabel": "← Back to gallery",
-    "backToCoverLabel": "Back to cover ↑"
+    "specLines": [
+      "Route 3 · Kelantan & Terengganu",
+      "Bachok → Besut & Setiu → Kuala Terengganu → Dungun"
+    ],
+    "platesUnit": "plates",
+    "backToGalleryLabel": "Back to gallery",
+    "relatedLinks": [
+      {
+        "href": "/manaslu",
+        "label": "Manaslu Circuit"
+      },
+      {
+        "href": "/angkor",
+        "label": "Angkor"
+      }
+    ],
+    "backToCoverLabel": "Back to cover"
   },
   "lightbox": {
     "viewPhoto": "View photo",
